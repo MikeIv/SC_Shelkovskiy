@@ -3,12 +3,11 @@ import type { CinemaListData } from '#shared/types/cinema'
 import { homeCinemaItems } from '~/data/homeCinemaItems'
 
 /**
- * Кино на главной: `GET /api/cinema` — расписание кинотеатра ТРЦ из Афиши.
+ * Кино на главной: `GET /api/cinema` — карточки расписания кинотеатра ТРЦ.
  *
- * Ручка живёт только в прокси-режиме: в прямом (статический стенд) за ней нет сервера,
- * поэтому ошибка подменяется моками `homeCinemaItems` (`useApiData`) — а раздел вместо
- * заглушек показывает встроенный виджет Афиши. Пустое успешное расписание остаётся пустым:
- * это значит, что сеансов в продаже нет.
+ * Контракт один на оба режима данных: в прокси-режиме запрос идёт в свою ручку Nitro,
+ * на статическом стенде — прямо в Laravel. Сбой API подменяется моками
+ * `homeCinemaItems` и ярлыком «Демо-данные», как у остальных секций главной.
  */
 export function useCinema() {
   const result = useApiData<ApiEnvelope<CinemaListData>>('/api/cinema', () => ({

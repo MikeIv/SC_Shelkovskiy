@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   awardEndpoint,
   awardsEndpoint,
+  cinemaEndpoint,
   eventEndpoint,
   eventsEndpoint,
   feedEndpoint,
@@ -18,6 +19,7 @@ import {
 import { readApiQuery, readApiSlug } from '../../server/utils/apiQuery'
 import awardsIndexRoute from '../../server/api/awards/index.get'
 import awardRoute from '../../server/api/awards/[slug].get'
+import cinemaRoute from '../../server/api/cinema.get'
 import eventsIndexRoute from '../../server/api/events/index.get'
 import eventRoute from '../../server/api/events/[slug].get'
 import feedIndexRoute from '../../server/api/feed/index.get'
@@ -50,6 +52,7 @@ type RouteCase = {
 const routes = [
   { file: 'home.get.ts', module: homeRoute, endpoint: homeEndpoint },
   { file: 'layout.get.ts', module: layoutRoute, endpoint: layoutEndpoint },
+  { file: 'cinema.get.ts', module: cinemaRoute, endpoint: cinemaEndpoint },
   { file: 'vacancies.get.ts', module: vacanciesRoute, endpoint: vacanciesEndpoint },
   { file: 'awards/index.get.ts', module: awardsIndexRoute, endpoint: awardsEndpoint },
   {
@@ -113,8 +116,6 @@ describe('маршруты server/api', () => {
     const files = readdirSync(new URL('../../server/api', import.meta.url), { recursive: true })
       .map((entry) => String(entry).replace(/\\/g, '/'))
       .filter((entry) => entry.endsWith('.get.ts'))
-      /** «Кино» ходит не в Laravel, а в Афишу: у ручки свой тест `cinema.get.test.ts`. */
-      .filter((entry) => entry !== 'cinema.get.ts')
       .sort()
 
     expect(files).toEqual(routes.map((route) => route.file).sort())

@@ -4,7 +4,7 @@ declare module 'nuxt/schema' {
     apiBase: string
     /** Ключ виджета Афиши: публичный, нужен только разделу «Кино» (`useAfishaWidget`). */
     afishaWidgetKey: string
-    /** Площадка Афиши (кинотеатр ТРЦ) для расписания и виджета. */
+    /** Площадка Афиши (кинотеатр ТРЦ) для расписания площадки в виджете. */
     afishaWidgetPlaceId: string
     /** Город площадки — `cityId` в параметрах виджета покупки. */
     afishaWidgetCityId: string

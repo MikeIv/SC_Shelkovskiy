@@ -3,6 +3,7 @@ import type { ApiEndpoint, ApiQuery, ApiRequest, ApiRouteInput } from './endpoin
 import {
   awardEndpoint,
   awardsEndpoint,
+  cinemaEndpoint,
   eventEndpoint,
   eventsEndpoint,
   feedEndpoint,
@@ -48,6 +49,7 @@ function routePattern<Params, Data>(endpoint: ApiEndpoint<Params, Data>): RouteP
 const ROUTE_PATTERNS: readonly RoutePattern[] = [
   routePattern(homeEndpoint),
   routePattern(layoutEndpoint),
+  routePattern(cinemaEndpoint),
   routePattern(pageEndpoint),
   routePattern(eventsEndpoint),
   routePattern(eventEndpoint),

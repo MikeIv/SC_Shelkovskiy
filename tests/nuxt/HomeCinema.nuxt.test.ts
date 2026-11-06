@@ -4,10 +4,10 @@ import HomeCinema from '~/components/home/Cinema.vue'
 import { homeCinemaItems } from '~/data/homeCinemaItems'
 
 /**
- * Раздел «Кино»: карточки из API или встроенное расписание Афиши.
+ * Раздел «Кино»: карточки из API или встроенное расписание Афиши, когда данных нет.
  *
  * Виджет поднимается только на клиенте и грузит SDK по сети, поэтому здесь проверяем
- * выбор ветки: без данных из API — контейнер виджета, с данными — лента карточек.
+ * выбор ветки: с данными — лента карточек, без данных — контейнер виджета со скелетоном.
  */
 
 describe('HomeCinema', () => {
@@ -18,6 +18,8 @@ describe('HomeCinema', () => {
 
     expect(wrapper.find('#home-cinema-title').text()).toBe('Кино')
     expect(wrapper.findAll('article')).toHaveLength(0)
+    /** Скелетон занимает место iframe до готовности SDK. */
+    expect(wrapper.find('[aria-hidden="true"]').exists()).toBe(true)
     /** Ярлык «Демо-данные» — только у карточек-заглушек, у виджета данные настоящие. */
     expect(wrapper.text()).not.toContain('Демо-данные')
     /** В виджете все сеансы уже есть, отдельная ссылка вела бы в общий каталог. */
@@ -40,6 +42,14 @@ describe('HomeCinema', () => {
     expect(wrapper.findAll('article')).toHaveLength(homeCinemaItems.length)
     expect(wrapper.text()).not.toContain('Демо-данные')
     expect(wrapper.text()).toContain('Смотреть все')
+  })
+
+  it('карточка без продажи показывает «Билеты скоро»', async () => {
+    const wrapper = await mountSuspended(HomeCinema, {
+      props: { items: homeCinemaItems },
+    })
+
+    expect(wrapper.text()).toContain('Билеты скоро')
   })
 
   it('в карточке показывает ближайший сеанс и цену с разрядами', async () => {

@@ -1,5 +1,6 @@
 import type { AwardsDetailData, AwardsItem } from '#shared/types/awards'
 import type { CatalogListData } from '#shared/types/catalog'
+import type { CinemaListData } from '#shared/types/cinema'
 import type { AwardItemResponseDto, AwardsListResponseDto } from '#shared/types/dto/awards'
 import type { EventItemResponseDto, EventsListResponseDto } from '#shared/types/dto/events'
 import type { FeedListResponseDto } from '#shared/types/dto/feed'
@@ -25,6 +26,7 @@ import type { TenantCatalog, TenantDetail } from '#shared/types/tenantDetail'
 import type { VacancyItem } from '#shared/types/vacancies'
 import { isNewsFilterTab, newsRelatedKind } from '#shared/utils/newsTag'
 import { mapAwardCards, mapAwardDetail } from '#shared/utils/mappers/awards'
+import { parseCinemaResponse } from '#shared/utils/mappers/cinema'
 import { mapEventDetail, mapEventsList } from '#shared/utils/mappers/events'
 import { mapGalleryAlbumDetail } from '#shared/utils/mappers/gallery'
 import { mapHome, mapHomeFeed } from '#shared/utils/mappers/home'
@@ -148,6 +150,21 @@ function isLayoutResponseDto(value: unknown): value is LayoutResponseDto {
     isObject(record.apps) &&
     isObject(record.cta_max)
   )
+}
+
+/**
+ * Кино на главной: карточки расписания кинотеатра ТРЦ (`GET /cinema`).
+ * Данные для карточек готовит Laravel, поэтому контракт один на оба режима:
+ * прокси Nitro `/api/cinema` и прямой запрос со статического стенда.
+ */
+export const cinemaEndpoint: ApiEndpoint<NoParams, CinemaListData> = {
+  route: '/api/cinema',
+  cache: { name: 'api-cinema', ttl: 300 },
+  label: 'Cinema',
+  params: () => ({}),
+  key: () => 'cinema',
+  path: () => '/cinema',
+  load: async (request) => parseCinemaResponse(await request<unknown>('/cinema')),
 }
 
 /**

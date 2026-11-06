@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   awardEndpoint,
   awardsEndpoint,
+  cinemaEndpoint,
   eventEndpoint,
   eventsEndpoint,
   feedEndpoint,
@@ -39,6 +40,13 @@ const cacheCases = [
     endpoint: layoutEndpoint,
     route: '/api/layout',
     cache: 'api-layout',
+    ttl: 300,
+  },
+  {
+    name: 'кино',
+    endpoint: cinemaEndpoint,
+    route: '/api/cinema',
+    cache: 'api-cinema',
     ttl: 300,
   },
   {
@@ -155,6 +163,29 @@ const vacanciesDto = {
   ],
 }
 
+/** Ответ Laravel `GET /cinema`: карточки раздела «Кино» на главной. */
+const cinemaDto = {
+  data: {
+    cityId: '2',
+    placeId: '125570',
+    items: [
+      {
+        id: '28309',
+        title: 'Сумерки. Сага. Новолуние',
+        genres: 'Триллер, Фэнтези, Фильмы',
+        posterSrc: 'https://schelkovsky-backend-main.grandfs-develop.ru/storage/cinema/28309.jpg',
+        posterAlt: 'Постер фильма «Сумерки. Сага. Новолуние»',
+        ageRating: '18+',
+        creationId: '28309',
+        onSale: true,
+        ticketUrl: 'https://www.afisha.ru/movie/28309',
+        sessionTime: '22:00',
+        priceFrom: 670,
+      },
+    ],
+  },
+}
+
 const awardsDto = {
   data: [{ slug: 'cre', title: 'CRE', date: '2024-06-26', url: '/awards/cre' }],
 }
@@ -254,6 +285,14 @@ describe('контракты ручек: параметры и путь у Larav
     expect(vacanciesEndpoint.key(params)).toBe('vacancies')
   })
 
+  it('кино: без параметров, путь у Laravel и ключ кэша', () => {
+    const params = cinemaEndpoint.params({ query: {} })
+
+    expect(params).toEqual({})
+    expect(cinemaEndpoint.path(params)).toBe('/cinema')
+    expect(cinemaEndpoint.key(params)).toBe('cinema')
+  })
+
   it('награды: без пагинации, slug детальной обязателен', () => {
     const params = awardsEndpoint.params({ query: {} })
 
@@ -287,6 +326,16 @@ describe('контракты ручек: загрузка и форма отве
 
     const awards = await awardsEndpoint.load(fakeRequest(() => awardsDto).request, {})
     expect(awards.map((item) => item.id)).toEqual(['cre'])
+  })
+
+  it('кино: карточки приходят UI-полями вместе с id площадки', async () => {
+    const { request, calls } = fakeRequest(() => cinemaDto)
+
+    const data = await cinemaEndpoint.load(request, {})
+
+    expect(calls[0]).toEqual({ path: '/cinema', query: undefined })
+    expect(data).toMatchObject({ cityId: '2', placeId: '125570' })
+    expect(data.items.map((item) => item.id)).toEqual(['28309'])
   })
 
   it('лента: детальная догружает связанные записи своего типа', async () => {
@@ -377,6 +426,10 @@ describe('контракты ручек: загрузка и форма отве
 
     await expect(
       tenantsEndpoint.load(fakeRequest(() => ({ data: 'oops' })).request, { type: 'shops' }),
+    ).rejects.toMatchObject({ statusCode: 502 })
+
+    await expect(
+      cinemaEndpoint.load(fakeRequest(() => ({ data: [] })).request, {}),
     ).rejects.toMatchObject({ statusCode: 502 })
   })
 

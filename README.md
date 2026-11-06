@@ -123,17 +123,16 @@ pnpm approve-builds --all
 - Сервер: **`serverApi(event?)`** — [`server/utils/serverApi.ts`](server/utils/serverApi.ts) (сейчас нигде не используется: ручки берут `apiFetch`); **`apiFetch(event?)`** — [`server/utils/apiFetch.ts`](server/utils/apiFetch.ts). URL — [`shared/utils/normalizeApiBaseUrl.ts`](shared/utils/normalizeApiBaseUrl.ts) (`normalizeApiBaseUrl`, `joinApiUrl`).
 - Типизация `public.apiBase` — [`types/nuxt-public.d.ts`](types/nuxt-public.d.ts). Приватные ключи `runtimeConfig` добавляйте в `nuxt.config` и отдельное расширение `RuntimeConfig` в `types/`.
 
-### Кино на главной — Афиша
+### Кино на главной
 
-Раздел «Кино» берёт расписание кинотеатра ТРЦ из Афиши, а покупку отдаёт её виджету:
+Раздел «Кино» показывает карточки фильмов кинотеатра ТРЦ, а покупку и полное расписание
+отдаёт виджету Афиши:
 
-- Ручка — [`server/api/cinema.get.ts`](server/api/cinema.get.ts), клиент API — [`server/utils/afishaApi.ts`](server/utils/afishaApi.ts), маппер — [`shared/utils/mappers/afisha.ts`](shared/utils/mappers/afisha.ts), composable — [`useCinema`](app/composables/api/useCinema.ts).
-- Источник данных — внутренний API виджета (`https://mapi.afisha.ru/api/v21/places/{id}/schedule`): постеры, жанры, возраст, ближайший сеанс и цена. Запрос идёт **только с сервера** (браузеру Афиша такие вызовы не разрешает — CORS), авторизация — публичный ключ виджета в заголовке `X-Application-key`, партнёрский ключ и белый список IP не нужны.
-- Документированный API v3 (`api.afisha.ru/v3`) отдаёт то же самое, но закрыт белым списком IP — его подключаем, только если понадобится официальный контракт.
-- Ошибка ручки (нет ключа или площадки, вендор недоступен) — моки `~/data/homeCinemaItems` и ярлык «Демо-данные», как у остальных секций главной.
-- **Статический стенд** (прямой режим): серверной ручки там нет, поэтому вместо заглушек раздел показывает встроенное расписание кинотеатра из виджета Афиши — [`CinemaWidget`](app/components/home/CinemaWidget.vue) и экран `place` ([`useAfishaWidget`](app/composables/useAfishaWidget.ts)). Виджет клиентский: партнёрский ключ и белый список IP ему не нужны, достаточно `NUXT_PUBLIC_AFISHA_WIDGET_PLACE_ID`. Если SDK не поднялся — снова карточки-заглушки.
-- Виджет покупки — [`useAfishaWidget`](app/composables/useAfishaWidget.ts): SDK `afisha.ru/w/afishaWidgetManager.global.js` грузится по клику на «Купить билет»; если он не поднялся, карточка открывает страницу фильма на Афише.
-- Переменные — `NUXT_PUBLIC_AFISHA_WIDGET_KEY`, `NUXT_PUBLIC_AFISHA_WIDGET_PLACE_ID`, `NUXT_PUBLIC_AFISHA_WIDGET_CITY_ID` ([`.env.example`](.env.example)); по умолчанию — ключ из договора, «Кино Окко Щелковский» и Москва.
+- Карточки — `GET /api/v1/cinema` у Laravel: постер, название, жанры, возраст, ближайший сеанс и цена. Контракт общий для обоих режимов — ручка Nitro [`server/api/cinema.get.ts`](server/api/cinema.get.ts) (прокси) и прямой запрос со стенда (`shared/api/endpoints.ts` → `cinemaEndpoint`, `shared/api/direct.ts`); маппер ответа — [`shared/utils/mappers/cinema.ts`](shared/utils/mappers/cinema.ts), composable — [`useCinema`](app/composables/api/useCinema.ts).
+- Нет данных из API (сбой, 5xx, пустой прокат) — раздел показывает встроенное расписание кинотеатра из виджета Афиши: [`CinemaWidget`](app/components/home/CinemaWidget.vue) и экран `place` ([`useAfishaWidget`](app/composables/useAfishaWidget.ts)). Виджет ленивый: SDK ставится, когда раздел подходит к экрану (`IntersectionObserver`, запас 400px), место под iframe заранее занято скелетоном. SDK не поднялся — карточки-заглушки `~/data/homeCinemaItems` с ярлыком «Демо-данные».
+- Виджет Афиши — ещё и продажа: [`useAfishaWidget`](app/composables/useAfishaWidget.ts). SDK `afisha.ru/w/afishaWidgetManager.global.js` грузится по клику на «Купить билет» (экран `creation`) и на «Смотреть все» (расписание площадки, экран `place`); если SDK не поднялся, карточка открывает страницу фильма на Афише, а «Смотреть все» уводит в каталог развлечений.
+- Переменные виджета — `NUXT_PUBLIC_AFISHA_WIDGET_KEY`, `NUXT_PUBLIC_AFISHA_WIDGET_PLACE_ID`, `NUXT_PUBLIC_AFISHA_WIDGET_CITY_ID` ([`.env.example`](.env.example)); по умолчанию — ключ из договора, «Кино Окко Щелковский» и Москва.
+- Внутренний API виджета Афиши (`mapi.afisha.ru`) не используем: по договорённости с вендором расписание берётся только его виджетом, карточки — из своего API.
 
 ## Макет Figma
 
