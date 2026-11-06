@@ -220,11 +220,69 @@ describe('mapHomeGallery', () => {
 })
 
 describe('mapHomeBrands', () => {
-  it('не собирает вёрстку из нераспознанных элементов', () => {
-    const unknown = [{ name: 'EKONIKA', logo: '/storage/logo.png' }]
+  function brand(slug: string, name: string) {
+    return {
+      slug,
+      name,
+      logo: `https://stand.invalid/storage/${slug}-logo.png`,
+      image: `https://stand.invalid/storage/${slug}-image.jpg`,
+      url: `/shops/${slug}`,
+    }
+  }
 
-    expect(mapHomeBrands(unknown)).toEqual([])
+  const brands = [
+    brand('585-zolotoy', '585*Золотой'),
+    brand('acoola', 'Acoola'),
+    brand('adamas', 'ADAMAS'),
+    brand('arya-home', 'ARYA home'),
+    brand('befree', 'Befree'),
+  ]
+
+  it('делит плоский список API на две строки макета, остаток — в нижнюю', () => {
+    const rows = mapHomeBrands(brands)
+
+    expect(rows.map((row) => [row.id, row.direction, row.items.length])).toEqual([
+      ['top', 'rtl', 2],
+      ['bottom', 'ltr', 3],
+    ])
+  })
+
+  it('берёт image для ленты, logo — фолбэк, ссылку — из url', () => {
+    const [top] = mapHomeBrands([{ ...brands[0], image: '  ' }])
+
+    expect(top?.items[0]).toEqual({
+      id: '585-zolotoy',
+      name: '585*Золотой',
+      imageSrc: 'https://stand.invalid/storage/585-zolotoy-logo.png',
+      imageAlt: '',
+      to: '/shops/585-zolotoy',
+    })
+  })
+
+  it('внешний url не становится ссылкой, а без картинки бренд пропускается', () => {
+    const rows = mapHomeBrands([
+      { ...brands[1], url: 'https://example.invalid/shop' },
+      { ...brands[2], image: null, logo: null },
+      { ...brands[3], slug: '  ' },
+    ])
+
+    expect(rows).toHaveLength(1)
+    expect(rows[0]?.items).toEqual([
+      {
+        id: 'acoola',
+        name: 'Acoola',
+        imageSrc: 'https://stand.invalid/storage/acoola-image.jpg',
+        imageAlt: '',
+      },
+    ])
+  })
+
+  it('один бренд — одна строка, пустой список — пустой результат', () => {
+    const rows = mapHomeBrands([brands[0]])
+
+    expect(rows.map((row) => [row.direction, row.items.length])).toEqual([['rtl', 1]])
     expect(mapHomeBrands([])).toEqual([])
+    expect(mapHomeBrands([{ name: 'EKONIKA', logo: '/storage/logo.png' }])).toEqual([])
   })
 })
 

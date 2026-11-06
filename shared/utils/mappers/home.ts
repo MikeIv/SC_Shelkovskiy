@@ -1,4 +1,10 @@
-import type { HomeGalleryAlbum, HomeIntroSlide, HomePageData } from '#shared/types/home'
+import type {
+  HomeBrandItem,
+  HomeBrandRow,
+  HomeGalleryAlbum,
+  HomeIntroSlide,
+  HomePageData,
+} from '#shared/types/home'
 import type { NewsCardItem, NewsTagVariant } from '#shared/types/news'
 import type { HomeResponseDto, HomeSlideDto } from '#shared/types/dto/home'
 import { asRecord, sitePath, text } from '#shared/utils/apiRecord'
@@ -38,13 +44,45 @@ export function mapHomeFeed(items: readonly unknown[]): NewsCardItem[] {
 }
 
 /**
- * Схемы элементов `brands[]` в OpenAPI нет, на стенде массив пуст. Поля макета
- * (`shape`, направление ленты) в контракте не появляются — нераспознанный элемент
- * пропускается, и раздел остаётся на моке.
+ * Бренды бегущей строки. Живой `brands[]` отдаёт `slug`, `name`, `logo`, `image`, `url`,
+ * хотя схема элемента в OpenAPI не описана. В ленту идёт `image` — фото для строки, `logo`
+ * остаётся фолбэком. Ссылка — `url` страницы арендатора, внешний URL ссылкой не становится.
+ * В макете две строки, а API отдаёт плоский список: делим его пополам (макет: 4 + 5).
  */
 export function mapHomeBrands(items: readonly unknown[]): HomePageData['brands'] {
-  void items
-  return []
+  const brands: HomeBrandItem[] = items.flatMap((item) => {
+    const record = asRecord(item)
+    if (!record) return []
+
+    const id = text(record.slug)
+    const name = text(record.name)
+    const imageSrc = text(record.image) || text(record.logo)
+    if (!id || !name || !imageSrc) return []
+
+    const to = sitePath(record.url)
+
+    return [
+      {
+        id,
+        name,
+        imageSrc,
+        // Название выведено рядом текстом — картинка декоративная.
+        imageAlt: '',
+        ...(to ? { to } : {}),
+      },
+    ]
+  })
+
+  if (brands.length === 0) return []
+
+  /* Вторая строка макета плотнее первой (4 + 5): остаток уходит вниз. */
+  const splitAt = Math.max(1, Math.floor(brands.length / 2))
+  const rows: HomeBrandRow[] = [
+    { id: 'top', direction: 'rtl', items: brands.slice(0, splitAt) },
+    { id: 'bottom', direction: 'ltr', items: brands.slice(splitAt) },
+  ]
+
+  return rows.filter((row) => row.items.length > 0)
 }
 
 /**

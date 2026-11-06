@@ -20,8 +20,12 @@ export type HomeBrandItem = {
   name: string
   imageSrc: string
   imageAlt: string
-  shape: HomeBrandShape
+  /** В контракте API формы нет: элемент из API выводится как `squircle`. */
+  shape?: HomeBrandShape
+  /** Кадрирование картинки мока; для картинки из API не задаётся. */
   imageCrop?: HomeBrandImageCrop
+  /** Страница арендатора (`url` из API). Без неё логотип остаётся некликабельным. */
+  to?: string
 }
 
 export type HomeBrandRow = {

@@ -54,14 +54,26 @@ export type HomeCategoryDto = {
 }
 
 /**
+ * Элемент `data.brands[]`. В OpenAPI схема не описана; живой ответ отдаёт `slug`, `name`,
+ * `logo` и `image` (фото для бегущей строки, `logo` — фолбэк на бэке) плюс `url` страницы
+ * арендатора.
+ */
+export type HomeBrandItemDto = {
+  slug: string | null
+  name: string | null
+  logo: string | null
+  image: string | null
+  url: string | null
+}
+
+/**
  * Тело `GET /home`.
- * `brands[]` в OpenAPI без схемы элемента и на стенде пуст.
  */
 export type HomeResponseDto = {
   data: {
     slides: HomeSlideDto[]
     feed: HomeFeedItemDto[]
-    brands: unknown[]
+    brands: HomeBrandItemDto[]
     categories: HomeCategoryDto[]
     gallery: HomeGalleryItemDto[]
     video_url: string | null

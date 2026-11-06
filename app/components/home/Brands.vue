@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import type { HomeBrandRow } from '#shared/types/home'
+import { NuxtLink } from '#components'
+import type { HomeBrandItem, HomeBrandRow } from '#shared/types/home'
 
 const { rows, flush = false, isDemo = false } = defineProps<{
   rows: HomeBrandRow[]
@@ -13,6 +14,15 @@ const mediaSrc = useMediaSrc()
 
 function togglePause() {
   paused.value = !paused.value
+}
+
+/** Логотип ведёт на страницу арендатора, только если API отдал `url`. */
+function itemTag(item: HomeBrandItem) {
+  return item.to ? NuxtLink : 'span'
+}
+
+function itemBind(item: HomeBrandItem) {
+  return item.to ? { to: item.to } : {}
 }
 </script>
 
@@ -55,27 +65,34 @@ function togglePause() {
             :key="`${row.id}-${copy}-${item.id}`"
             :class="$style.item"
           >
-            <div
-              :class="[
-                $style.logo,
-                item.shape === 'circle' ? $style.logoCircle : $style.logoSquircle,
-              ]"
+            <component
+              :is="itemTag(item)"
+              v-bind="itemBind(item)"
+              :class="$style.link"
+              :tabindex="copy === 2 ? -1 : undefined"
             >
-              <img
-                :src="mediaSrc(item.imageSrc, 320)"
-                :alt="item.imageAlt"
+              <div
                 :class="[
-                  $style.logoImage,
-                  item.imageCrop === 'wide' && $style.logoImageWide,
-                  item.imageCrop === 'ekonika' && $style.logoImageEkonika,
+                  $style.logo,
+                  item.shape === 'circle' ? $style.logoCircle : $style.logoSquircle,
                 ]"
-                width="152"
-                height="163"
-                loading="lazy"
-                decoding="async"
               >
-            </div>
-            <span :class="$style.name">{{ item.name }}</span>
+                <img
+                  :src="mediaSrc(item.imageSrc, 320)"
+                  :alt="item.imageAlt"
+                  :class="[
+                    $style.logoImage,
+                    item.imageCrop === 'wide' && $style.logoImageWide,
+                    item.imageCrop === 'ekonika' && $style.logoImageEkonika,
+                  ]"
+                  width="152"
+                  height="163"
+                  loading="lazy"
+                  decoding="async"
+                >
+              </div>
+              <span :class="$style.name">{{ item.name }}</span>
+            </component>
           </li>
         </ul>
       </div>
@@ -160,6 +177,11 @@ function togglePause() {
     animation-play-state: paused;
   }
 
+  /* Ссылка в движущейся ленте не должна уезжать от фокуса клавиатуры. */
+  &:focus-within {
+    animation-play-state: paused;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }
@@ -189,10 +211,21 @@ function togglePause() {
 }
 
 .item {
-  display: flex;
   flex-shrink: 0;
+}
+
+.link {
+  display: flex;
   gap: rem(32);
   align-items: center;
+  color: inherit;
+  text-decoration: none;
+
+  &:focus-visible {
+    border-radius: var(--fs-radius-sm);
+    outline: rem(2) solid var(--fs-color-black);
+    outline-offset: rem(8);
+  }
 }
 
 .logo {
