@@ -2,7 +2,13 @@
 /**
  * Ярлык «демо-данные»: презентационный, без привязки к `useDemoData`.
  * Родитель решает, когда показывать (секция с моком или глобальная плашка).
+ *
+ * На сайте ярлык выключен во всём проекте — и в секциях главной, и в плашке
+ * `UiDemoDataNotice` (она рисует этот же компонент). Для локальной проверки
+ * моков поставьте `DEMO_BADGE_VISIBLE = true`.
  */
+const DEMO_BADGE_VISIBLE = false
+
 defineProps<{
   /** Подсказка: какой источник подменён. */
   title?: string
@@ -11,6 +17,7 @@ defineProps<{
 
 <template>
   <p
+    v-if="DEMO_BADGE_VISIBLE"
     :class="$style.root"
     role="status"
     aria-live="polite"

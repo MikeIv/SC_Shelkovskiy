@@ -109,11 +109,12 @@ pnpm approve-builds --all
 В том же режиме база проверяется запросом к `/home`: опечатка в хосте или пути (`/api` вместо
 `/api/v1`) роняет сборку вместо тихой подмены контентом из `~/data`.
 
-Когда API не отдал раздел и страница показала демо-контент, появляется ярлык
-«Демо-данные» — [`DemoDataBadge.vue`](app/components/ui/DemoDataBadge.vue).
-На главной — в секциях с моком (`useHome.demo`); на остальных страницах — плашка в углу
-[`DemoDataNotice.vue`](app/components/ui/DemoDataNotice.vue) / [`useDemoData`](app/composables/useDemoData.ts)
-(признак только на клиенте, в статику не попадает).
+Когда API не отдал раздел и страница показала демо-контент, признак демо-данных
+вычисляется (`useHome.demo`, `useDemoData`), но ярлык «Демо-данные» —
+[`DemoDataBadge.vue`](app/components/ui/DemoDataBadge.vue) — сейчас выключен во всём проекте:
+секции главной и плашка [`DemoDataNotice.vue`](app/components/ui/DemoDataNotice.vue) рисуют его
+только при `DEMO_BADGE_VISIBLE = true` в компоненте (ручной режим для проверки моков).
+Сам признак по-прежнему только на клиенте, в статику не попадает.
 404 от API остаётся 404 (страницы нет), а сбой API (5xx, таймаут, CORS) — это не «не найдено»:
 детальные composables подставляют демо-запись, если она есть, иначе показывают настоящий код ошибки.
 
@@ -129,7 +130,7 @@ pnpm approve-builds --all
 отдаёт виджету Афиши:
 
 - Карточки — `GET /api/v1/cinema` у Laravel: постер, название, жанры, возраст, ближайший сеанс и цена. Контракт общий для обоих режимов — ручка Nitro [`server/api/cinema.get.ts`](server/api/cinema.get.ts) (прокси) и прямой запрос со стенда (`shared/api/endpoints.ts` → `cinemaEndpoint`, `shared/api/direct.ts`); маппер ответа — [`shared/utils/mappers/cinema.ts`](shared/utils/mappers/cinema.ts), composable — [`useCinema`](app/composables/api/useCinema.ts).
-- Нет данных из API (сбой, 5xx, пустой прокат) — раздел показывает встроенное расписание кинотеатра из виджета Афиши: [`CinemaWidget`](app/components/home/CinemaWidget.vue) и экран `place` ([`useAfishaWidget`](app/composables/useAfishaWidget.ts)). Виджет ленивый: SDK ставится, когда раздел подходит к экрану (`IntersectionObserver`, запас 400px), место под iframe заранее занято скелетоном. SDK не поднялся — карточки-заглушки `~/data/homeCinemaItems` с ярлыком «Демо-данные».
+- Нет данных из API (сбой, 5xx, пустой прокат) — раздел показывает встроенное расписание кинотеатра из виджета Афиши: [`CinemaWidget`](app/components/home/CinemaWidget.vue) и экран `place` ([`useAfishaWidget`](app/composables/useAfishaWidget.ts)). Виджет ленивый: SDK ставится, когда раздел подходит к экрану (`IntersectionObserver`, запас 400px), место под iframe заранее занято скелетоном. SDK не поднялся — карточки-заглушки `~/data/homeCinemaItems`.
 - Виджет Афиши — ещё и продажа: [`useAfishaWidget`](app/composables/useAfishaWidget.ts). SDK `afisha.ru/w/afishaWidgetManager.global.js` грузится по клику на «Купить билет» (экран `creation`) и на «Смотреть все» (расписание площадки, экран `place`); если SDK не поднялся, карточка открывает страницу фильма на Афише, а «Смотреть все» уводит в каталог развлечений.
 - Переменные виджета — `NUXT_PUBLIC_AFISHA_WIDGET_KEY`, `NUXT_PUBLIC_AFISHA_WIDGET_PLACE_ID`, `NUXT_PUBLIC_AFISHA_WIDGET_CITY_ID` ([`.env.example`](.env.example)); по умолчанию — ключ из договора, «Кино Окко Щелковский» и Москва.
 - Внутренний API виджета Афиши (`mapi.afisha.ru`) не используем: по договорённости с вендором расписание берётся только его виджетом, карточки — из своего API.
