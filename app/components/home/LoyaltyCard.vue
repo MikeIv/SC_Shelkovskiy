@@ -7,19 +7,12 @@ withDefaults(
     title: string
     description: string
     variant: HomeLoyaltyCardVariant
-    illustrationAlt: string
-    illustrationSrc?: string
-    shadowBackSrc?: string
-    giftCardFrontSrc?: string
-    giftCardBackSrc?: string
+    imageSrc: string
+    imageAlt: string
     buttonLabel: string
     to?: string
   }>(),
   {
-    illustrationSrc: undefined,
-    shadowBackSrc: undefined,
-    giftCardFrontSrc: undefined,
-    giftCardBackSrc: undefined,
     to: undefined,
   },
 )
@@ -38,51 +31,13 @@ withDefaults(
 
     <div :class="$style.illustration">
       <div :class="$style.stage">
-        <template v-if="variant === 'loyalty'">
-          <img
-            v-if="shadowBackSrc"
-            :src="shadowBackSrc"
-            alt=""
-            :class="$style.shadowBack"
-            width="503"
-            height="356"
-            loading="lazy"
-            decoding="async"
-          >
-          <img
-            v-if="illustrationSrc"
-            :src="illustrationSrc"
-            :alt="illustrationAlt"
-            :class="$style.phones"
-            width="588"
-            height="588"
-            loading="lazy"
-            decoding="async"
-          >
-        </template>
-
-        <template v-else>
-          <img
-            v-if="giftCardBackSrc"
-            :src="giftCardBackSrc"
-            alt=""
-            :class="$style.giftCardBack"
-            width="354"
-            height="246"
-            loading="lazy"
-            decoding="async"
-          >
-          <img
-            v-if="giftCardFrontSrc"
-            :src="giftCardFrontSrc"
-            :alt="illustrationAlt"
-            :class="$style.giftCardFront"
-            width="354"
-            height="289"
-            loading="lazy"
-            decoding="async"
-          >
-        </template>
+        <img
+          :src="imageSrc"
+          :alt="imageAlt"
+          :class="$style.image"
+          loading="lazy"
+          decoding="async"
+        >
       </div>
     </div>
   </article>
@@ -223,7 +178,7 @@ $loyalty-hover-duration: 0.65s;
   }
 }
 
-/* Mob: фиксированная сцена 343px — rem-позиции не плывут на широкой карточке. */
+/* Mob: фиксированная сцена 343px — размер иллюстрации не плывёт на широкой карточке. */
 .stage {
   position: absolute;
   inset-block: 0;
@@ -232,7 +187,7 @@ $loyalty-hover-duration: 0.65s;
   max-width: 100%;
   transform: translateX(-50%);
 
-  @include from-desktop {
+  @include from-tablet {
     inset: 0;
     width: auto;
     max-width: none;
@@ -240,65 +195,46 @@ $loyalty-hover-duration: 0.65s;
   }
 }
 
-.phones {
+/**
+ * Позиции — проценты от карточки из Figma (Card and loyalty): у карточек блока
+ * разные композиции, поэтому изображение одно, а раскладка задаётся вариантом.
+ */
+.image {
   position: absolute;
-  top: rem(176);
-  left: rem(35);
-  width: rem(277);
   height: auto;
-  object-fit: contain;
-
-  @include from-desktop {
-    top: 10.66%;
-    left: 11.72%;
-    width: 76.56%;
-  }
 }
 
-.shadowBack {
-  position: absolute;
-  top: rem(285);
-  left: rem(55);
-  width: rem(237);
-  height: auto;
-  object-fit: contain;
+.root[data-variant='loyalty'] .image {
+  top: 55.83%;
+  left: 15.97%;
+  width: 69.22%;
 
-  @include from-desktop {
-    top: 58.1%;
-    left: 17.25%;
-    width: 65.53%;
+  @include from-tablet {
+    top: 50.84%;
+    left: 10.81%;
+    width: 79.21%;
   }
-}
-
-.giftCardBack {
-  position: absolute;
-  top: rem(263);
-  left: rem(139);
-  width: rem(171);
-  height: auto;
-  object-fit: contain;
-  transform: rotate(-19.83deg);
-
-  @include from-desktop {
-    top: 49.59%;
-    left: 44.79%;
-    width: 46.06%;
-  }
-}
-
-.giftCardFront {
-  position: absolute;
-  top: rem(222);
-  left: 0;
-  width: rem(171);
-  height: auto;
-  object-fit: contain;
-  transform: rotate(19.62deg);
 
   @include from-desktop {
     top: 34.63%;
-    left: 12.37%;
-    width: 46.02%;
+    left: 17.19%;
+    width: 65.63%;
+  }
+}
+
+.root[data-variant='gift'] .image {
+  top: 53.83%;
+  left: 0.24%;
+  width: 97.84%;
+
+  @include from-tablet {
+    width: 94.27%;
+  }
+
+  @include from-desktop {
+    top: 34.94%;
+    left: 12.57%;
+    width: 78.13%;
   }
 }
 </style>

@@ -5,8 +5,8 @@ export const giftCardsHero = {
   title: 'Подарочные карты',
   description: 'Подарочная карта ТРЦ «Щёлковский» — универсальный подарок для любого повода!',
   shapesSrc: '/images/gift-cards/hero-shapes.svg',
-  cardFrontSrc: '/images/home/loyalty/gift-card-front.png',
-  cardBackSrc: '/images/home/loyalty/gift-card-back.png',
+  cardFrontSrc: '/images/gift-cards/gift-card-front.png',
+  cardBackSrc: '/images/gift-cards/gift-card-back.png',
 } as const
 
 export const giftCardsFeatures = {

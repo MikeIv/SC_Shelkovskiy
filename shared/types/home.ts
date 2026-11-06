@@ -40,12 +40,11 @@ export type HomeLoyaltyCard = {
   id: string
   title: string
   description: string
+  /** Влияет только на раскладку иллюстрации: карточки блока отличаются композицией. */
   variant: HomeLoyaltyCardVariant
-  illustrationAlt: string
-  illustrationSrc?: string
-  shadowBackSrc?: string
-  giftCardFrontSrc?: string
-  giftCardBackSrc?: string
+  /** Единое изображение иллюстрации: в админке у карточки одно поле `image`. */
+  imageSrc: string
+  imageAlt: string
   buttonLabel: string
   to?: string
 }
