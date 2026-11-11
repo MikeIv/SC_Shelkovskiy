@@ -2,6 +2,7 @@ import type { ApiEndpoint, ApiQuery } from '#shared/api/endpoints'
 import { apiErrorStatus, isApiContractError } from '#shared/api/errors'
 import type { ApiEnvelope } from '#shared/types/api'
 import type { ApiEvent } from './apiEvent'
+import { requestCacheScope } from './apiCacheScope'
 
 /**
  * Источники входа серверной ручки: `query` и `slug` из события Nitro.
@@ -52,7 +53,7 @@ export function defineApiProxy<Params, Data>(
        */
       getKey: (event: ApiEvent) => {
         try {
-          return endpoint.key(endpoint.params(readInput(event)))
+          return `${requestCacheScope(event)}:${endpoint.key(endpoint.params(readInput(event)))}`
         } catch {
           return `${endpoint.cache.name}:invalid`
         }

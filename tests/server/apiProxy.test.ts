@@ -11,6 +11,13 @@ import { readApiQuery, readApiSlug } from '../../server/utils/apiQuery'
  * Что подключает маршрут к своему контракту — в `routes.get.test.ts`.
  */
 
+/** Скоуп кэша в тестах фиксирован: реальный берёт upstream из `runtimeConfig`. */
+vi.mock('../../server/utils/apiCacheScope', () => ({
+  DEFAULT_CACHE_SCOPE: 'upstream-local',
+  cacheScopeOf: () => 'stand-example-api-v1',
+  requestCacheScope: () => 'stand-example-api-v1',
+}))
+
 type CacheOptions = {
   maxAge?: number
   name?: string
@@ -101,13 +108,13 @@ describe('defineApiProxy', () => {
     expect(nitro.calls).toEqual([{ path: '/test/winter?page=2', query: undefined }])
   })
 
-  it('кэш берёт имя и TTL у контракта, ключ — по параметрам', async () => {
+  it('кэш берёт имя и TTL у контракта, ключ — по параметрам и стенду', async () => {
     stubNitro()
 
     await proxy()({})
 
     expect(nitro.cache).toMatchObject({ maxAge: 300, name: 'api-test' })
-    expect(nitro.cache?.getKey?.({})).toBe('test:winter:2')
+    expect(nitro.cache?.getKey?.({})).toBe('stand-example-api-v1:test:winter:2')
   })
 
   it('битые параметры — 400, ключ кэша не падает, upstream не вызывается', async () => {
