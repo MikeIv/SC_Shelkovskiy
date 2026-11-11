@@ -433,7 +433,12 @@ function toShapePath(node: SchemeSvgNode, bbox: SchemeBBox): string | null {
       return pointsToPath(node.attributes.points ?? '')
     case 'path': {
       const d = (node.attributes.d ?? '').trim()
-      return d ? d : null
+      if (!d) {
+        return null
+      }
+      // Illustrator не всегда закрывает контур: заливка замыкает его неявно,
+      // а для обводки при фокусе контур должен быть замкнут.
+      return /z$/i.test(d) ? d : `${d}Z`
     }
     default:
       return null
@@ -532,7 +537,7 @@ function collectTextContent(node: SchemeSvgNode): string {
 
 /** Схлопывает подпись в одну строку: tspan-ы через пробел, сущности раскрыты. */
 export function normalizeSchemeLabel(raw: string): string {
-  return raw
+  return decodeEntities(raw)
     .replace(/<[^>]*>/g, ' ')
     .replace(/\u00a0/g, ' ')
     .replace(/\s+/g, ' ')
