@@ -1,39 +1,30 @@
 /** Режим схемы на странице `/map`. */
 export type SchemeMode = 'mall' | 'parking'
 
-/** Точка полигона в координатном пространстве этажа (viewBox). */
-export type SchemePoint = {
-  x: number
-  y: number
-}
-
 /** Статус помещения на схеме. */
 export type SchemeUnitStatus = 'open' | 'coming-soon'
 
+/** Габарит помещения в координатах этажа (viewBox). */
+export type SchemeUnitBBox = {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
 /**
  * Помещение / арендатор на схеме.
- * Координаты и площадь — контракт под будущий API JSON.
+ * Геометрия — SVG path в координатах этажа (`SchemeFloorPlan.width`×`height`);
+ * при переходе на API доли 0..1 конвертируются в path тем же способом.
  */
 export type SchemeUnit = {
   id: string
   name: string
-  /** Площадь, м². */
-  areaSqm: number
-  /** Замкнутый полигон в системе координат этажа (`width`×`height`). */
-  coordinates: SchemePoint[]
-  status?: SchemeUnitStatus
-  logoSrc?: string
-}
-
-/** Тип удобства на схеме. */
-export type SchemeAmenityKind = 'toilet' | 'mother-child' | 'cloakroom' | 'atm' | 'parking'
-
-/** Маркер удобства на схеме. */
-export type SchemeAmenityMarker = {
-  id: string
-  kind: SchemeAmenityKind
-  x: number
-  y: number
+  /** Замкнутый контур помещения в координатах этажа. */
+  path: string
+  /** Габарит помещения — для прокрутки к нему на мобильной схеме. */
+  bbox: SchemeUnitBBox
+  status: SchemeUnitStatus
 }
 
 /** Схема одного этажа (мок / будущий ответ API). */
@@ -44,18 +35,11 @@ export type SchemeFloorPlan = {
   width: number
   /** Высота координатного пространства (viewBox). */
   height: number
-  /** Подложка схемы; без файла — только SVG-полигоны. */
-  backgroundSrc?: string
-  backgroundAlt?: string
+  /** Подложка схемы: SVG-план этажа. */
+  backgroundSrc: string
+  backgroundAlt: string
+  /** Кликабельные помещения; пусто — статичная схема этажа. */
   units: SchemeUnit[]
-  amenities: SchemeAmenityMarker[]
-}
-
-/** Пункт фильтра удобств под картой. */
-export type SchemeAmenityFilter = {
-  id: SchemeAmenityKind
-  label: string
-  icon: string
 }
 
 /** Контент страницы «Схема» до контракта API. */
@@ -63,9 +47,24 @@ export type SchemePageContent = {
   title: string
   searchPlaceholder: string
   modes: Array<{ id: SchemeMode; label: string }>
-  amenities: SchemeAmenityFilter[]
   mallFloors: SchemeFloorPlan[]
   parkingFloors: SchemeFloorPlan[]
   defaultMallFloorId: string
   defaultParkingFloorId: string
+}
+
+/** Данные карточки-попапа арендатора. */
+export type SchemeUnitInfo = {
+  id: string
+  name: string
+  /** Подпись этажа: «2 этаж», «-2 этаж». */
+  floorLabel: string
+  status: SchemeUnitStatus
+  /** Категория из каталога; нет — строка скрыта. */
+  category?: string
+  /** Логотип бренда; нет — заглушка. */
+  logoSrc?: string
+  logoAlt?: string
+  /** Страница арендатора; нет — кнопка-стрелка не показывается. */
+  to?: string
 }

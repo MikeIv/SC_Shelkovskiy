@@ -1,11 +1,6 @@
 <script setup lang="ts">
 import type { UiSearchOption } from '~/components/ui/Search.vue'
-import type {
-  SchemeAmenityKind,
-  SchemeMode,
-  SchemePageContent,
-  SchemeUnit,
-} from '#shared/types/scheme'
+import type { SchemeMode, SchemePageContent, SchemeUnit } from '#shared/types/scheme'
 import { flattenSchemeUnits } from '~/data/schemePage'
 
 const props = defineProps<{
@@ -16,7 +11,6 @@ const route = useRoute()
 
 const mode = ref<SchemeMode>(props.content.modes[0]?.id ?? 'mall')
 const query = ref('')
-const activeAmenity = ref<SchemeAmenityKind | null>(null)
 const activeFloorId = ref(props.content.defaultMallFloorId)
 const highlightedUnitId = ref<string | null>(null)
 const mapScrollRef = ref<HTMLElement | null>(null)
@@ -86,10 +80,6 @@ function onSelectUnit(unit: SchemeUnit): void {
   query.value = unit.name
 }
 
-function toggleAmenity(kind: SchemeAmenityKind): void {
-  activeAmenity.value = activeAmenity.value === kind ? null : kind
-}
-
 function applyTenantFromQuery(): void {
   const raw = route.query.tenant
   const tenantId = typeof raw === 'string' ? raw : Array.isArray(raw) ? raw[0] : ''
@@ -107,7 +97,6 @@ watch(mode, (next) => {
       ? props.content.defaultMallFloorId
       : props.content.defaultParkingFloorId
   highlightedUnitId.value = null
-  activeAmenity.value = null
   query.value = ''
 })
 
@@ -158,7 +147,6 @@ onMounted(centerMapScroll)</script>
         >
           <SchemeMap
             :floor="activeFloor"
-            :active-amenity="activeAmenity"
             :highlighted-unit-id="highlightedUnitId"
             @select-unit="onSelectUnit"
           />
@@ -181,19 +169,6 @@ onMounted(centerMapScroll)</script>
             {{ floor.label }}
           </button>
         </div>
-      </div>
-
-      <div :class="$style.amenities" role="group" aria-label="Удобства на схеме">
-        <UiTab
-          v-for="item in content.amenities"
-          :key="item.id"
-          variant="circle"
-          :icon="item.icon"
-          :selected="activeAmenity === item.id"
-          @click="toggleAmenity(item.id)"
-        >
-          {{ item.label }}
-        </UiTab>
       </div>
     </div>
   </section>
@@ -349,19 +324,6 @@ onMounted(centerMapScroll)</script>
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
-  }
-}
-
-.amenities {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--fs-space-2);
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-
-  @include from-desktop {
-    gap: var(--fs-space-3);
   }
 }
 </style>

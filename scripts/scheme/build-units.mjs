@@ -1,0 +1,191 @@
+/**
+ * Сборка схем `/map`: копирует SVG-планы этажей в `public/images/scheme` под
+ * лаконичными именами и генерирует `app/data/schemeUnits.ts`.
+ *
+ *   node scripts/scheme/build-units.mjs --src="C:/Users/Mike/Downloads/svg/svg"
+ *
+ * Исходники — Illustrator-экспорт «Этажи Щелковский_2_6 этаж_<N> этаж.svg».
+ * Шаг повторяемый: после нового экспорта повторить команду и проверить отчёт
+ * (несопоставленные подписи, помещения без подписи).
+ */
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { buildSchemeUnits } from '../../shared/utils/schemeUnits.ts'
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
+const OUT_DIR = join(root, 'public', 'images', 'scheme')
+const DATA_FILE = join(root, 'app', 'data', 'schemeUnits.ts')
+
+/** @type {Record<string, string>} исходный файл по id этажа */
+const SOURCE_FILES = {
+  0: 'Этажи Щелковский_2_6 этаж_0 этаж.svg',
+  1: 'Этажи Щелковский_2_6 этаж_1 этаж.svg',
+  2: 'Этажи Щелковский_2_6 этаж_2 этаж.svg',
+  3: 'Этажи Щелковский_2_6 этаж_3 этаж.svg',
+  4: 'Этажи Щелковский_2_6 этаж_4 этаж.svg',
+  5: 'Этажи Щелковский_2_6 этаж_5 этаж.svg',
+  6: 'Этажи Щелковский_2_6 этаж_6 этаж.svg',
+  '-2': 'Этажи Щелковский_2_6 этаж_-2 этаж.svg',
+  '-3': 'Этажи Щелковский_2_6 этаж_-3 этаж.svg',
+  '-4': 'Этажи Щелковский_2_6 этаж_-4 этаж.svg',
+}
+
+/** @type {Record<string, string>} лаконичное имя файла в `public/images/scheme` */
+const OUTPUT_FILES = {
+  0: 'floor-0.svg',
+  1: 'floor-1.svg',
+  2: 'floor-2.svg',
+  3: 'floor-3.svg',
+  4: 'floor-4.svg',
+  5: 'floor-5.svg',
+  6: 'floor-6.svg',
+  '-2': 'parking-b2.svg',
+  '-3': 'parking-b3.svg',
+  '-4': 'parking-b4.svg',
+}
+
+/** Этажи без кликабельных помещений: план показывается как статичная схема. */
+const STATIC_FLOORS = new Set(['6', '-2', '-3', '-4'])
+
+/**
+ * Ручные помещения для подписей/логотипов, которые не связались автоматически.
+ * `at` — точка внутри нужной фигуры (её печатает отчёт генератора).
+ *
+ * @type {Record<string, Array<{ label: string; at: [number, number] }>>}
+ */
+const MANUAL_UNITS = {
+  // Постамат — киоск, подпись стоит слева от его квадрата на схеме 2 этажа.
+  2: [{ label: 'МОСКОВСКИЙ ПОСТАМАТ', at: [1787, 479] }],
+  // Массажные кресла — фигура без автосопоставления на 3 этаже.
+  3: [{ label: 'МАССАЖНЫЕ КРЕСЛА YAMAGUCHI', at: [1842, 788] }],
+  // Карусель — аттракцион без подписи рядом с фигурой на 5 этаже.
+  5: [{ label: 'КАРУСЕЛЬ', at: [402, 758] }],
+}
+
+const FONT_FALLBACK = ', Roboto, Arial, sans-serif'
+
+/**
+ * @param {string[]} argv
+ * @returns {{ src: string }}
+ */
+function parseArgs(argv) {
+  const srcArg = argv.find((arg) => arg.startsWith('--src='))
+  const src = srcArg?.slice('--src='.length).replace(/^["']|["']$/g, '') ?? ''
+  return { src }
+}
+
+/**
+ * Illustrator не знает, что в `<img>` веб-шрифты сайта не загружаются:
+ * без fallback браузер подставляет шрифт по умолчанию (обычно Times).
+ *
+ * @param {string} markup
+ * @returns {string}
+ */
+function addFontFallback(markup) {
+  return markup.replace(/font-family:\s*([^;}]+)/g, (full, family) => {
+    const value = family.trim()
+    if (value.includes('sans-serif') || !/mont/i.test(value)) {
+      return full
+    }
+    return `font-family: ${value}${FONT_FALLBACK}`
+  })
+}
+
+/**
+ * @param {string} floorId
+ * @param {number} count
+ * @param {Awaited<ReturnType<typeof buildSchemeUnits>>} result
+ */
+function report(floorId, count, result) {
+  const { report: details } = result
+  const lines = [
+    `этаж ${floorId}: фигур ${details.shapeCount}, юнитов ${count}, ` +
+      `без подписи ${details.unlabeledShapes.length}`,
+  ]
+
+  if (details.unmatchedLabels.length) {
+    lines.push(`  без помещения: ${details.unmatchedLabels.join(' | ')}`)
+  }
+  for (const shape of details.unlabeledShapes) {
+    lines.push(
+      `  фигура ${shape.index}: ${Math.round(shape.bbox.x + shape.bbox.width / 2)},` +
+        `${Math.round(shape.bbox.y + shape.bbox.height / 2)} ` +
+        `(${Math.round(shape.bbox.width)}×${Math.round(shape.bbox.height)})`,
+    )
+  }
+  if (details.appliedOverrides.length) {
+    lines.push(`  ручные: ${details.appliedOverrides.join(', ')}`)
+  }
+  if (details.missedOverrides.length) {
+    lines.push(`  ручные НЕ найдены: ${details.missedOverrides.join(', ')}`)
+  }
+
+  const suspicious = details.matches.filter((match) => match.mode === 'snap' || match.offset > 220)
+  for (const match of suspicious) {
+    lines.push(
+      `  проверь: «${match.label}» → фигура ${match.shapeIndex} (${match.mode}, ` +
+        `центр в ${match.offset})`,
+    )
+  }
+
+  console.log(lines.join('\n'))
+}
+
+/**
+ * @param {Record<string, unknown[]>} floors
+ * @returns {string}
+ */
+function renderDataFile(floors) {
+  return [
+    '/**',
+    ' * Данные помещений для страницы `/map`.',
+    ' *',
+    ' * Файл сгенерирован `scripts/scheme/build-units.mjs` — вручную не редактировать.',
+    ' * Источник — SVG-схемы этажей из макета Figma; после нового экспорта повторить генерацию.',
+    ' */',
+    "import type { SchemeUnit } from '#shared/types/scheme'",
+    '',
+    '/** Помещения по id этажа (`0`…`6`; парковки и 6 этаж — статичные схемы). */',
+    `export const schemeFloorUnits: Record<string, SchemeUnit[]> = ${JSON.stringify(floors, null, 2)}`,
+    '',
+  ].join('\n')
+}
+
+const { src } = parseArgs(process.argv.slice(2))
+if (!src) {
+  console.error('Укажи каталог с исходными SVG: --src="C:/Users/Mike/Downloads/svg/svg"')
+  process.exit(1)
+}
+
+mkdirSync(OUT_DIR, { recursive: true })
+
+/** @type {Record<string, unknown[]>} */
+const floors = {}
+const summary = []
+
+for (const [floorId, sourceFile] of Object.entries(SOURCE_FILES)) {
+  const markup = addFontFallback(readFileSync(join(src, sourceFile), 'utf8'))
+  const outputFile = OUTPUT_FILES[floorId]
+  if (!outputFile) {
+    throw new Error(`Не задано имя файла для этажа ${floorId}`)
+  }
+  writeFileSync(join(OUT_DIR, outputFile), markup)
+
+  if (STATIC_FLOORS.has(floorId)) {
+    continue
+  }
+
+  const result = buildSchemeUnits(markup, {
+    floorId,
+    overrides: MANUAL_UNITS[floorId] ?? [],
+  })
+  floors[floorId] = result.units
+  report(floorId, result.units.length, result)
+  summary.push(`floor ${floorId}: ${result.units.length}`)
+}
+
+writeFileSync(DATA_FILE, renderDataFile(floors))
+console.log(`\n${summary.join(' · ')}`)
+console.log(`\nSVG: ${OUT_DIR}`)
+console.log(`данные: ${DATA_FILE}`)

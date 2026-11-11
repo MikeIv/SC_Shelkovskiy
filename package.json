@@ -28,7 +28,8 @@
     "rules:check": "node scripts/check-rules.mjs",
     "figma:meta": "node scripts/figma.mjs meta",
     "figma:nodes": "node scripts/figma.mjs nodes",
-    "figma:png": "node scripts/figma.mjs png"
+    "figma:png": "node scripts/figma.mjs png",
+    "scheme:units": "node scripts/scheme/build-units.mjs"
   },
   "dependencies": {
     "@nuxt/icon": "^2.5.1",
