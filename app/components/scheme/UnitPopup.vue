@@ -215,32 +215,34 @@ const initial = computed(() => props.unit.name.trim().charAt(0).toUpperCase() ||
 }
 
 .arrow {
-  position: relative;
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: rem(24);
-  height: rem(24);
+  width: rem(44);
+  height: rem(44);
   color: var(--fs-color-black);
   text-decoration: none;
 
-  /* Стрелка по макету — 24 px; зона нажатия больше за счёт псевдоэлемента. */
-  &::after {
-    position: absolute;
-    inset: rem(-10);
-    content: '';
+  @include from-tablet {
+    width: rem(56);
+    height: rem(56);
   }
 
   &:focus-visible {
     outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(6);
+    outline-offset: rem(2);
   }
 }
 
 .arrowIcon {
-  width: rem(24);
-  height: rem(24);
+  width: rem(20);
+  height: rem(20);
+
+  @include from-tablet {
+    width: rem(24);
+    height: rem(24);
+  }
 }
 
 .close {
