@@ -2,8 +2,8 @@
 /**
  * Попап арендатора на схеме (Figma: «Схема / Нажали на павильон»).
  *
- * Desktop (node 3011:39069) — карточка 600×152 поверх схемы: логотип, чип этажа,
- * название, категория и круглая кнопка-стрелка на страницу арендатора.
+ * Desktop (node 3011:39084) — карточка 600×152 поверх схемы: логотип слева,
+ * чип этажа, название, категория и чёрная стрелка на страницу арендатора.
  * Mobile (node 3011:39110) — нижний лист: логотип по центру, чип, название,
  * категория, стрелка и кнопка закрытия.
  *
@@ -12,13 +12,16 @@
  */
 import type { SchemeUnitInfo } from '#shared/types/scheme'
 
-defineProps<{
+const props = defineProps<{
   unit: SchemeUnitInfo
 }>()
 
 const emit = defineEmits<{
   close: []
 }>()
+
+/** Заглушка вместо логотипа: первая буква названия. */
+const initial = computed(() => props.unit.name.trim().charAt(0).toUpperCase() || '?')
 </script>
 
 <template>
@@ -37,7 +40,7 @@ const emit = defineEmits<{
         :alt="unit.logoAlt || unit.name"
         decoding="async"
       >
-      <UiLogo v-else :class="$style.logoFallback" />
+      <span v-else :class="$style.monogram" aria-hidden="true">{{ initial }}</span>
     </div>
 
     <div :class="$style.row">
@@ -89,7 +92,7 @@ const emit = defineEmits<{
   background-color: var(--fs-color-white);
   box-shadow: 0 rem(-8) rem(40) rgb(1 1 1 / 8%);
 
-  @include from-desktop {
+  @include from-tablet {
     position: absolute;
     top: rem(40);
     bottom: auto;
@@ -115,7 +118,7 @@ const emit = defineEmits<{
   background-color: var(--fs-color-white);
   overflow: clip;
 
-  @include from-desktop {
+  @include from-tablet {
     align-self: auto;
     width: rem(120);
     height: rem(120);
@@ -129,13 +132,15 @@ const emit = defineEmits<{
   object-fit: contain;
 }
 
-.logoFallback {
-  width: rem(80);
-  opacity: 0.25;
-
-  @include from-desktop {
-    width: rem(100);
-  }
+.monogram {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  @include fs-h2;
+  color: var(--fs-color-gray);
+  background-color: var(--fs-color-light);
 }
 
 .row {
@@ -145,7 +150,7 @@ const emit = defineEmits<{
   justify-content: space-between;
   min-width: 0;
 
-  @include from-desktop {
+  @include from-tablet {
     flex: 1;
     align-items: center;
     justify-content: flex-start;
@@ -170,12 +175,12 @@ const emit = defineEmits<{
   border-radius: rem(1000);
   color: var(--fs-color-white);
   background-color: var(--fs-color-black);
-  @include fs-text-sm;
+  @include fs-text-md;
 
-  @include from-desktop {
+  @include from-tablet {
     height: rem(30);
     padding: 0 rem(12);
-    @include fs-text-md;
+    @include fs-text-sm;
   }
 }
 
@@ -195,8 +200,7 @@ const emit = defineEmits<{
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 
-  @include from-desktop {
-    @include fs-h3;
+  @include from-tablet {
     -webkit-line-clamp: 1;
   }
 }
@@ -211,36 +215,32 @@ const emit = defineEmits<{
 }
 
 .arrow {
+  position: relative;
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: rem(44);
-  height: rem(44);
-  border-radius: rem(1000);
-  color: var(--fs-color-white);
+  width: rem(24);
+  height: rem(24);
+  color: var(--fs-color-black);
   text-decoration: none;
-  background-color: var(--fs-color-beige);
 
-  @include from-desktop {
-    width: rem(56);
-    height: rem(56);
+  /* Стрелка по макету — 24 px; зона нажатия больше за счёт псевдоэлемента. */
+  &::after {
+    position: absolute;
+    inset: rem(-10);
+    content: '';
   }
 
   &:focus-visible {
     outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    outline-offset: rem(6);
   }
 }
 
 .arrowIcon {
-  width: rem(20);
-  height: rem(20);
-
-  @include from-desktop {
-    width: rem(24);
-    height: rem(24);
-  }
+  width: rem(24);
+  height: rem(24);
 }
 
 .close {
@@ -260,7 +260,7 @@ const emit = defineEmits<{
   cursor: pointer;
   appearance: none;
 
-  @include from-desktop {
+  @include from-tablet {
     display: none;
   }
 
