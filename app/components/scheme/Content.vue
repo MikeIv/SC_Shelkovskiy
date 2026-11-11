@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import type { UiSearchOption } from '~/components/ui/Search.vue'
-import type { SchemeMode, SchemePageContent, SchemeUnit } from '#shared/types/scheme'
+import type {
+  SchemeMode,
+  SchemePageContent,
+  SchemeUnit,
+  SchemeUnitInfo,
+} from '#shared/types/scheme'
 import { flattenSchemeUnits } from '~/data/schemePage'
+import { findSchemeUnitByTenant, getSchemeUnitInfo } from '~/data/schemeTenants'
 
 const props = defineProps<{
   content: SchemePageContent
@@ -12,7 +18,7 @@ const route = useRoute()
 const mode = ref<SchemeMode>(props.content.modes[0]?.id ?? 'mall')
 const query = ref('')
 const activeFloorId = ref(props.content.defaultMallFloorId)
-const highlightedUnitId = ref<string | null>(null)
+const selectedUnitId = ref<string | null>(null)
 const mapScrollRef = ref<HTMLElement | null>(null)
 
 const floors = computed(() =>
@@ -22,6 +28,11 @@ const floors = computed(() =>
 const activeFloor = computed(
   () => floors.value.find((floor) => floor.id === activeFloorId.value) ?? floors.value[0]!,
 )
+
+const selectedUnitInfo = computed((): SchemeUnitInfo | null => {
+  const unit = activeFloor.value.units.find((item) => item.id === selectedUnitId.value)
+  return unit ? getSchemeUnitInfo(unit, `${activeFloor.value.label} этаж`) : null
+})
 
 const searchOptions = computed((): UiSearchOption[] =>
   flattenSchemeUnits(floors.value)
@@ -42,15 +53,62 @@ function centerMapScroll(): void {
   el.scrollTop = Math.max(0, (el.scrollHeight - el.clientHeight) / 2)
 }
 
+/** Прокручивает мобильную схему к помещению: на десктопе она видна целиком. */
+function scrollToUnit(unit: SchemeUnit): void {
+  const scroller = mapScrollRef.value
+  const drawing = scroller?.querySelector('svg')
+  if (!scroller || !drawing) {
+    return
+  }
+
+  if (scroller.scrollWidth <= scroller.clientWidth) {
+    return
+  }
+
+  const scale = drawing.getBoundingClientRect().width / activeFloor.value.width
+  const centerX = (unit.bbox.x + unit.bbox.width / 2) * scale
+  scroller.scrollLeft = Math.max(0, centerX - scroller.clientWidth / 2)
+}
+
+function focusPopup(): void {
+  if (!import.meta.client) {
+    return
+  }
+
+  document.querySelector<HTMLElement>('[data-scheme-popup]')?.focus({ preventScroll: true })
+}
+
+function selectUnit(unit: SchemeUnit): void {
+  selectedUnitId.value = unit.id
+  void nextTick(() => {
+    scrollToUnit(unit)
+    focusPopup()
+  })
+}
+
+function closeUnit(): void {
+  const previousId = selectedUnitId.value
+  selectedUnitId.value = null
+
+  if (!previousId) {
+    return
+  }
+
+  void nextTick(() => {
+    mapScrollRef.value
+      ?.querySelector<HTMLElement>(`[data-unit="${previousId}"]`)
+      ?.focus({ preventScroll: true })
+  })
+}
+
 function focusUnit(unitId: string): void {
   const match = flattenSchemeUnits(floors.value).find(({ unit }) => unit.id === unitId)
   if (!match) {
     return
   }
 
-  highlightedUnitId.value = match.unit.id
   activeFloorId.value = match.floorId
-  query.value = match.unit.name
+  selectUnit(match.unit)
 }
 
 function onFloorSelect(floorId: string): void {
@@ -59,25 +117,34 @@ function onFloorSelect(floorId: string): void {
   }
 
   activeFloorId.value = floorId
-
-  const highlighted = highlightedUnitId.value
-  if (
-    highlighted &&
-    !floors.value
-      .find((floor) => floor.id === floorId)
-      ?.units.some((unit) => unit.id === highlighted)
-  ) {
-    highlightedUnitId.value = null
-  }
+  selectedUnitId.value = null
 }
 
 function onSearchSelect(option: UiSearchOption): void {
   focusUnit(option.value)
 }
 
-function onSelectUnit(unit: SchemeUnit): void {
-  highlightedUnitId.value = unit.id
-  query.value = unit.name
+function onDocumentClick(event: MouseEvent): void {
+  if (!selectedUnitId.value) {
+    return
+  }
+
+  const target = event.target
+  if (!(target instanceof Element)) {
+    return
+  }
+
+  if (target.closest('[data-scheme-popup]') || target.closest('[data-unit]')) {
+    return
+  }
+
+  closeUnit()
+}
+
+function onKeydown(event: KeyboardEvent): void {
+  if (event.key === 'Escape' && selectedUnitId.value) {
+    closeUnit()
+  }
 }
 
 function applyTenantFromQuery(): void {
@@ -87,8 +154,14 @@ function applyTenantFromQuery(): void {
     return
   }
 
+  const match = findSchemeUnitByTenant(props.content.mallFloors, tenantId)
+  if (!match) {
+    return
+  }
+
   mode.value = 'mall'
-  focusUnit(tenantId)
+  activeFloorId.value = match.floorId
+  selectUnit(match.unit)
 }
 
 watch(mode, (next) => {
@@ -96,7 +169,7 @@ watch(mode, (next) => {
     next === 'mall'
       ? props.content.defaultMallFloorId
       : props.content.defaultParkingFloorId
-  highlightedUnitId.value = null
+  selectedUnitId.value = null
   query.value = ''
 })
 
@@ -106,7 +179,17 @@ watch(activeFloorId, () => {
 
 watch(() => route.query.tenant, applyTenantFromQuery, { immediate: true })
 
-onMounted(centerMapScroll)</script>
+onMounted(() => {
+  centerMapScroll()
+  document.addEventListener('click', onDocumentClick)
+  window.addEventListener('keydown', onKeydown)
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('click', onDocumentClick)
+  window.removeEventListener('keydown', onKeydown)
+})
+</script>
 
 <template>
   <section :class="$style.root" aria-labelledby="scheme-title">
@@ -147,10 +230,17 @@ onMounted(centerMapScroll)</script>
         >
           <SchemeMap
             :floor="activeFloor"
-            :highlighted-unit-id="highlightedUnitId"
-            @select-unit="onSelectUnit"
+            :highlighted-unit-id="selectedUnitId"
+            @select-unit="selectUnit"
           />
         </div>
+
+        <SchemeUnitPopup
+          v-if="selectedUnitInfo"
+          data-scheme-popup
+          :unit="selectedUnitInfo"
+          @close="closeUnit"
+        />
 
         <div
           :class="$style.floors"
@@ -255,6 +345,7 @@ onMounted(centerMapScroll)</script>
 }
 
 .mapScroll {
+  display: flex;
   width: 100%;
   height: 100%;
   overflow: auto;
@@ -267,6 +358,7 @@ onMounted(centerMapScroll)</script>
   }
 
   @include from-desktop {
+    display: block;
     height: auto;
     overflow: visible;
   }

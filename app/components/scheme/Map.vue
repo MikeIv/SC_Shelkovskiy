@@ -67,12 +67,16 @@ function onUnitClick(unit: SchemeUnit): void {
 
 .root {
   position: relative;
-  width: 100%;
+  flex: 0 0 auto;
+  width: auto;
+  height: 100%;
   border-radius: rem(32);
   background-color: var(--fs-color-light);
   overflow: clip;
 
   @include from-desktop {
+    width: 100%;
+    height: auto;
     border-radius: rem(60);
   }
 }
