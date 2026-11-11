@@ -7,18 +7,26 @@ import type {
   SchemeUnitInfo,
 } from '#shared/types/scheme'
 import { flattenSchemeUnits } from '~/data/schemePage'
-import { findSchemeUnitByTenant, getSchemeUnitInfo } from '~/data/schemeTenants'
+import {
+  buildSchemeTenantIndex,
+  findSchemeUnitByTenant,
+  getSchemeUnitInfo,
+} from '~/data/schemeTenants'
 
 const props = defineProps<{
   content: SchemePageContent
 }>()
 
 const route = useRoute()
+const { items: tenantItems } = useMapTenants()
+
+const tenantIndex = computed(() => buildSchemeTenantIndex(tenantItems.value))
 
 const mode = ref<SchemeMode>(props.content.modes[0]?.id ?? 'mall')
 const query = ref('')
 const activeFloorId = ref(props.content.defaultMallFloorId)
 const selectedUnitId = ref<string | null>(null)
+const appliedTenantQuery = ref<string | null>(null)
 const mapScrollRef = ref<HTMLElement | null>(null)
 
 const floors = computed(() =>
@@ -31,7 +39,9 @@ const activeFloor = computed(
 
 const selectedUnitInfo = computed((): SchemeUnitInfo | null => {
   const unit = activeFloor.value.units.find((item) => item.id === selectedUnitId.value)
-  return unit ? getSchemeUnitInfo(unit, `${activeFloor.value.label} этаж`) : null
+  return unit
+    ? getSchemeUnitInfo(unit, `${activeFloor.value.label} этаж`, tenantIndex.value)
+    : null
 })
 
 const searchOptions = computed((): UiSearchOption[] =>
@@ -150,15 +160,24 @@ function onKeydown(event: KeyboardEvent): void {
 function applyTenantFromQuery(): void {
   const raw = route.query.tenant
   const tenantId = typeof raw === 'string' ? raw : Array.isArray(raw) ? raw[0] : ''
-  if (!tenantId) {
+  if (!tenantId || appliedTenantQuery.value === tenantId) {
     return
   }
 
-  const match = findSchemeUnitByTenant(props.content.mallFloors, tenantId)
+  const match = findSchemeUnitByTenant(
+    props.content.mallFloors,
+    tenantId,
+    tenantIndex.value,
+  )
   if (!match) {
     return
   }
 
+  if (selectedUnitId.value && selectedUnitId.value !== match.unit.id) {
+    return
+  }
+
+  appliedTenantQuery.value = tenantId
   mode.value = 'mall'
   activeFloorId.value = match.floorId
   selectUnit(match.unit)
@@ -178,6 +197,10 @@ watch(activeFloorId, () => {
 })
 
 watch(() => route.query.tenant, applyTenantFromQuery, { immediate: true })
+
+// Каталог арендаторов приходит из API уже после первого кадра: ссылка на схему
+// должна открыться, как только данные загрузились.
+watch(tenantIndex, applyTenantFromQuery)
 
 onMounted(() => {
   centerMapScroll()

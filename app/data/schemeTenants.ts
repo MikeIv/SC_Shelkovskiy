@@ -1,123 +1,189 @@
-import type { CatalogCardItem } from '#shared/types/catalog'
-import type { TenantCatalog } from '#shared/types/tenantDetail'
-import type { SchemeFloorPlan, SchemeUnit, SchemeUnitInfo } from '#shared/types/scheme'
-import { cafesCatalogItems } from './cafesCatalogItems'
-import { entertainmentCatalogItems } from './entertainmentCatalogItems'
-import { servicesCatalogItems } from './servicesCatalogItems'
-import { shopsCatalogItems } from './shopsCatalogItems'
-
-/** Арендатор каталога, найденный по названию помещения. */
-export type SchemeTenant = {
-  catalog: TenantCatalog
-  item: CatalogCardItem
-}
-
 /**
- * Каталоги, по которым ищется арендатор для попапа схемы.
- * Порядок важен: при совпадении названий выигрывает первый каталог.
+ * Связь помещений на схеме с арендаторами каталога.
+ *
+ * Данные приходят из `/api/tenants?type=…` (логотип, категория, адрес страницы),
+ * поэтому попап схемы знает о бренде то же, что и страница арендатора.
+ * Каталог схлопывается в индекс один раз: по клику ищем по названию без перебора списка.
  */
-const catalogs: Array<[TenantCatalog, readonly CatalogCardItem[]]> = [
-  ['shops', shopsCatalogItems],
-  ['cafes', cafesCatalogItems],
-  ['services', servicesCatalogItems],
-  ['entertainment', entertainmentCatalogItems],
-]
-
-/** Ручные соответствия: в схеме название отличается от карточки каталога. */
-const aliases: Record<string, string> = {
-  АПТЕКАДОКТОРСТОЛЕТОВ: 'doktor-stoletov',
-}
+import type { CatalogCardItem } from '#shared/types/catalog'
+import type { SchemeFloorPlan, SchemeUnit, SchemeUnitInfo } from '#shared/types/scheme'
 
 /** Сравнение названий: регистр, «ё», пробелы, кавычки и знаки не важны. */
-function normalizeName(value: string): string {
+export function normalizeTenantName(value: string): string {
   return value
     .toUpperCase()
     .replace(/Ё/g, 'Е')
     .replace(/[^0-9A-ZА-Я]+/g, '')
 }
 
-type TenantIndex = {
-  byName: Map<string, SchemeTenant>
-  byTenantId: Map<string, SchemeTenant>
+/** Название на схеме → название в каталоге, когда они расходятся. */
+const aliases: Record<string, string> = {
+  АПТЕКАДОКТОРСТОЛЕТОВ: 'ДОКТОРСТОЛЕТОВ',
+  МАССАЖНЫЕКРЕСЛАYAMAGUCHI: 'YAMAGUCHI',
+  ЗАГС: 'ВИРТУАЛЬНЫЙЗАГС',
+  КАРАОКЕБУДКА: 'КАРАОКЕ',
+  BRIGHT: 'BRIGHTISRAELIGRIL',
 }
 
-let tenantIndex: TenantIndex | null = null
+/** Арендаторы для поиска: название → карточки, slug/id/путь → карточка. */
+export interface SchemeTenantIndex {
+  byName: Map<string, CatalogCardItem[]>
+  bySlug: Map<string, CatalogCardItem>
+}
 
-function buildIndex(): TenantIndex {
-  if (tenantIndex) {
-    return tenantIndex
-  }
+/**
+ * Порядок разделов задаёт приоритет: карточка API идёт первой, мок дополняет
+ * пустые поля, если в админке не завели категорию или адрес страницы.
+ */
+export function mergeTenantCatalog(
+  sections: ReadonlyArray<readonly CatalogCardItem[]>,
+): CatalogCardItem[] {
+  const byKey = new Map<string, CatalogCardItem>()
 
-  const byName = new Map<string, SchemeTenant>()
-  const byTenantId = new Map<string, SchemeTenant>()
+  for (const section of sections) {
+    for (const item of section) {
+      const name = normalizeTenantName(item.title)
 
-  for (const [catalog, items] of catalogs) {
-    for (const item of items) {
-      // Копии карточек с суффиксом `-dup-N` нужны каталогу, не схеме.
-      if (item.id.includes('-dup-')) {
+      if (!name) {
         continue
       }
 
-      const tenant: SchemeTenant = { catalog, item }
-      const name = normalizeName(item.title)
-      if (name && !byName.has(name)) {
-        byName.set(name, tenant)
+      const key = `${name}|${item.floor}`
+      const existing = byKey.get(key)
+
+      byKey.set(key, existing ? mergeCardFields(existing, item) : item)
+    }
+  }
+
+  return [...byKey.values()]
+}
+
+function mergeCardFields(target: CatalogCardItem, source: CatalogCardItem): CatalogCardItem {
+  return {
+    ...target,
+    category: target.category || source.category,
+    imageSrc: target.imageSrc || source.imageSrc,
+    imageAlt: target.imageAlt || source.imageAlt,
+    to: target.to || source.to,
+    mapUrl: target.mapUrl || source.mapUrl,
+    tenantId: target.tenantId || source.tenantId,
+  }
+}
+
+function slugsOf(item: CatalogCardItem): string[] {
+  const fromPath = item.to?.split('/').filter(Boolean).pop()
+
+  return [item.tenantId, item.id, fromPath].filter((value): value is string => Boolean(value))
+}
+
+export function buildSchemeTenantIndex(items: readonly CatalogCardItem[]): SchemeTenantIndex {
+  const byName = new Map<string, CatalogCardItem[]>()
+  const bySlug = new Map<string, CatalogCardItem>()
+
+  for (const item of items) {
+    const name = normalizeTenantName(item.title)
+
+    if (name) {
+      const sameName = byName.get(name)
+
+      if (sameName) {
+        sameName.push(item)
+      } else {
+        byName.set(name, [item])
       }
-      if (item.tenantId && !byTenantId.has(item.tenantId)) {
-        byTenantId.set(item.tenantId, tenant)
+    }
+
+    for (const slug of slugsOf(item)) {
+      if (!bySlug.has(slug)) {
+        bySlug.set(slug, item)
       }
     }
   }
 
-  tenantIndex = { byName, byTenantId }
-  return tenantIndex
+  return { byName, bySlug }
 }
 
-/** Арендатор каталога для названия помещения на схеме; нет — только имя и этаж. */
-export function getSchemeTenant(name: string): SchemeTenant | undefined {
-  const { byName, byTenantId } = buildIndex()
-  const normalized = normalizeName(name)
-  const aliasId = aliases[normalized]
+/**
+ * Арендатор для подписи помещения.
+ * Одноимённые бренды бывают на разных этажах — сначала ищем совпадение по этажу.
+ */
+export function findTenantForUnit(
+  name: string,
+  floorLabel: string,
+  index: SchemeTenantIndex,
+): CatalogCardItem | undefined {
+  const normalized = normalizeTenantName(name)
+  const matches = index.byName.get(aliases[normalized] ?? normalized)
 
-  if (aliasId) {
-    return byTenantId.get(aliasId)
+  if (!matches?.length) {
+    return undefined
   }
 
-  return byName.get(normalized)
+  return matches.find((item) => item.floor === floorLabel) ?? matches[0]
 }
 
 /** Данные попапа для помещения. */
-export function getSchemeUnitInfo(unit: SchemeUnit, floorLabel: string): SchemeUnitInfo {
-  const tenant = getSchemeTenant(unit.name)
+export function getSchemeUnitInfo(
+  unit: SchemeUnit,
+  floorLabel: string,
+  index: SchemeTenantIndex,
+): SchemeUnitInfo {
+  const tenant = findTenantForUnit(unit.name, floorLabel, index)
 
   return {
     id: unit.id,
     name: unit.name,
     floorLabel,
     status: unit.status,
-    category: tenant?.item.category,
-    logoSrc: tenant?.item.imageSrc,
-    logoAlt: tenant?.item.imageAlt,
-    to: tenant?.item.to,
+    category: tenant?.category,
+    logoSrc: tenant?.imageSrc,
+    logoAlt: tenant?.imageAlt,
+    to: tenant?.to,
   }
+}
+
+function floorLabelOf(floor: SchemeFloorPlan): string {
+  return `${floor.label} этаж`
+}
+
+/** Подпись на схеме → название арендатора с учётом алиасов. */
+function unitMatchesTenant(unitName: string, tenantTitle: string): boolean {
+  const normalized = normalizeTenantName(unitName)
+
+  return (aliases[normalized] ?? normalized) === normalizeTenantName(tenantTitle)
 }
 
 /** Этаж и помещение по id арендатора — для `?tenant=` из каталога. */
 export function findSchemeUnitByTenant(
   floors: readonly SchemeFloorPlan[],
   tenantId: string,
+  index: SchemeTenantIndex,
 ): { floorId: string; unit: SchemeUnit } | undefined {
   for (const floor of floors) {
     const byId = floor.units.find((unit) => unit.id === tenantId)
+
     if (byId) {
       return { floorId: floor.id, unit: byId }
     }
+  }
 
-    const byTenant = floor.units.find(
-      (unit) => getSchemeTenant(unit.name)?.item.tenantId === tenantId,
-    )
-    if (byTenant) {
-      return { floorId: floor.id, unit: byTenant }
+  const tenant = index.bySlug.get(tenantId)
+
+  if (!tenant) {
+    return undefined
+  }
+
+  /** Бренды с несколькими магазинами: начинаем с этажа из каталога. */
+  const tenantFloor = floors.find((floor) => floorLabelOf(floor) === tenant.floor)
+  const ordered = tenantFloor
+    ? [tenantFloor, ...floors.filter((floor) => floor !== tenantFloor)]
+    : floors
+
+  for (const floor of ordered) {
+    const unit = floor.units.find((candidate) => unitMatchesTenant(candidate.name, tenant.title))
+
+    if (unit) {
+      return { floorId: floor.id, unit }
     }
   }
 

@@ -1,0 +1,188 @@
+import { describe, expect, it } from 'vitest'
+import type { CatalogCardItem } from '#shared/types/catalog'
+import type { SchemeFloorPlan, SchemeUnit } from '#shared/types/scheme'
+import {
+  buildSchemeTenantIndex,
+  findSchemeUnitByTenant,
+  findTenantForUnit,
+  getSchemeUnitInfo,
+  mergeTenantCatalog,
+  normalizeTenantName,
+} from '../../app/data/schemeTenants'
+
+const unit: SchemeUnit = {
+  id: 'f2-3',
+  name: 'ZARINA',
+  path: 'M0,0h10v10h-10Z',
+  bbox: { x: 0, y: 0, width: 10, height: 10 },
+  status: 'open',
+}
+
+const zarina: CatalogCardItem = {
+  id: 'zarina',
+  imageSrc: '/images/home/brands/zarina.png',
+  imageAlt: 'ZARINA',
+  category: 'Женская одежда',
+  title: 'ZARINA',
+  floor: '2 этаж',
+  to: '/shops/zarina',
+  tenantId: 'zarina',
+}
+
+const zarinaFirstFloor: CatalogCardItem = { ...zarina, floor: '1 этаж', tenantId: 'zarina-1' }
+
+function floor(id: string, units: SchemeUnit[]): SchemeFloorPlan {
+  return {
+    id,
+    label: id,
+    width: 100,
+    height: 100,
+    backgroundSrc: `/images/scheme/floor-${id}.svg`,
+    backgroundAlt: `Схема ${id} этажа`,
+    units,
+  }
+}
+
+const floors: SchemeFloorPlan[] = [floor('2', [unit]), floor('1', [])]
+
+describe('normalizeTenantName', () => {
+  it('не зависит от регистра, «ё», пробелов и знаков', () => {
+    expect(normalizeTenantName('585*Золотой')).toBe('585ЗОЛОТОЙ')
+    expect(normalizeTenantName('АПТЕКА ДОКТОР СТОЛЕТОВ')).toBe('АПТЕКАДОКТОРСТОЛЕТОВ')
+    expect(normalizeTenantName('Сыроварня')).toBe(normalizeTenantName('СЫРОВАРНЯ'))
+  })
+})
+
+describe('mergeTenantCatalog', () => {
+  it('склеивает одноимённых арендаторов одного этажа', () => {
+    const merged = mergeTenantCatalog([[zarina, { ...zarina, id: 'zarina-dup' }]])
+
+    expect(merged).toHaveLength(1)
+  })
+
+  it('дополняет пустые поля карточки API данными мока', () => {
+    const bareApi: CatalogCardItem = {
+      ...zarina,
+      category: '',
+      imageSrc: '',
+      to: undefined,
+    }
+
+    const [merged] = mergeTenantCatalog([[bareApi], [zarina]])
+
+    expect(merged).toMatchObject({
+      category: 'Женская одежда',
+      imageSrc: '/images/home/brands/zarina.png',
+      to: '/shops/zarina',
+    })
+  })
+
+  it('сохраняет разные этажи одного бренда', () => {
+    expect(mergeTenantCatalog([[zarina], [zarinaFirstFloor]])).toHaveLength(2)
+  })
+})
+
+describe('findTenantForUnit', () => {
+  it('находит арендатора по названию', () => {
+    const index = buildSchemeTenantIndex([zarina])
+
+    expect(findTenantForUnit('ZARINA', '2 этаж', index)?.to).toBe('/shops/zarina')
+  })
+
+  it('предпочитает арендатора с того же этажа', () => {
+    const index = buildSchemeTenantIndex([zarinaFirstFloor, zarina])
+
+    expect(findTenantForUnit('ZARINA', '2 этаж', index)?.tenantId).toBe('zarina')
+    expect(findTenantForUnit('ZARINA', '1 этаж', index)?.tenantId).toBe('zarina-1')
+  })
+
+  it('без совпадения по этажу возвращает одноимённого арендатора', () => {
+    const index = buildSchemeTenantIndex([zarinaFirstFloor])
+
+    expect(findTenantForUnit('ZARINA', '5 этаж', index)?.tenantId).toBe('zarina-1')
+  })
+
+  it('не находит незнакомый бренд', () => {
+    expect(findTenantForUnit('НЕИЗВЕСТНЫЙ', '2 этаж', buildSchemeTenantIndex([zarina]))).toBe(
+      undefined,
+    )
+  })
+
+  it('понимает алиасы названий со схемы', () => {
+    const doctor: CatalogCardItem = { ...zarina, title: 'Доктор Столетов', floor: '0 этаж' }
+    const zags: CatalogCardItem = { ...zarina, title: 'Виртуальный ЗАГС', floor: '5 этаж' }
+    const index = buildSchemeTenantIndex([doctor, zags])
+
+    expect(findTenantForUnit('АПТЕКА ДОКТОР СТОЛЕТОВ', '0 этаж', index)?.title).toBe(
+      'Доктор Столетов',
+    )
+    expect(findTenantForUnit('ЗАГС', '5 этаж', index)?.title).toBe('Виртуальный ЗАГС')
+  })
+})
+
+describe('getSchemeUnitInfo', () => {
+  it('отдаёт ссылку, категорию и логотип как на странице арендатора', () => {
+    expect(getSchemeUnitInfo(unit, '2 этаж', buildSchemeTenantIndex([zarina]))).toMatchObject({
+      name: 'ZARINA',
+      floorLabel: '2 этаж',
+      category: 'Женская одежда',
+      logoSrc: '/images/home/brands/zarina.png',
+      to: '/shops/zarina',
+    })
+  })
+
+  it('без арендатора оставляет только название и этаж', () => {
+    const info = getSchemeUnitInfo(unit, '2 этаж', buildSchemeTenantIndex([]))
+
+    expect(info).toMatchObject({ name: 'ZARINA', floorLabel: '2 этаж' })
+    expect(info.to).toBeUndefined()
+    expect(info.logoSrc).toBeUndefined()
+  })
+})
+
+describe('findSchemeUnitByTenant', () => {
+  it('находит помещение по id арендатора из каталога', () => {
+    expect(
+      findSchemeUnitByTenant(floors, 'zarina', buildSchemeTenantIndex([zarina])),
+    ).toMatchObject({ floorId: '2', unit: { id: 'f2-3' } })
+  })
+
+  it('находит помещение по slug из ссылки на страницу', () => {
+    const index = buildSchemeTenantIndex([zarina])
+
+    expect(findSchemeUnitByTenant(floors, 'zarina', index)?.unit.id).toBe('f2-3')
+  })
+
+  it('понимает id помещения на схеме', () => {
+    expect(findSchemeUnitByTenant(floors, 'f2-3', buildSchemeTenantIndex([]))?.floorId).toBe('2')
+  })
+
+  it('начинает поиск с этажа арендатора', () => {
+    const unitOnFirst: SchemeUnit = { ...unit, id: 'f1-9', name: 'ZARINA' }
+    const twoFloors = [floor('2', [unit]), floor('1', [unitOnFirst])]
+    const index = buildSchemeTenantIndex([zarinaFirstFloor])
+
+    expect(findSchemeUnitByTenant(twoFloors, 'zarina-1', index)?.unit.id).toBe('f1-9')
+  })
+
+  it('находит помещение по алиасу названия', () => {
+    const karaokeUnit: SchemeUnit = { ...unit, id: 'f5-1', name: 'КАРАОКЕ БУДКА' }
+    const karaoke: CatalogCardItem = {
+      ...zarina,
+      id: 'karaoke',
+      title: 'Караоке',
+      floor: '5 этаж',
+      to: '/entertainment/karaoke',
+      tenantId: 'karaoke',
+    }
+    const index = buildSchemeTenantIndex([karaoke])
+
+    expect(findSchemeUnitByTenant([floor('5', [karaokeUnit])], 'karaoke', index)?.unit.id).toBe(
+      'f5-1',
+    )
+  })
+
+  it('возвращает undefined для неизвестного арендатора', () => {
+    expect(findSchemeUnitByTenant(floors, 'nope', buildSchemeTenantIndex([zarina]))).toBeUndefined()
+  })
+})
