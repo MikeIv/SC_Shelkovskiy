@@ -3,29 +3,34 @@ definePageMeta({
   headerOverlay: true,
 })
 
-const pageTitle = 'Социальная ответственность'
+const { page } = await useResponsibilityPage()
 
-const breadcrumbItems = [
+const breadcrumbItems = computed(() => [
   { label: 'Главная', to: '/' },
-  { label: pageTitle },
-]
+  { label: page.value.title },
+])
 
 useSeoMeta({
-  title: pageTitle,
+  title: () => page.value.seoTitle,
+  description: () => page.value.seoDescription,
+  ogImage: () => page.value.seoOgImage,
 })
 </script>
 
 <template>
   <div :class="$style.page">
     <ResponsibilityHero
-      :title="pageTitle"
+      :title="page.title"
       image-src="/images/responsibility/hero.jpg"
       image-alt="Белый котёнок с голубыми глазами на руках у человека"
       :breadcrumbs="breadcrumbItems"
     />
     <ResponsibilityPrinciples />
     <ResponsibilityInitiatives />
-    <ResponsibilityActivities />
+    <ResponsibilityActivities
+      v-if="page.awards"
+      :awards="page.awards"
+    />
   </div>
 </template>
 

@@ -1,10 +1,10 @@
 import type {
   ParkingBenefitBlock,
-  ParkingFloor,
   ParkingPass,
   ParkingSpecialBlock,
   ParkingTariff,
 } from '#shared/types/parking'
+import type { PageData, PageSchemeBlock } from '#shared/types/page'
 
 /** Временные данные до контракта API. */
 export const parkingInfo = {
@@ -17,8 +17,8 @@ export const parkingInfo = {
   rulesHref: '#',
   imageSrc: '/images/parking/hero.jpg',
   imageAlt: 'Подземная парковка ТРЦ «Щёлковский»',
+  /** Карта этажа: подставляется уровням схемы, пока в CMS нет их картинок. */
   mapSrc: '/images/parking/map.webp',
-  mapAlt: 'Схема этажа подземной парковки',
 } as const
 
 export const parkingTariffs: ParkingTariff[] = [
@@ -32,12 +32,6 @@ export const parkingTariffs: ParkingTariff[] = [
     label: '3-й и каждый последующий',
     price: '100 руб./час',
   },
-]
-
-export const parkingFloors: ParkingFloor[] = [
-  { id: '-2', label: '-2' },
-  { id: '-3', label: '-3' },
-  { id: '-4', label: '-4' },
 ]
 
 export const parkingPassSection = {
@@ -105,4 +99,30 @@ export const parkingSpecial: ParkingSpecialBlock = {
     'Валидация (обнуление) парковочного талона производится непосредственно в World Class, КИНООККО, 13 Detailing, Joki Joya.',
     'Валидация (обнуление) парковочного талона для посетителей МФЦ «МОИ ДОКУМЕНТЫ», которые ставят транспортное средство на учёт, производится на стойке информации на 1 этаже.',
   ],
+}
+
+/**
+ * Мок блока `scheme`: этажи парковки с одной картой из `parkingInfo`.
+ * Нужен, когда ручка `/pages/parking` недоступна, — переключатель этажей остаётся рабочим.
+ */
+export const parkingScheme: PageSchemeBlock = {
+  title: 'Схема парковки',
+  caption: '',
+  levels: ['-2', '-3', '-4'].map((label) => ({ label, image: parkingInfo.mapSrc })),
+}
+
+/**
+ * Ответ `/pages/parking`, когда ручка пуста или недоступна: секции остаются на моках,
+ * а схема — на карте этажа из `parkingInfo`.
+ */
+export const parkingPageApi: PageData = {
+  slug: 'parking',
+  title: parkingInfo.title,
+  seo: null,
+  form: null,
+  mapRoute: null,
+  documents: [],
+  scheme: parkingScheme,
+  mediaTexts: [],
+  awards: null,
 }

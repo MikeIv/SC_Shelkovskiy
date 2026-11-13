@@ -19,7 +19,10 @@ describe('mapPage', () => {
       seo: null,
       form: null,
       mapRoute: null,
+      scheme: null,
+      awards: null,
       documents: [],
+      mediaTexts: [],
     })
   })
 
@@ -82,7 +85,10 @@ describe('mapPage', () => {
         address: 'Москва, Щёлковское шоссе, 75',
         coordinates: [37.80108, 55.810966],
       },
+      scheme: null,
+      awards: null,
       documents: [],
+      mediaTexts: [],
     })
   })
 
@@ -136,5 +142,148 @@ describe('mapPage', () => {
     })
 
     expect(fromText.documents).toEqual([])
+  })
+
+  it('берёт уровни блока scheme и оставляет пустую картинку пустой', () => {
+    const page = mapPage({
+      data: {
+        ...baseDto.data,
+        slug: 'parking',
+        blocks: [
+          {
+            id: 'scheme-0',
+            type: 'scheme',
+            data: {
+              title: ' Схема парковки ',
+              caption: ' Наша парковка разделена на цветовые зоны. ',
+              levels: [
+                { label: '-2', image: null },
+                { label: ' -3 ', image: 'https://cdn.example/floor-3.png' },
+                { label: '', image: 'https://cdn.example/no-label.png' },
+                { label: '-4', image: 'javascript:alert(1)' },
+              ],
+            },
+          },
+          {
+            id: 'scheme-1',
+            type: 'scheme',
+            data: { title: 'Второй блок', caption: null, levels: [{ label: '-5', image: null }] },
+          },
+        ],
+      },
+    })
+
+    expect(page.scheme).toEqual({
+      title: 'Схема парковки',
+      caption: 'Наша парковка разделена на цветовые зоны.',
+      levels: [
+        { label: '-2', image: '' },
+        { label: '-3', image: 'https://cdn.example/floor-3.png' },
+        { label: '-4', image: '' },
+      ],
+    })
+  })
+
+  it('пропускает scheme без уровней', () => {
+    const page = mapPage({
+      data: {
+        ...baseDto.data,
+        blocks: [{ id: 'scheme-0', type: 'scheme', data: { title: 'Схема', levels: [] } }],
+      },
+    })
+
+    expect(page.scheme).toBeNull()
+  })
+
+  it('читает все блоки media_text, чистит HTML и нормализует сторону картинки', () => {
+    const page = mapPage({
+      data: {
+        ...baseDto.data,
+        blocks: [
+          {
+            id: 'media-0',
+            type: 'media_text',
+            data: {
+              title: ' Станции заряда ',
+              html: '<p style="color:#76838f">Зарядка <script>alert(1)</script>на -2 этаже</p>',
+              image: '/images/parking/charge.webp',
+              image_position: 'right',
+            },
+          },
+          {
+            id: 'media-1',
+            type: 'media_text',
+            data: {
+              title: 'Слева по умолчанию',
+              html: '<p>Текст</p>',
+              image: 'https://cdn.example/fuel.webp',
+              image_position: 'center',
+            },
+          },
+          {
+            id: 'media-2',
+            type: 'media_text',
+            data: { title: '', html: '', image: '/images/parking/empty.webp' },
+          },
+        ],
+      },
+    })
+
+    expect(page.mediaTexts).toEqual([
+      {
+        title: 'Станции заряда',
+        html: '<p>Зарядка на -2 этаже</p>',
+        image: '/images/parking/charge.webp',
+        imagePosition: 'right',
+      },
+      {
+        title: 'Слева по умолчанию',
+        html: '<p>Текст</p>',
+        image: 'https://cdn.example/fuel.webp',
+        imagePosition: 'left',
+      },
+    ])
+  })
+
+  it('берёт награды из блока awards в формате карточек /awards', () => {
+    const page = mapPage({
+      data: {
+        ...baseDto.data,
+        slug: 'responsibility',
+        blocks: [
+          {
+            id: 'awards-0',
+            type: 'awards',
+            data: {
+              title: ' Награды и социальные активности ',
+              items: [
+                { slug: 'cre', title: 'CRE Awards', date: '2024-06-26', url: '/awards/cre' },
+                { slug: '', title: 'Без slug', date: null },
+                { slug: 'no-date', title: 'Без даты', date: null },
+              ],
+            },
+          },
+        ],
+      },
+    })
+
+    expect(page.awards).toEqual({
+      title: 'Награды и социальные активности',
+      items: [
+        { id: 'cre', title: 'CRE Awards', date: '26.06.2024', dateIso: '2024-06-26' },
+        { id: 'no-date', title: 'Без даты', date: '', dateIso: '' },
+      ],
+    })
+  })
+
+  it('не выводит блок awards с пустым списком', () => {
+    const page = mapPage({
+      data: {
+        ...baseDto.data,
+        blocks: [{ id: 'awards-0', type: 'awards', data: { title: 'Награды', items: [] } }],
+      },
+    })
+
+    expect(page.awards).toBeNull()
   })
 })

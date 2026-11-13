@@ -4,11 +4,6 @@ export type ParkingTariff = {
   price: string
 }
 
-export type ParkingFloor = {
-  id: string
-  label: string
-}
-
 export type ParkingPass = {
   id: string
   label: string

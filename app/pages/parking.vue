@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import {
   parkingBenefitGroups,
-  parkingFloors,
   parkingInfo,
   parkingPasses,
   parkingPassSection,
@@ -13,15 +12,28 @@ definePageMeta({
   patternSide: 'right',
 })
 
-const pageTitle = parkingInfo.title
+const { page } = await useParkingPage()
 
-const breadcrumbItems = [
+/** Пропсы hero-секции: заголовок из ручки, остальное — мок. Карта этажей — в блоке `scheme`. */
+const info = computed(() => ({
+  title: page.value.title,
+  description: parkingInfo.description,
+  notes: parkingInfo.notes,
+  rulesLabel: parkingInfo.rulesLabel,
+  rulesHref: parkingInfo.rulesHref,
+  imageSrc: parkingInfo.imageSrc,
+  imageAlt: parkingInfo.imageAlt,
+}))
+
+const breadcrumbItems = computed(() => [
   { label: 'Главная', to: '/' },
-  { label: pageTitle },
-]
+  { label: page.value.title },
+])
 
 useSeoMeta({
-  title: pageTitle,
+  title: () => page.value.seoTitle,
+  description: () => page.value.seoDescription,
+  ogImage: () => page.value.seoOgImage,
 })
 </script>
 
@@ -33,9 +45,16 @@ useSeoMeta({
 
     <div :class="$style.sections">
       <ParkingInfo
-        v-bind="parkingInfo"
+        v-bind="info"
         :tariffs="parkingTariffs"
-        :floors="parkingFloors"
+      />
+
+      <ParkingScheme v-if="page.scheme" v-bind="page.scheme" />
+
+      <PageMediaText
+        v-for="(block, index) in page.mediaTexts"
+        :key="index"
+        v-bind="block"
       />
 
       <ParkingPass

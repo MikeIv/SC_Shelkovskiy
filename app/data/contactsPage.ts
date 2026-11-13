@@ -35,6 +35,9 @@ export const contactsPageApi: PageData = {
   form: null,
   mapRoute: null,
   documents: [],
+  scheme: null,
+  mediaTexts: [],
+  awards: null,
 }
 
 export const contactsFeedback = {

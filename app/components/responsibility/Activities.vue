@@ -1,7 +1,17 @@
 <script setup lang="ts">
+import type { PageAwardsBlock } from '#shared/types/page'
 import { getAwardsDetailPath } from '#shared/utils/awardsPath'
 
-const { items } = await useAwards()
+/** Заголовок секции, если в CMS он не заполнен. */
+const fallbackTitle = 'Награды и социальные активности'
+
+const { awards } = defineProps<{
+  /** Блок `awards` страницы: последние награды приходят вместе со страницей. */
+  awards: PageAwardsBlock
+}>()
+
+const title = computed(() => awards.title || fallbackTitle)
+const items = computed(() => awards.items)
 
 const {
   viewportRef,
@@ -19,7 +29,7 @@ const {
     <div :class="$style.inner">
       <div :class="$style.head">
         <h2 id="responsibility-activities-title" :class="$style.title">
-          Награды и социальные активности
+          {{ title }}
         </h2>
 
         <div v-if="showNav" :class="$style.nav">
@@ -82,13 +92,6 @@ const {
           </li>
         </ul>
       </div>
-
-      <p
-        v-else
-        :class="$style.empty"
-      >
-        Пока нет материалов
-      </p>
 
       <UiButton to="/awards">Смотреть все</UiButton>
     </div>
@@ -210,12 +213,6 @@ const {
     outline: rem(2) solid var(--fs-color-black);
     outline-offset: rem(2);
   }
-}
-
-.empty {
-  margin: 0;
-  @include fs-text-lg;
-  color: var(--fs-color-gray);
 }
 
 .pattern {
