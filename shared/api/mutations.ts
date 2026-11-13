@@ -6,6 +6,8 @@ import type {
   FormSubmitResult,
   LeaseFormPayload,
   LeaseTradeProfile,
+  SubscriptionPayload,
+  SubscriptionResult,
 } from '#shared/types/forms'
 import { formFileProblem, isFeedbackTopic, isLeaseTradeProfile } from '#shared/types/forms'
 import { ApiContractError } from './errors'
@@ -362,4 +364,32 @@ export const adsMutation: ApiMutation<AdsFormPayload, FormSubmitResult> = {
       body: adsBody(payload),
       timeout: UPLOAD_TIMEOUT_MS,
     }),
+}
+
+// —— подписка на рассылку ————————————————————————————————————————
+
+export function readSubscriptionPayload(input: unknown): SubscriptionPayload {
+  const body = readObject(input, 'Subscription payload is invalid')
+  const honeypot = readHoneypot(body.website_url, 'Subscription')
+
+  return {
+    consent: readConsent(body.consent, 'Subscription'),
+    email: readText(body.email, 'Subscription email is invalid'),
+    ...(honeypot ? { website_url: honeypot } : {}),
+  }
+}
+
+/**
+ * Подписка из футера: `POST /api/v1/subscriptions`.
+ *
+ * Тело — JSON: вложения у подписки нет. Формат адреса проверяет Laravel (422 по `email`),
+ * а 201 и 200 отличаются только тем, был ли адрес в базе, поэтому оба считаем успехом.
+ */
+export const subscriptionMutation: ApiMutation<SubscriptionPayload, SubscriptionResult> = {
+  route: '/api/subscriptions',
+  method: 'POST',
+  label: 'Subscription',
+  payload: readSubscriptionPayload,
+  load: (request, payload) =>
+    request<SubscriptionResult>('/subscriptions', { method: 'POST', body: payload }),
 }

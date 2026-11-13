@@ -110,6 +110,21 @@ export type AdsFormPayload = {
   website_url?: string
 }
 
+/** Тело `POST /api/v1/subscriptions` (JSON: у подписки вложения нет). */
+export type SubscriptionPayload = {
+  consent: boolean
+  email: string
+  /** Honeypot: заполненным уходит только спам-ботом, обычная отправка поле не шлёт. */
+  website_url?: string
+}
+
+/** Ответ подписки: 201 — новый адрес, 200 — адрес уже был в базе. */
+export type SubscriptionResult = {
+  data: {
+    status: 'subscribed'
+  }
+}
+
 export const FEEDBACK_TOPICS: readonly FeedbackTopic[] = [
   'general',
   'lease',

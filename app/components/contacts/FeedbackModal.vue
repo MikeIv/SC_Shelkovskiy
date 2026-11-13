@@ -27,7 +27,6 @@ const closeRef = ref<HTMLButtonElement | null>(null)
 const fileInput = ref<HTMLInputElement | null>(null)
 const toast = useUiToast()
 const { submit } = useSubmitFeedback()
-const fileAccept = formFileAccept
 
 const form = reactive({
   topic: '',
@@ -116,15 +115,10 @@ function openFilePicker(): void {
   fileInput.value?.click()
 }
 
-/** Проблема вложения текстом: пустая строка — файл допустим. */
-function fileProblemText(file: File): string {
-  return formFileError(file)
-}
-
 function onFileChange(event: Event): void {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0] ?? null
-  const problem = file ? fileProblemText(file) : ''
+  const problem = file ? formFileError(file) : ''
 
   /**
    * Неверный файл в инпуте не оставляем: иначе повторный выбор того же файла
@@ -155,7 +149,7 @@ function validate(): FeedbackFormPayload | null {
       ? ''
       : emailFormatError
   errors.message = form.message.trim() ? '' : requiredError
-  errors.file = file ? fileProblemText(file) : ''
+  errors.file = file ? formFileError(file) : ''
   consentError.value = requiredConsentsOk.value ? '' : requiredError
 
   const valid = Object.values(errors).every((value) => !value) && !consentError.value
@@ -356,16 +350,7 @@ onBeforeUnmount(() => {
 
         <form :class="$style.form" @submit.prevent="onSubmit">
           <div :class="$style.fields">
-            <!-- Хонейпот: `inert` убирает поле из фокуса и из дерева доступности, бот его заполнит. -->
-            <input
-              v-model="websiteUrl"
-              :class="$style.hiddenInput"
-              type="text"
-              name="website_url"
-              tabindex="-1"
-              autocomplete="off"
-              inert
-            >
+            <UiHoneypot v-model="websiteUrl" />
             <UiDropdown
               v-model="form.topic"
               name="topic"
@@ -424,7 +409,7 @@ onBeforeUnmount(() => {
                 :class="$style.hiddenInput"
                 type="file"
                 name="file"
-                :accept="fileAccept"
+                :accept="formFileAccept"
                 :disabled="submitting"
                 :aria-invalid="errors.file ? true : undefined"
                 :aria-describedby="errors.file ? attachErrorId : undefined"

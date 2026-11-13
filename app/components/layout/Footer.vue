@@ -1,26 +1,125 @@
 <script setup lang="ts">
 import { NuxtLink } from '#components'
+import { apiErrorStatus } from '#shared/api/errors'
+import { firstFieldError, readFormError } from '#shared/api/formErrors'
+import { isEmail } from '#shared/utils/isEmail'
+import { useSubscribeNewsletter } from '~/composables/api/useSubscribeNewsletter'
 import type { FooterNavItem } from '~/utils/siteFooter'
 
+/**
+ * Состояние подписки. `done` / `rate-limit` / `error` — ответы API, остальные статусы —
+ * проверка формы: поле почты и обязательное согласие.
+ */
+type NewsletterStatus =
+  | 'idle'
+  | 'need-consent'
+  | 'need-email'
+  | 'invalid-email'
+  | 'sending'
+  | 'done'
+  | 'rate-limit'
+  | 'error'
+
 const layout = useLayoutStore()
+const { subscribe } = useSubscribeNewsletter()
 const email = ref('')
 const consent = ref(false)
-const newsletterStatus = ref<'idle' | 'need-consent' | 'soon'>('idle')
+const honeypotUrl = ref('')
+const submitting = ref(false)
+const newsletterStatus = ref<NewsletterStatus>('idle')
 const consentId = useId()
 const consentLabelId = useId()
+
+/** Ошибка поля: показывается под инпутом, как в остальных формах сайта. */
+const emailError = computed(() => {
+  if (newsletterStatus.value === 'need-email') return 'Обязательное поле'
+  if (newsletterStatus.value === 'invalid-email') return 'Некорректный email'
+
+  return ''
+})
+
+/** Строка статуса: только то, что относится к отправке, а не к полю. */
+const statusMessage = computed(() => {
+  switch (newsletterStatus.value) {
+    case 'need-consent':
+      return 'Нужно согласие на обработку персональных данных'
+    case 'done':
+      return 'Готово: адрес подписан на рассылку'
+    case 'rate-limit':
+      return 'Слишком много запросов — попробуйте позже'
+    case 'error':
+      return 'Не удалось подписаться, попробуйте ещё раз'
+    default:
+      return ''
+  }
+})
+
+watch([email, consent], () => {
+  if (newsletterStatus.value === 'sending') return
+
+  newsletterStatus.value = 'idle'
+})
 
 function navBind(to: FooterNavItem['to']) {
   return to ? { to } : {}
 }
 
-function onNewsletterSubmit() {
+/**
+ * Статус по ответу API: 429 — лимит запросов, 422 — поле формы (почта или согласие),
+ * остальные сбои для подписчика неразличимы.
+ */
+function newsletterFailure(error: unknown): NewsletterStatus {
+  const status = apiErrorStatus(error)
+
+  if (status === 429) return 'rate-limit'
+
+  if (status === 422) {
+    const apiError = readFormError(error)
+
+    return firstFieldError(apiError, 'consent') ? 'need-consent' : 'invalid-email'
+  }
+
+  return 'error'
+}
+
+async function onNewsletterSubmit(): Promise<void> {
+  if (submitting.value) return
+
   if (!consent.value) {
     newsletterStatus.value = 'need-consent'
     return
   }
 
-  // API подписки нет — честный статус, без ложного «сохранили».
-  newsletterStatus.value = 'soon'
+  const address = email.value.trim()
+
+  if (!address) {
+    newsletterStatus.value = 'need-email'
+    return
+  }
+
+  if (!isEmail(address)) {
+    newsletterStatus.value = 'invalid-email'
+    return
+  }
+
+  const honeypot = honeypotUrl.value.trim()
+
+  submitting.value = true
+  newsletterStatus.value = 'sending'
+
+  try {
+    await subscribe({
+      consent: true,
+      email: address,
+      ...(honeypot ? { website_url: honeypot } : {}),
+    })
+
+    newsletterStatus.value = 'done'
+  } catch (error: unknown) {
+    newsletterStatus.value = newsletterFailure(error)
+  } finally {
+    submitting.value = false
+  }
 }
 </script>
 
@@ -69,7 +168,13 @@ function onNewsletterSubmit() {
           <h2 id="footer-newsletter-title" :class="$style.newsletterTitle">
             Подписаться на рассылку
           </h2>
-          <form :class="$style.newsletterForm" @submit.prevent="onNewsletterSubmit">
+          <form
+            :class="$style.newsletterForm"
+            novalidate
+            @submit.prevent="onNewsletterSubmit"
+          >
+            <!-- Хонейпот: `inert` убирает поле из фокуса и из дерева доступности, бот его заполнит. -->
+            <UiHoneypot v-model="honeypotUrl" />
             <UiInput
               v-model="email"
               :class="$style.newsletterInput"
@@ -79,6 +184,8 @@ function onNewsletterSubmit() {
               autocomplete="email"
               placeholder="Почта"
               label="Почта"
+              :error="emailError"
+              :disabled="submitting"
               required
             />
             <div :class="$style.consent">
@@ -109,20 +216,19 @@ function onNewsletterSubmit() {
               </p>
             </div>
             <p
-              v-if="newsletterStatus !== 'idle'"
+              v-if="statusMessage"
               :class="$style.newsletterStatus"
               role="status"
               aria-live="polite"
             >
-              <template v-if="newsletterStatus === 'need-consent'">
-                Нужно согласие на обработку персональных данных
-              </template>
-              <template v-else>
-                Подписка скоро появится — адрес пока не сохраняем
-              </template>
+              {{ statusMessage }}
             </p>
-            <UiButton :class="$style.newsletterBtn" type="submit">
-              Подписаться
+            <UiButton
+              :class="$style.newsletterBtn"
+              type="submit"
+              :disabled="submitting"
+            >
+              {{ submitting ? 'Отправка…' : 'Подписаться' }}
             </UiButton>
           </form>
         </section>

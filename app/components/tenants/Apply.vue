@@ -151,7 +151,6 @@ const fileInput = ref<HTMLInputElement | null>(null)
 const formEl = ref<HTMLFormElement | null>(null)
 const toast = useUiToast()
 const { submitLease, submitAds } = useSubmitTenantsForm()
-const fileAccept = formFileAccept
 const submitting = ref(false)
 
 const fileName = computed(() => attachedFile.value?.name ?? '')
@@ -832,16 +831,7 @@ async function onSubmit(): Promise<void> {
         </div>
 
         <div :class="$style.attach">
-          <!-- Хонейпот: `inert` убирает поле из фокуса и из дерева доступности, бот его заполнит. -->
-          <input
-            v-model="honeypotUrl"
-            :class="$style.fileInput"
-            type="text"
-            name="website_url"
-            tabindex="-1"
-            autocomplete="off"
-            inert
-          >
+          <UiHoneypot v-model="honeypotUrl" />
           <!--
             Файл уходит полем `file` вместе с остальными полями: обе ручки
             (`/forms/lease` и `/forms/ads`) принимают вложение мультипартом.
@@ -851,7 +841,7 @@ async function onSubmit(): Promise<void> {
             :class="$style.fileInput"
             type="file"
             name="file"
-            :accept="fileAccept"
+            :accept="formFileAccept"
             :disabled="submitting"
             :aria-invalid="attachError ? true : undefined"
             :aria-describedby="attachError ? attachErrorId : undefined"
