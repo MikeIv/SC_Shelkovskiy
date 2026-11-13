@@ -94,7 +94,148 @@ function feedListFixture(url) {
   }
 }
 
-const server = createServer((req, res) => {
+// ——— формы и подписка: разбор тела и правила полей ———
+
+/** Ручки форм и вид формы: у заявок и подписки разные обязательные поля. */
+const FORMS = {
+  '/api/v1/forms/lease': 'lease',
+  '/api/v1/forms/ads': 'ads',
+}
+
+/** Поля, которые Laravel требует: контакты плюс компания, текст или адрес подписки. */
+const FORM_REQUIRED = {
+  lease: ['name', 'position', 'phone', 'email', 'company'],
+  ads: ['name', 'position', 'phone', 'email', 'message'],
+  subscription: ['email'],
+}
+
+/** Ответ `POST /forms/*` на принятую заявку. */
+const FORM_CREATED = { data: { id: 154 } }
+
+const EMAIL_ERROR = 'Значение поля email адрес должно быть действительным.'
+const CONSENT_ERROR = 'Согласие обязательно.'
+
+/**
+ * Зарезервированный адрес: мок отвечает 422, чтобы e2e проверил, как ошибки API
+ * раскладываются по полям формы. Настоящую валидацию e2e не дублирует — она есть в unit.
+ */
+const REJECTED_EMAIL = 'blocked@example.com'
+const REJECTED_EMAIL_MESSAGE = 'Адрес электронной почты отклонён мок-API'
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const FILE_RE = /\.(pdf|docx?|pptx?|jpe?g|png)$/i
+const FILE_MAX_BYTES = 10 * 1024 * 1024
+const BODY_MAX_BYTES = 20 * 1024 * 1024
+
+/** Подписчики за процесс: повтор адреса отдаёт 200, новый — 201, как у Laravel. */
+const SUBSCRIBERS = new Set()
+
+/** Тело целиком: заявки приходят мультипартом с файлом, читаем до конца. */
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = []
+    let size = 0
+
+    req.on('data', (chunk) => {
+      size += chunk.length
+      if (size > BODY_MAX_BYTES) {
+        reject(new Error('body too large'))
+        req.destroy()
+        return
+      }
+
+      chunks.push(chunk)
+    })
+    req.on('end', () => resolve(Buffer.concat(chunks)))
+    req.on('error', reject)
+  })
+}
+
+function boundaryOf(contentType) {
+  return /boundary=(?:"([^"]+)"|([^;]+))/
+    .exec(contentType ?? '')
+    ?.slice(1)
+    .find(Boolean)
+}
+
+/**
+ * Поля мультипарта: у файла моку нужны только имя и размер.
+ * Хонейпот `website_url` не проверяется — поведение стенда с заполненной ловушкой не проверялось.
+ */
+function parseMultipart(buffer, boundary) {
+  /** `latin1` сохраняет байты один в один — так размер файла не искажается. */
+  const text = buffer.toString('latin1')
+  const fields = {}
+
+  for (const part of text.split(`--${boundary}`)) {
+    const name = /name="([^"]*)"/.exec(part)?.[1]
+    if (!name) continue
+
+    const filename = /filename="([^"]*)"/.exec(part)?.[1]
+    const value = part.slice(part.indexOf('\r\n\r\n') + 4).replace(/\r\n$/, '')
+    const key = name.replace(/\[\]$/, '')
+
+    if (filename !== undefined) {
+      fields[key] = { filename, size: value.length }
+      continue
+    }
+
+    if (key in fields) fields[key] = [].concat(fields[key], value)
+    else fields[key] = value
+  }
+
+  return fields
+}
+
+/** Тело запроса как набор полей: JSON у подписки, мультипарт у заявок с файлом. */
+async function readFormFields(req) {
+  const contentType = req.headers['content-type'] ?? ''
+
+  if (contentType.includes('application/json')) {
+    try {
+      return JSON.parse((await readBody(req)).toString('utf8'))
+    } catch {
+      return {}
+    }
+  }
+
+  const boundary = boundaryOf(contentType)
+  if (!boundary) return {}
+
+  return parseMultipart(await readBody(req), boundary)
+}
+
+function consentAccepted(value) {
+  return value === true || value === '1' || value === 'true'
+}
+
+/** Ошибки по полям в формате Laravel: 422 с `message` и `errors`. */
+function formErrors(kind, fields) {
+  const errors = {}
+  const text = (value) => (typeof value === 'string' ? value.trim() : '')
+
+  for (const field of FORM_REQUIRED[kind]) {
+    if (!text(fields[field])) errors[field] = ['Поле обязательно для заполнения.']
+  }
+
+  const email = text(fields.email)
+  if (!errors.email) {
+    if (!EMAIL_RE.test(email)) errors.email = [EMAIL_ERROR]
+    else if (email.toLowerCase() === REJECTED_EMAIL) errors.email = [REJECTED_EMAIL_MESSAGE]
+  }
+
+  if (!consentAccepted(fields.consent)) errors.consent = [CONSENT_ERROR]
+
+  const file = fields.file
+  if (file && typeof file === 'object') {
+    if (!FILE_RE.test(file.filename)) errors.file = ['Формат файла недопустим.']
+    else if (file.size > FILE_MAX_BYTES) errors.file = ['Файл больше 10 МБ.']
+  }
+
+  return errors
+}
+
+const server = createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', `http://127.0.0.1:${PORT}`)
   const { pathname } = url
 
@@ -126,7 +267,29 @@ const server = createServer((req, res) => {
   }
 
   if (pathname === '/api/v1/forms/feedback' && req.method === 'POST') {
-    return json(res, 201, { data: { id: 154 } })
+    return json(res, 201, FORM_CREATED)
+  }
+
+  /** Заявки на аренду и рекламу: мультипарт с необязательным файлом, как на стенде. */
+  const formKind = FORMS[pathname]
+  if (formKind && req.method === 'POST') {
+    const errors = formErrors(formKind, await readFormFields(req))
+    if (Object.keys(errors).length > 0) return json(res, 422, { message: 'Ошибка в полях', errors })
+
+    return json(res, 201, FORM_CREATED)
+  }
+
+  /** Подписка на рассылку: JSON-тело, 200 — адрес уже был в базе. */
+  if (pathname === '/api/v1/subscriptions' && req.method === 'POST') {
+    const fields = await readFormFields(req)
+    const errors = formErrors('subscription', fields)
+    if (Object.keys(errors).length > 0) return json(res, 422, { message: 'Ошибка в полях', errors })
+
+    const email = String(fields.email).trim().toLowerCase()
+    const repeat = SUBSCRIBERS.has(email)
+    SUBSCRIBERS.add(email)
+
+    return json(res, repeat ? 200 : 201, { data: { status: 'subscribed' } })
   }
 
   if (pathname === '/api/v1/tenants') {
