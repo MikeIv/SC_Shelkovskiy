@@ -1,9 +1,11 @@
-import { describe, expect, it } from 'vitest'
-import { nextTick } from 'vue'
+import { describe, expect, it, vi } from 'vitest'
+import { defineComponent, h, nextTick, ref } from 'vue'
 import type { VueWrapper } from '@vue/test-utils'
-import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { createError } from 'h3'
+import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
 import type { ContactsFeedbackContent } from '#shared/types/contacts'
 import FeedbackModal from '~/components/contacts/FeedbackModal.vue'
+import ToastHost from '~/components/ui/ToastHost.vue'
 
 /** Контент модалки: ни темы, ни картинка в проверках полей не участвуют. */
 const content: ContactsFeedbackContent = {
@@ -12,6 +14,28 @@ const content: ContactsFeedbackContent = {
   topics: [{ value: 'general', label: 'Общий вопрос' }],
   patternSrc: '/images/contacts/feedback-pattern.svg',
 }
+
+/**
+ * Модалка вместе с хостом уведомлений: результат отправки показывается тостом,
+ * а хост живёт в layout — в тесте поднимаем его рядом с формой.
+ */
+const FeedbackWithToasts = defineComponent({
+  setup() {
+    const open = ref(true)
+
+    return () =>
+      h('div', [
+        h(FeedbackModal, {
+          open: open.value,
+          content,
+          onClose: () => {
+            open.value = false
+          },
+        }),
+        h(ToastHost),
+      ])
+  },
+})
 
 /**
  * Модалка телепортируется в `body`, поэтому поля ищем в документе, а не в обёртке:
@@ -55,6 +79,50 @@ function errorOf(name: string): string {
 async function submitForm(): Promise<void> {
   document.body.querySelector('form')?.dispatchEvent(new Event('submit'))
   await nextTick()
+}
+
+/** Ручка Nitro под формой: тело не нужно, важен ответ или ошибка. */
+function feedbackEndpoint(handler: () => unknown): void {
+  registerEndpoint('/api/forms/feedback', { method: 'POST', handler })
+}
+
+async function fillModal(): Promise<void> {
+  await typeInto('fullName', 'Иван Петров')
+  await typeInto('phone', '9996778888')
+  await typeInto('email', 'ivan@example.com')
+
+  const message = document.body.querySelector<HTMLTextAreaElement>('textarea[name="message"]')
+
+  if (!message) throw new Error('Нет поля message')
+
+  message.value = 'Проверка формы'
+  message.dispatchEvent(new Event('input', { bubbles: true }))
+
+  const trigger = document.body.querySelector<HTMLButtonElement>('button[role="combobox"]')
+
+  trigger?.click()
+  await nextTick()
+  document.body.querySelector<HTMLElement>('li[role="option"]')?.click()
+  await nextTick()
+
+  for (const text of ['Я даю согласие', 'Я ознакомлен']) {
+    const label = [...document.body.querySelectorAll('label')].find((item) =>
+      item.textContent?.includes(text),
+    )
+    const input = label?.querySelector<HTMLInputElement>('input[type="checkbox"]')
+
+    if (!input) throw new Error(`Нет согласия «${text}»`)
+
+    input.checked = true
+    input.dispatchEvent(new Event('change', { bubbles: true }))
+  }
+
+  await nextTick()
+}
+
+/** Текст уведомлений: тосты живут в `body` рядом с модалкой. */
+function toastsText(): string {
+  return document.body.textContent ?? ''
 }
 
 describe('FeedbackModal — ФИО', () => {
@@ -138,6 +206,91 @@ describe('FeedbackModal — отправка', () => {
     expect(errorOf('fullName')).toBe('Обязательное поле')
     expect(errorOf('email')).toBe('Обязательное поле')
     expect(wrapper.emitted('close')).toBeUndefined()
+
+    wrapper.unmount()
+  })
+})
+
+describe('FeedbackModal — результат отправки', () => {
+  it('успех показывает тост и закрывает модалку', async () => {
+    feedbackEndpoint(() => ({ data: { id: 7 } }))
+
+    const wrapper = await mountSuspended(FeedbackWithToasts)
+
+    await fillModal()
+    await submitForm()
+
+    await vi.waitFor(() => {
+      expect(toastsText()).toContain('Заявка отправлена')
+    })
+
+    expect(toastsText()).toContain('Мы свяжемся с вами в ближайшее время')
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull()
+
+    wrapper.unmount()
+  })
+
+  it('422 показывает тост и ошибку у поля, модалку не закрывает', async () => {
+    feedbackEndpoint(() => {
+      throw createError({
+        statusCode: 422,
+        statusMessage: 'Feedback validation failed',
+        data: {
+          message: 'Проверьте поля формы',
+          errors: { phone: ['Некорректный телефон'] },
+        },
+      })
+    })
+
+    const wrapper = await mountSuspended(FeedbackWithToasts)
+
+    await fillModal()
+    await submitForm()
+
+    await vi.waitFor(() => {
+      expect(toastsText()).toContain('Проверьте поля формы')
+    })
+
+    expect(errorOf('phone')).toBe('Некорректный телефон')
+    expect(document.body.querySelector('[role="dialog"]')).not.toBeNull()
+
+    wrapper.unmount()
+  })
+
+  it('429 просит повторить отправку позже', async () => {
+    feedbackEndpoint(() => {
+      throw createError({ statusCode: 429, statusMessage: 'Too Many Attempts.' })
+    })
+
+    const wrapper = await mountSuspended(FeedbackWithToasts)
+
+    await fillModal()
+    await submitForm()
+
+    await vi.waitFor(() => {
+      expect(toastsText()).toContain('Слишком много заявок')
+    })
+
+    expect(toastsText()).toContain('Попробуйте отправить форму позже')
+
+    wrapper.unmount()
+  })
+
+  it('прочий сбой сообщает о неудаче', async () => {
+    feedbackEndpoint(() => {
+      throw createError({ statusCode: 500, statusMessage: 'Internal Server Error' })
+    })
+
+    const wrapper = await mountSuspended(FeedbackWithToasts)
+
+    await fillModal()
+    await submitForm()
+
+    await vi.waitFor(() => {
+      expect(toastsText()).toContain('Не удалось отправить')
+    })
+
+    expect(toastsText()).toContain('Попробуйте ещё раз')
 
     wrapper.unmount()
   })
