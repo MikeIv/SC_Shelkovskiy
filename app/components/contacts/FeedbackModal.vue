@@ -4,9 +4,18 @@ import { firstFieldError, readFormError } from '#shared/api/formErrors'
 import type { ContactsFeedbackContent } from '#shared/types/contacts'
 import type { FeedbackFormPayload } from '#shared/types/forms'
 import { isFeedbackTopic, toFormAttachment } from '#shared/types/forms'
+import {
+  isFullName,
+  isPersonNameChars,
+  isPhone,
+  isPhoneChars,
+  maskPersonName,
+  maskPhone,
+} from '#shared/utils/formFields'
 import { isEmail } from '#shared/utils/isEmail'
 import { useSubmitFeedback } from '~/composables/api/useSubmitFeedback'
 import { formFileAccept, formFileError } from '~/utils/formFileError'
+import { blockDigitKey, blockNonDigitKey, syncMaskedField } from '~/utils/formMask'
 import { footerContacts } from '~/utils/siteFooter'
 
 const props = defineProps<{
@@ -20,9 +29,13 @@ const emit = defineEmits<{
 
 const requiredError = 'Обязательное поле'
 const emailFormatError = 'Некорректный email'
+const lettersError = 'Допустимы только буквы'
+const fullNameFormatError = 'Укажите фамилию и имя'
+const phoneFormatError = 'Некорректный телефон'
 
 const titleId = useId()
 const attachErrorId = useId()
+const formEl = ref<HTMLFormElement | null>(null)
 const closeRef = ref<HTMLButtonElement | null>(null)
 const fileInput = ref<HTMLInputElement | null>(null)
 const toast = useUiToast()
@@ -62,11 +75,30 @@ const requiredConsentsOk = computed(
   () => consentPersonal.value && consentPolicies.value,
 )
 
-for (const field of ['topic', 'fullName', 'phone', 'email', 'message'] as const) {
+/** Поля с маской: ошибку показываем после ухода из поля и пересчитываем на лету. */
+const touched = reactive({
+  fullName: false,
+  phone: false,
+  email: false,
+})
+
+type FormattedField = keyof typeof touched
+
+/** Поля без формата: ошибка снимается при любом изменении значения. */
+for (const field of ['topic', 'message'] as const) {
   watch(
     () => form[field],
     () => {
       errors[field] = ''
+    },
+  )
+}
+
+for (const field of ['fullName', 'phone', 'email'] as const) {
+  watch(
+    () => form[field],
+    () => {
+      refresh(field)
     },
   )
 }
@@ -105,6 +137,9 @@ function resetForm(): void {
   consentPolicies.value = false
   consentMailing.value = false
   websiteUrl.value = ''
+  touched.fullName = false
+  touched.phone = false
+  touched.email = false
   clearErrors()
   clearFile()
   submitSeq += 1
@@ -135,22 +170,83 @@ function onFileChange(event: Event): void {
   errors.file = ''
 }
 
+function setFullName(value: string): void {
+  form.fullName = maskPersonName(value)
+  syncMaskedField(formEl.value, 'fullName', form.fullName)
+}
+
+function setPhone(value: string): void {
+  form.phone = maskPhone(value)
+  syncMaskedField(formEl.value, 'phone', form.phone)
+}
+
+/** ФИО: только буквы, минимум две части — фамилия и имя. */
+function fullNameMessage(value: string, isTouched: boolean): string {
+  if (!isPersonNameChars(value)) return lettersError
+
+  const trimmed = value.trim()
+
+  if (!trimmed) return isTouched ? requiredError : ''
+  if (!isTouched) return ''
+
+  return isFullName(trimmed) ? '' : fullNameFormatError
+}
+
+/** Телефон: маска доводит номер до `+7 (999) 123-45-67`, полный номер обязателен. */
+function phoneMessage(value: string, isTouched: boolean): string {
+  if (!isPhoneChars(value)) return phoneFormatError
+
+  const trimmed = value.trim()
+
+  if (!trimmed) return isTouched ? requiredError : ''
+  if (!isTouched) return ''
+
+  return isPhone(trimmed) ? '' : phoneFormatError
+}
+
+function emailMessage(value: string, isTouched: boolean): string {
+  const trimmed = value.trim()
+
+  if (!trimmed) return isTouched ? requiredError : ''
+  if (!isTouched) return ''
+
+  return isEmail(trimmed) ? '' : emailFormatError
+}
+
+function fieldMessage(field: FormattedField, isTouched: boolean): string {
+  switch (field) {
+    case 'fullName':
+      return fullNameMessage(form.fullName, isTouched)
+    case 'phone':
+      return phoneMessage(form.phone, isTouched)
+    case 'email':
+      return emailMessage(form.email, isTouched)
+  }
+}
+
+function refresh(field: FormattedField): void {
+  errors[field] = fieldMessage(field, touched[field])
+}
+
+function touch(field: FormattedField): void {
+  touched[field] = true
+  refresh(field)
+}
+
 /** Проверяет поля и собирает тело запроса; `null` — форма не готова к отправке. */
 function validate(): FeedbackFormPayload | null {
   const topic = form.topic
   const file = attachedFile.value
 
   errors.topic = isFeedbackTopic(topic) ? '' : requiredError
-  errors.fullName = form.fullName.trim() ? '' : requiredError
-  errors.phone = form.phone.trim() ? '' : requiredError
-  errors.email = !form.email.trim()
-    ? requiredError
-    : isEmail(form.email)
-      ? ''
-      : emailFormatError
   errors.message = form.message.trim() ? '' : requiredError
   errors.file = file ? formFileError(file) : ''
   consentError.value = requiredConsentsOk.value ? '' : requiredError
+
+  for (const field of ['fullName', 'phone', 'email'] as const) {
+    touched[field] = true
+    refresh(field)
+  }
 
   const valid = Object.values(errors).every((value) => !value) && !consentError.value
 
@@ -348,7 +444,12 @@ onBeforeUnmount(() => {
           </button>
         </div>
 
-        <form :class="$style.form" @submit.prevent="onSubmit">
+        <form
+          ref="formEl"
+          :class="$style.form"
+          novalidate
+          @submit.prevent="onSubmit"
+        >
           <div :class="$style.fields">
             <UiHoneypot v-model="websiteUrl" />
             <UiDropdown
@@ -361,34 +462,43 @@ onBeforeUnmount(() => {
               :disabled="submitting"
             />
             <UiInput
-              v-model="form.fullName"
+              :model-value="form.fullName"
               name="fullName"
               autocomplete="name"
               placeholder="ФИО"
               label="ФИО"
               :error="errors.fullName"
               :disabled="submitting"
+              @update:model-value="setFullName"
+              @keydown="blockDigitKey"
+              @blur="touch('fullName')"
             />
             <div :class="$style.row">
               <UiInput
-                v-model="form.phone"
+                :model-value="form.phone"
                 type="tel"
                 name="phone"
                 autocomplete="tel"
+                inputmode="tel"
                 placeholder="Телефон"
                 label="Телефон"
                 :error="errors.phone"
                 :disabled="submitting"
+                @update:model-value="setPhone"
+                @keydown="blockNonDigitKey"
+                @blur="touch('phone')"
               />
               <UiInput
                 v-model="form.email"
                 type="email"
                 name="email"
                 autocomplete="email"
+                inputmode="email"
                 placeholder="Почта"
                 label="Почта"
                 :error="errors.email"
                 :disabled="submitting"
+                @blur="touch('email')"
               />
             </div>
             <UiTextarea

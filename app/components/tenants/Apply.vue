@@ -26,6 +26,7 @@ import {
 import { isEmail } from '#shared/utils/isEmail'
 import { useSubmitTenantsForm } from '~/composables/api/useSubmitTenantsForm'
 import { formFileAccept, formFileError } from '~/utils/formFileError'
+import { blockDigitKey, blockNonDigitKey, syncMaskedField } from '~/utils/formMask'
 
 const {
   title,
@@ -242,7 +243,8 @@ function onFileChange(event: Event): void {
 }
 
 function setFullName(value: string): void {
-  applyMask('fullName', maskPersonName(value))
+  form.fullName = maskPersonName(value)
+  syncMaskedField(formEl.value, 'fullName', form.fullName)
 }
 
 function fullNameMessage(value: string, isTouched: boolean): string {
@@ -256,33 +258,9 @@ function fullNameMessage(value: string, isTouched: boolean): string {
   return isFullName(trimmed) ? '' : fullNameFormatError
 }
 
-function blockFullNameDigit(event: KeyboardEvent): void {
-  if (event.ctrlKey || event.metaKey || event.altKey) return
-  if (/^\p{Nd}$/u.test(event.key)) event.preventDefault()
-}
-
 function setPhone(value: string): void {
-  applyMask('phone', maskPhone(value))
-}
-
-function blockPhoneKey(event: KeyboardEvent): void {
-  if (event.ctrlKey || event.metaKey || event.altKey) return
-  if (event.key.length === 1 && !/^\d$/u.test(event.key)) event.preventDefault()
-}
-
-/**
- * Насыщенная маска возвращает то же значение, что уже в форме: модель не меняется,
- * Vue поле не перерисовывает, и в нём остаётся сырой ввод (лишние цифры, символы).
- * Поэтому после маски приводим DOM к модели руками.
- */
-function applyMask(field: 'fullName' | 'phone', value: string): void {
-  form[field] = value
-
-  const input = formEl.value?.querySelector<HTMLInputElement>(`input[name="${field}"]`)
-
-  if (input && input.value !== value) {
-    input.value = value
-  }
+  form.phone = maskPhone(value)
+  syncMaskedField(formEl.value, 'phone', form.phone)
 }
 
 function phoneMessage(value: string, isTouched: boolean): string {
@@ -618,7 +596,7 @@ async function onSubmit(): Promise<void> {
                 :error="errors.fullName"
                 required
                 @update:model-value="setFullName"
-                @keydown="blockFullNameDigit"
+                @keydown="blockDigitKey"
                 @blur="touch('fullName')"
               />
               <UiInput
@@ -645,7 +623,7 @@ async function onSubmit(): Promise<void> {
                 :error="errors.phone"
                 required
                 @update:model-value="setPhone"
-                @keydown="blockPhoneKey"
+                @keydown="blockNonDigitKey"
                 @blur="touch('phone')"
               />
               <UiInput
