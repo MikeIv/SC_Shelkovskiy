@@ -2,8 +2,12 @@
 import { apiErrorStatus } from '#shared/api/errors'
 import { firstFieldError, readFormError } from '#shared/api/formErrors'
 import type { ContactsFeedbackContent } from '#shared/types/contacts'
-import type { FeedbackFormPayload } from '#shared/types/forms'
-import { isFeedbackTopic } from '#shared/types/forms'
+import type { FeedbackFileProblem, FeedbackFormPayload } from '#shared/types/forms'
+import {
+  FEEDBACK_FILE_EXTENSIONS,
+  feedbackFileProblem,
+  isFeedbackTopic,
+} from '#shared/types/forms'
 import { isEmail } from '#shared/utils/isEmail'
 import { useSubmitFeedback } from '~/composables/api/useSubmitFeedback'
 import { footerContacts } from '~/utils/siteFooter'
@@ -20,11 +24,19 @@ const emit = defineEmits<{
 const requiredError = 'Обязательное поле'
 const emailFormatError = 'Некорректный email'
 
+/** Тексты проблем вложения: правила API отдают код, форма — текст под кнопкой. */
+const fileErrorText: Record<FeedbackFileProblem, string> = {
+  format: 'Недопустимый формат: pdf, doc, docx, ppt, pptx, jpg, jpeg, png',
+  size: 'Файл больше 10 МБ',
+}
+
 const titleId = useId()
+const attachErrorId = useId()
 const closeRef = ref<HTMLButtonElement | null>(null)
 const fileInput = ref<HTMLInputElement | null>(null)
 const toast = useUiToast()
 const { submit } = useSubmitFeedback()
+const fileAccept = FEEDBACK_FILE_EXTENSIONS.join(',')
 
 const form = reactive({
   topic: '',
@@ -39,16 +51,19 @@ const errors = reactive({
   phone: '',
   email: '',
   message: '',
+  file: '',
 })
 const consentPersonal = ref(false)
 const consentPolicies = ref(false)
 const consentMailing = ref(false)
 const consentError = ref('')
-const fileName = ref('')
+const attachedFile = ref<File | null>(null)
 const websiteUrl = ref('')
 const submitting = ref(false)
 /** Номер отправки: результат запроса, пережившего сброс формы, в неё не пишем. */
 let submitSeq = 0
+
+const fileName = computed(() => attachedFile.value?.name ?? '')
 
 let previousOverflow = ''
 let previousFocus: HTMLElement | null = null
@@ -75,7 +90,8 @@ function close(): void {
 }
 
 function clearFile(): void {
-  fileName.value = ''
+  attachedFile.value = null
+  errors.file = ''
 
   if (fileInput.value) {
     fileInput.value.value = ''
@@ -109,14 +125,37 @@ function openFilePicker(): void {
   fileInput.value?.click()
 }
 
+/** Проблема вложения текстом: пустая строка — файл допустим. */
+function fileProblemText(file: File): string {
+  const problem = feedbackFileProblem(file)
+
+  return problem ? fileErrorText[problem] : ''
+}
+
 function onFileChange(event: Event): void {
   const input = event.target as HTMLInputElement
-  fileName.value = input.files?.[0]?.name ?? ''
+  const file = input.files?.[0] ?? null
+  const problem = file ? fileProblemText(file) : ''
+
+  /**
+   * Неверный файл в инпуте не оставляем: иначе повторный выбор того же файла
+   * не вызовет `change`, и ошибка останется без возможности исправиться.
+   */
+  if (problem) {
+    attachedFile.value = null
+    errors.file = problem
+    input.value = ''
+    return
+  }
+
+  attachedFile.value = file
+  errors.file = ''
 }
 
 /** Проверяет поля и собирает тело запроса; `null` — форма не готова к отправке. */
 function validate(): FeedbackFormPayload | null {
   const topic = form.topic
+  const file = attachedFile.value
 
   errors.topic = isFeedbackTopic(topic) ? '' : requiredError
   errors.fullName = form.fullName.trim() ? '' : requiredError
@@ -127,6 +166,7 @@ function validate(): FeedbackFormPayload | null {
       ? ''
       : emailFormatError
   errors.message = form.message.trim() ? '' : requiredError
+  errors.file = file ? fileProblemText(file) : ''
   consentError.value = requiredConsentsOk.value ? '' : requiredError
 
   const valid = Object.values(errors).every((value) => !value) && !consentError.value
@@ -143,6 +183,8 @@ function validate(): FeedbackFormPayload | null {
     phone: form.phone.trim(),
     email: form.email.trim(),
     message: form.message.trim(),
+    /** Вложение уходит в `FormData` полем `file`; без него тело — те же поля формы. */
+    ...(file ? { file: { name: file.name, type: file.type, size: file.size, blob: file } } : {}),
     /**
      * Хонейпот уходит только заполненным: пустое поле не шлём, чтобы не спорить
      * с правилами Laravel вроде `prohibited`, а заполненное — сигнал для API.
@@ -157,6 +199,7 @@ function applyApiFieldErrors(payload: ReturnType<typeof readFormError>): void {
   errors.phone = firstFieldError(payload, 'phone') ?? errors.phone
   errors.email = firstFieldError(payload, 'email') ?? errors.email
   errors.message = firstFieldError(payload, 'message') ?? errors.message
+  errors.file = firstFieldError(payload, 'file') ?? errors.file
   consentError.value = firstFieldError(payload, 'consent') ?? consentError.value
 }
 
@@ -384,44 +427,57 @@ onBeforeUnmount(() => {
             />
             <div :class="$style.attach">
               <!--
-                Вложение пока не уходит: файл уедет отдельной ручкой, когда бэкенд
-                дополнит `POST /forms/feedback`. До этого выбор файла на отправку не влияет.
+                Файл уходит полем `file` в `multipart/form-data` вместе с остальными полями:
+                ручка `POST /forms/feedback` принимает вложение тем же запросом.
               -->
               <input
                 ref="fileInput"
                 :class="$style.hiddenInput"
                 type="file"
-                name="attachment"
+                name="file"
+                :accept="fileAccept"
                 :disabled="submitting"
+                :aria-invalid="errors.file ? true : undefined"
+                :aria-describedby="errors.file ? attachErrorId : undefined"
                 @change="onFileChange"
               >
-              <button
-                :class="$style.attachBtn"
-                type="button"
-                :disabled="submitting"
-                @click="openFilePicker"
+              <div :class="$style.attachRow">
+                <button
+                  :class="$style.attachBtn"
+                  type="button"
+                  :disabled="submitting"
+                  @click="openFilePicker"
+                >
+                  <UIcon
+                    name="local:paper-clip"
+                    :class="$style.attachIcon"
+                    aria-hidden="true"
+                  />
+                  <span :class="$style.attachLabel">{{ fileName || 'Прикрепить файл' }}</span>
+                </button>
+                <button
+                  v-if="fileName"
+                  :class="$style.attachClear"
+                  type="button"
+                  aria-label="Удалить файл"
+                  :disabled="submitting"
+                  @click="clearFile"
+                >
+                  <UIcon
+                    name="local:cross"
+                    :class="$style.attachClearIcon"
+                    aria-hidden="true"
+                  />
+                </button>
+              </div>
+              <p
+                v-if="errors.file"
+                :id="attachErrorId"
+                :class="$style.attachError"
+                role="alert"
               >
-                <UIcon
-                  name="local:paper-clip"
-                  :class="$style.attachIcon"
-                  aria-hidden="true"
-                />
-                <span :class="$style.attachLabel">{{ fileName || 'Прикрепить файл' }}</span>
-              </button>
-              <button
-                v-if="fileName"
-                :class="$style.attachClear"
-                type="button"
-                aria-label="Удалить файл"
-                :disabled="submitting"
-                @click="clearFile"
-              >
-                <UIcon
-                  name="local:cross"
-                  :class="$style.attachClearIcon"
-                  aria-hidden="true"
-                />
-              </button>
+                {{ errors.file }}
+              </p>
             </div>
           </div>
 
@@ -611,10 +667,23 @@ onBeforeUnmount(() => {
 .attach {
   position: relative;
   display: flex;
+  flex-direction: column;
+  gap: var(--fs-space-1);
+  min-width: 0;
+}
+
+.attachRow {
+  display: flex;
   gap: rem(12);
   align-items: center;
   min-width: 0;
   max-width: 100%;
+}
+
+.attachError {
+  margin: 0;
+  @include fs-text-sm;
+  color: var(--fs-color-error);
 }
 
 /** Визуально скрытый input: нативный файл под кнопкой и хонейпот. */

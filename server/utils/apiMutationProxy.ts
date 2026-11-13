@@ -1,14 +1,15 @@
 import type { ApiMutation } from '#shared/api/mutations'
 import { apiErrorStatus, isApiContractError } from '#shared/api/errors'
+import { multipartToRecord } from '#shared/api/multipart'
 import type { ApiEvent } from './apiEvent'
 
 /**
  * Прокси мутации: тело читает и проверяет контракт ручки, запрос идёт в Laravel
  * без кэша и без ожидания окна лимита.
  *
- * `defineEventHandler`, `readBody`, `apiWriteFetch`, `createError` и `isError` — глобали
- * Nitro; вызываются без импорта, потому что серверные тесты подменяют их через `vi.stubGlobal`
- * (тот же приём, что в `apiProxy.ts`).
+ * `defineEventHandler`, `readBody`, `readMultipartFormData`, `apiWriteFetch`, `createError`
+ * и `isError` — глобали Nitro; вызываются без импорта, потому что серверные тесты подменяют
+ * их через `vi.stubGlobal` (тот же приём, что в `apiProxy.ts`).
  *
  * Параметр обработчика не размечен намеренно: `defineEventHandler` и `readBody` берут событие
  * из копии `h3` у Nitro, а `ApiEvent` — из копии nitropack (см. `apiEvent.ts`). Раскладку
@@ -18,7 +19,13 @@ import type { ApiEvent } from './apiEvent'
 export function defineApiMutationProxy<Payload, Data>(mutation: ApiMutation<Payload, Data>) {
   return defineEventHandler(async (event) => {
     try {
-      const payload = mutation.payload(await readBody(event))
+      /**
+       * `readMultipartFormData` читает тело только у `multipart/form-data` и на прочих типах
+       * отдаёт `undefined`: `readBody` multipart не разбирает и вернул бы сырую строку,
+       * а вложению нужны байты. JSON-ветка остаётся прежней.
+       */
+      const parts = await readMultipartFormData(event)
+      const payload = mutation.payload(parts ? multipartToRecord(parts) : await readBody(event))
 
       return await mutation.load(apiWriteFetch(event as unknown as ApiEvent), payload)
     } catch (error) {

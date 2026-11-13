@@ -17,10 +17,12 @@ export type ApiRequestOptions = {
   body?: unknown
 }
 
-/** Опции мутации: метод записи и тело. */
+/** Опции мутации: метод записи, тело и необязательный таймаут. */
 export type ApiWriteOptions = {
   method: ApiWriteMethod
   body: unknown
+  /** Перекрывает таймаут транспорта: загрузка вложения идёт дольше обычного запроса. */
+  timeout?: number
 }
 
 /** Запрос на чтение: путь относительно базы API и опциональный query. */

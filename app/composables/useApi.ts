@@ -1,7 +1,13 @@
 import type { AsyncData, UseFetchOptions } from 'nuxt/app'
 import type { FetchError } from 'ofetch'
 import type { ApiMutation } from '#shared/api/mutations'
-import type { ApiQuery, ApiRequest, ApiWriteRequest, RawApiClient } from '#shared/api/request'
+import type {
+  ApiQuery,
+  ApiRequest,
+  ApiWriteOptions,
+  ApiWriteRequest,
+  RawApiClient,
+} from '#shared/api/request'
 import { asApiRequest, asApiWriteRequest } from '#shared/api/request'
 import { isDirectApiBase } from '#shared/api/directBase'
 import { apiErrorInfo } from '#shared/api/errors'
@@ -101,6 +107,8 @@ function createWriteTransport(): ApiWriteRequest {
  *
  * - **прокси** — POST на свою ручку Nitro `mutation.route`;
  * - **прямой** — тот же `load` контракта, но из браузера в `{apiBase}` Laravel.
+ *
+ * Тело берёт `mutation.body`: форме с файлом нужен `FormData`, а не JSON.
  */
 export function useApiMutation<Payload, Data>(
   mutation: ApiMutation<Payload, Data>,
@@ -113,7 +121,14 @@ export function useApiMutation<Payload, Data>(
     return mutation.load(request, payload)
   }
 
-  return request<Data>(mutation.route, { method: mutation.method, body: payload })
+  const options: ApiWriteOptions = {
+    method: mutation.method,
+    body: mutation.body ? mutation.body(payload) : payload,
+  }
+
+  if (mutation.timeoutMs) options.timeout = mutation.timeoutMs
+
+  return request<Data>(mutation.route, options)
 }
 
 /**

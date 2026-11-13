@@ -1,15 +1,16 @@
 import { describe, expect, it, vi } from 'vitest'
-import { createError, readBody } from 'h3'
+import { createError, readMultipartFormData } from 'h3'
 import type { H3Event } from 'h3'
 import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
-import { FormProbe, feedbackPayload } from './support/FormProbe'
+import { multipartToRecord } from '#shared/api/multipart'
+import { FormProbe } from './support/FormProbe'
 
 /**
- * Отправка формы в режиме прокси (`.env`: пустой `NUXT_PUBLIC_API_BASE`): клиент идёт
- * на свою ручку Nitro, а не на путь Laravel — его собирает контракт `feedbackMutation`.
+ * Отправка формы в режиме прокси (`.env`: пустой `NUXT_PUBLIC_API_BASE`): клиент шлёт
+ * на свою ручку Nitro `FormData`, а не путь Laravel — тело собирает контракт `feedbackMutation`.
  */
 describe('useApiMutation', () => {
-  it('шлёт POST на ручку Nitro с телом формы', async () => {
+  it('шлёт multipart на ручку Nitro с полями формы', async () => {
     let method = ''
     let received: unknown = null
 
@@ -17,7 +18,7 @@ describe('useApiMutation', () => {
       method: 'POST',
       handler: async (event: H3Event) => {
         method = event.method
-        received = await readBody(event)
+        received = multipartToRecord((await readMultipartFormData(event)) ?? [])
         return { data: { id: 154 } }
       },
     })
@@ -30,7 +31,14 @@ describe('useApiMutation', () => {
 
     await vi.waitFor(() => expect(wrapper.attributes('data-state')).toBe('ok'))
     expect(method).toBe('POST')
-    expect(received).toEqual(feedbackPayload)
+    expect(received).toEqual({
+      consent: '1',
+      topic: 'general',
+      name: 'Иван Иванов',
+      phone: '+7 (499) 677-88-77',
+      email: 'ivan@example.com',
+      message: 'Здравствуйте',
+    })
   })
 
   it('показывает текст ошибки полей из ответа ручки', async () => {
