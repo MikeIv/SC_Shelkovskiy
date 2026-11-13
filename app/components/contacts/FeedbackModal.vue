@@ -2,14 +2,11 @@
 import { apiErrorStatus } from '#shared/api/errors'
 import { firstFieldError, readFormError } from '#shared/api/formErrors'
 import type { ContactsFeedbackContent } from '#shared/types/contacts'
-import type { FeedbackFileProblem, FeedbackFormPayload } from '#shared/types/forms'
-import {
-  FEEDBACK_FILE_EXTENSIONS,
-  feedbackFileProblem,
-  isFeedbackTopic,
-} from '#shared/types/forms'
+import type { FeedbackFormPayload } from '#shared/types/forms'
+import { isFeedbackTopic, toFormAttachment } from '#shared/types/forms'
 import { isEmail } from '#shared/utils/isEmail'
 import { useSubmitFeedback } from '~/composables/api/useSubmitFeedback'
+import { formFileAccept, formFileError } from '~/utils/formFileError'
 import { footerContacts } from '~/utils/siteFooter'
 
 const props = defineProps<{
@@ -24,19 +21,13 @@ const emit = defineEmits<{
 const requiredError = 'Обязательное поле'
 const emailFormatError = 'Некорректный email'
 
-/** Тексты проблем вложения: правила API отдают код, форма — текст под кнопкой. */
-const fileErrorText: Record<FeedbackFileProblem, string> = {
-  format: 'Недопустимый формат: pdf, doc, docx, ppt, pptx, jpg, jpeg, png',
-  size: 'Файл больше 10 МБ',
-}
-
 const titleId = useId()
 const attachErrorId = useId()
 const closeRef = ref<HTMLButtonElement | null>(null)
 const fileInput = ref<HTMLInputElement | null>(null)
 const toast = useUiToast()
 const { submit } = useSubmitFeedback()
-const fileAccept = FEEDBACK_FILE_EXTENSIONS.join(',')
+const fileAccept = formFileAccept
 
 const form = reactive({
   topic: '',
@@ -127,9 +118,7 @@ function openFilePicker(): void {
 
 /** Проблема вложения текстом: пустая строка — файл допустим. */
 function fileProblemText(file: File): string {
-  const problem = feedbackFileProblem(file)
-
-  return problem ? fileErrorText[problem] : ''
+  return formFileError(file)
 }
 
 function onFileChange(event: Event): void {
@@ -184,7 +173,7 @@ function validate(): FeedbackFormPayload | null {
     email: form.email.trim(),
     message: form.message.trim(),
     /** Вложение уходит в `FormData` полем `file`; без него тело — те же поля формы. */
-    ...(file ? { file: { name: file.name, type: file.type, size: file.size, blob: file } } : {}),
+    ...(file ? { file: toFormAttachment(file) } : {}),
     /**
      * Хонейпот уходит только заполненным: пустое поле не шлём, чтобы не спорить
      * с правилами Laravel вроде `prohibited`, а заполненное — сигнал для API.

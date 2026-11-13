@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import type { ApiWriteOptions, ApiWriteRequest } from '#shared/api/request'
 import { feedbackMutation, readFeedbackPayload } from '#shared/api/mutations'
 import { ApiContractError } from '#shared/api/errors'
-import type { FeedbackAttachment, FeedbackFormPayload } from '#shared/types/forms'
-import { FEEDBACK_FILE_MAX_BYTES } from '#shared/types/forms'
+import type { FormAttachment, FeedbackFormPayload } from '#shared/types/forms'
+import { FORM_FILE_MAX_BYTES } from '#shared/types/forms'
 
 /**
  * Контракт мутации — общий код серверной ручки Nitro и клиента в прямом режиме,
@@ -25,7 +25,7 @@ function fakeRequest(resolve: (path: string) => unknown): {
   return { request, calls }
 }
 
-function attachment(name: string, type: string, content = 'probe'): FeedbackAttachment {
+function attachment(name: string, type: string, content = 'probe'): FormAttachment {
   const blob = new Blob([content], { type })
 
   return { name, type, size: blob.size, blob }
@@ -87,7 +87,7 @@ describe('readFeedbackPayload', () => {
         ...payload,
         file: {
           ...attachment('dogovor.pdf', 'application/pdf'),
-          size: FEEDBACK_FILE_MAX_BYTES + 1,
+          size: FORM_FILE_MAX_BYTES + 1,
         },
       },
     ]

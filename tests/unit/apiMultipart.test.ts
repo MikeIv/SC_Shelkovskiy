@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { multipartToRecord } from '#shared/api/multipart'
-import type { FeedbackAttachment } from '#shared/types/forms'
+import type { FormAttachment } from '#shared/types/forms'
 
 /**
  * Разбор multipart: `readBody` его не понимает, поэтому части переводим в запись сами —
@@ -30,7 +30,7 @@ describe('multipartToRecord', () => {
       },
     ])
 
-    const file = record.file as FeedbackAttachment
+    const file = record.file as FormAttachment
 
     expect(file.name).toBe('dogovor.pdf')
     expect(file.type).toBe('application/pdf')
@@ -46,5 +46,15 @@ describe('multipartToRecord', () => {
     ])
 
     expect(record).toEqual({})
+  })
+
+  it('PHP-список `trade_profile[]` собирает в массив без суффикса', () => {
+    const record = multipartToRecord([
+      { name: 'trade_profile[]', data: encoder.encode('cafe') },
+      { name: 'trade_profile[]', data: encoder.encode('shop') },
+      { name: 'name', data: encoder.encode('Иван Иванов') },
+    ])
+
+    expect(record).toEqual({ trade_profile: ['cafe', 'shop'], name: 'Иван Иванов' })
   })
 })

@@ -1,4 +1,4 @@
-import type { FeedbackAttachment } from '#shared/types/forms'
+import type { FormAttachment } from '#shared/types/forms'
 
 /**
  * Разбор `multipart/form-data` в запись для контракта ручки.
@@ -15,14 +15,20 @@ export type MultipartPart = {
   data: Uint8Array
 }
 
-/** Части → запись: имена полей становятся ключами, файл — вложением. */
+/**
+ * Части → запись: имена полей становятся ключами, файл — вложением.
+ *
+ * Имя приходит из формы, поэтому список уходит PHP-записью `trade_profile[]`; мы снимаем
+ * суффикс массива, а повторяющееся имя собираем в массив — так Laravel и контракт ручки
+ * видят одно и то же поле.
+ */
 export function multipartToRecord(parts: readonly MultipartPart[]): Record<string, unknown> {
   const record: Record<string, unknown> = {}
 
   for (const part of parts) {
-    const name = part.name
+    if (!part.name) continue
 
-    if (!name) continue
+    const name = part.name.replace(/\[\]$/, '')
 
     if (part.filename) {
       /** Пустая часть — браузер отправил поле без выбора: вложение необязательное, отбрасываем. */
@@ -32,12 +38,21 @@ export function multipartToRecord(parts: readonly MultipartPart[]): Record<strin
       continue
     }
 
-    record[name] = new TextDecoder().decode(part.data)
+    const value = new TextDecoder().decode(part.data)
+    const previous = record[name]
+
+    if (previous === undefined) {
+      record[name] = value
+    } else if (Array.isArray(previous)) {
+      previous.push(value)
+    } else {
+      record[name] = [previous, value]
+    }
   }
 
   return record
 }
 
-function toAttachment(name: string, type: string, data: Uint8Array): FeedbackAttachment {
+function toAttachment(name: string, type: string, data: Uint8Array): FormAttachment {
   return { name, type, size: data.byteLength, blob: new Blob([data], { type }) }
 }

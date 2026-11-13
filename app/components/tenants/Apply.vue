@@ -1,4 +1,13 @@
 <script setup lang="ts">
+import { apiErrorStatus } from '#shared/api/errors'
+import { firstFieldError, readFormError } from '#shared/api/formErrors'
+import type {
+  AdsFormPayload,
+  FormAttachment,
+  LeaseFormPayload,
+  LeaseTradeProfile,
+} from '#shared/types/forms'
+import { isLeaseTradeProfile, toFormAttachment } from '#shared/types/forms'
 import type { TenantsFormTab, TenantsTradeProfile } from '#shared/types/tenants'
 import {
   isFullName,
@@ -15,6 +24,8 @@ import {
   parsePositiveAmount,
 } from '#shared/utils/formFields'
 import { isEmail } from '#shared/utils/isEmail'
+import { useSubmitTenantsForm } from '~/composables/api/useSubmitTenantsForm'
+import { formFileAccept, formFileError } from '~/utils/formFileError'
 
 const {
   title,
@@ -81,6 +92,8 @@ const form = reactive({
 })
 const errors = reactive({
   fullName: '',
+  position: '',
+  company: '',
   phone: '',
   email: '',
   website: '',
@@ -92,6 +105,8 @@ const errors = reactive({
 })
 const touched = reactive({
   fullName: false,
+  position: false,
+  company: false,
   phone: false,
   email: false,
   website: false,
@@ -106,6 +121,8 @@ type CheckedField = keyof typeof errors
 
 const leaseFields = [
   'fullName',
+  'position',
+  'company',
   'phone',
   'email',
   'website',
@@ -115,14 +132,29 @@ const leaseFields = [
   'areaOptimal',
 ] as const satisfies readonly CheckedField[]
 
-const adsFields = ['fullName', 'phone', 'email', 'adsMessage'] as const satisfies readonly CheckedField[]
+const adsFields = [
+  'fullName',
+  'position',
+  'phone',
+  'email',
+  'adsMessage',
+] as const satisfies readonly CheckedField[]
 const selectedProfiles = ref<string[]>([])
 const consentPersonal = ref(false)
 const consentPolicies = ref(false)
 const consentMailing = ref(false)
-const fileName = ref('')
+const attachedFile = ref<File | null>(null)
+const attachError = ref('')
+const attachErrorId = useId()
+const honeypotUrl = ref('')
 const fileInput = ref<HTMLInputElement | null>(null)
 const formEl = ref<HTMLFormElement | null>(null)
+const toast = useUiToast()
+const { submitLease, submitAds } = useSubmitTenantsForm()
+const fileAccept = formFileAccept
+const submitting = ref(false)
+
+const fileName = computed(() => attachedFile.value?.name ?? '')
 
 const presentationTo = computed(() =>
   presentationHref && presentationHref !== '#' ? presentationHref : undefined,
@@ -177,21 +209,37 @@ function setProfile(id: string, checked: boolean) {
   selectedProfiles.value = selectedProfiles.value.filter((item) => item !== id)
 }
 
-function openFilePicker() {
+function openFilePicker(): void {
   fileInput.value?.click()
 }
 
-function clearFile() {
-  fileName.value = ''
+function clearFile(): void {
+  attachedFile.value = null
+  attachError.value = ''
 
   if (fileInput.value) {
     fileInput.value.value = ''
   }
 }
 
-function onFileChange(event: Event) {
+function onFileChange(event: Event): void {
   const input = event.target as HTMLInputElement
-  fileName.value = input.files?.[0]?.name ?? ''
+  const file = input.files?.[0] ?? null
+  const problem = file ? formFileError(file) : ''
+
+  /**
+   * Неверный файл в инпуте не оставляем: иначе повторный выбор того же файла
+   * не вызовет `change`, и ошибка останется без возможности исправиться.
+   */
+  if (problem) {
+    attachedFile.value = null
+    attachError.value = problem
+    input.value = ''
+    return
+  }
+
+  attachedFile.value = file
+  attachError.value = ''
 }
 
 function setFullName(value: string): void {
@@ -305,10 +353,19 @@ function adsTextMessage(isTouched: boolean): string {
   return form.adsMessage.trim() ? '' : requiredError
 }
 
+/** Обязательное поле без формата: `position` и `company` API требует в обеих заявках. */
+function requiredMessage(value: string, isTouched: boolean): string {
+  return isTouched && !value.trim() ? requiredError : ''
+}
+
 function fieldMessage(field: CheckedField, isTouched: boolean): string {
   switch (field) {
     case 'fullName':
       return fullNameMessage(form.fullName, isTouched)
+    case 'position':
+      return requiredMessage(form.position, isTouched)
+    case 'company':
+      return requiredMessage(form.company, isTouched)
     case 'phone':
       return phoneMessage(form.phone, isTouched)
     case 'email':
@@ -352,7 +409,116 @@ function validate(): boolean {
   return activeFields.value.every((field) => errors[field] === '')
 }
 
+/** Необязательное вложение: у обеих вкладок одно поле `file`. */
+function filePayload(): { file?: FormAttachment } {
+  return attachedFile.value ? { file: toFormAttachment(attachedFile.value) } : {}
+}
+
+/** Тело заявки на аренду: поля UI → поля `POST /forms/lease`. */
+function leasePayload(): LeaseFormPayload {
+  const website = form.website.trim()
+  const address = form.address.trim()
+  const storesCount = form.storesCount.trim()
+  const profile = form.productProfile.trim()
+  const trademarks = form.brands.trim()
+  const shoppingCenters = form.malls.trim()
+  const areaFrom = parsePositiveAmount(form.areaFrom)
+  const areaTo = parsePositiveAmount(form.areaTo)
+  const areaOptimal = parsePositiveAmount(form.areaOptimal)
+  const tradeProfile = selectedProfiles.value.filter((id): id is LeaseTradeProfile =>
+    isLeaseTradeProfile(id),
+  )
+  const honeypot = honeypotUrl.value.trim()
+
+  return {
+    consent: requiredConsentsOk.value,
+    name: form.fullName.trim(),
+    position: form.position.trim(),
+    phone: form.phone.trim(),
+    email: form.email.trim(),
+    company: form.company.trim(),
+    ...(website ? { website } : {}),
+    ...(address ? { address } : {}),
+    ...(storesCount ? { stores_count: storesCount } : {}),
+    ...(profile ? { profile } : {}),
+    ...(tradeProfile.length > 0 ? { trade_profile: tradeProfile } : {}),
+    ...(trademarks ? { trademarks } : {}),
+    ...(shoppingCenters ? { shopping_centers: shoppingCenters } : {}),
+    ...(areaFrom == null ? {} : { area_from: areaFrom }),
+    ...(areaTo == null ? {} : { area_to: areaTo }),
+    ...(areaOptimal == null ? {} : { area_optimal: areaOptimal }),
+    ...filePayload(),
+    ...(honeypot ? { website_url: honeypot } : {}),
+  }
+}
+
+/** Тело заявки на рекламу: поля UI → поля `POST /forms/ads`. */
+function adsPayload(): AdsFormPayload {
+  const honeypot = honeypotUrl.value.trim()
+
+  return {
+    consent: requiredConsentsOk.value,
+    name: form.fullName.trim(),
+    position: form.position.trim(),
+    phone: form.phone.trim(),
+    email: form.email.trim(),
+    message: form.adsMessage.trim(),
+    ...filePayload(),
+    ...(honeypot ? { website_url: honeypot } : {}),
+  }
+}
+
+/** Ошибки полей из 422: ключи API → поля формы. */
+function applyApiFieldErrors(payload: ReturnType<typeof readFormError>): void {
+  errors.fullName = firstFieldError(payload, 'name') ?? errors.fullName
+  errors.position = firstFieldError(payload, 'position') ?? errors.position
+  errors.company = firstFieldError(payload, 'company') ?? errors.company
+  errors.phone = firstFieldError(payload, 'phone') ?? errors.phone
+  errors.email = firstFieldError(payload, 'email') ?? errors.email
+  errors.website = firstFieldError(payload, 'website') ?? errors.website
+  errors.storesCount = firstFieldError(payload, 'stores_count') ?? errors.storesCount
+  errors.areaFrom = firstFieldError(payload, 'area_from') ?? errors.areaFrom
+  errors.areaTo = firstFieldError(payload, 'area_to') ?? errors.areaTo
+  errors.areaOptimal = firstFieldError(payload, 'area_optimal') ?? errors.areaOptimal
+  errors.adsMessage = firstFieldError(payload, 'message') ?? errors.adsMessage
+  attachError.value = firstFieldError(payload, 'file') ?? attachError.value
+  consentError.value = firstFieldError(payload, 'consent') ?? consentError.value
+}
+
+function resetForm(): void {
+  form.fullName = ''
+  form.position = ''
+  form.company = ''
+  form.phone = ''
+  form.email = ''
+  form.website = ''
+  form.address = ''
+  form.storesCount = ''
+  form.productProfile = ''
+  form.brands = ''
+  form.malls = ''
+  form.areaFrom = ''
+  form.areaTo = ''
+  form.areaOptimal = ''
+  form.adsMessage = ''
+  selectedProfiles.value = []
+  consentPersonal.value = false
+  consentPolicies.value = false
+  consentMailing.value = false
+  honeypotUrl.value = ''
+  consentError.value = ''
+
+  for (const field of Object.keys(errors) as CheckedField[]) {
+    errors[field] = ''
+    touched[field] = false
+  }
+
+  clearFile()
+}
+
 async function onSubmit(): Promise<void> {
+  if (submitting.value) return
+
   const fieldsOk = validate()
 
   consentError.value = requiredConsentsOk.value ? '' : requiredError
@@ -364,7 +530,46 @@ async function onSubmit(): Promise<void> {
     return
   }
 
-  // Отправка появится после контракта API.
+  submitting.value = true
+
+  try {
+    if (activeTab.value === 'ads') {
+      await submitAds(adsPayload())
+    } else {
+      await submitLease(leasePayload())
+    }
+
+    toast.success({
+      title: 'Заявка отправлена',
+      description: 'Мы свяжемся с вами в ближайшее время',
+    })
+
+    resetForm()
+  } catch (error: unknown) {
+    const status = apiErrorStatus(error)
+    const apiError = readFormError(error)
+
+    if (status === 422) {
+      applyApiFieldErrors(apiError)
+      toast.error({ title: apiError?.message ?? 'Проверьте поля формы' })
+      return
+    }
+
+    if (status === 429) {
+      toast.error({
+        title: 'Слишком много заявок',
+        description: 'Попробуйте отправить форму позже',
+      })
+      return
+    }
+
+    toast.error({
+      title: 'Не удалось отправить',
+      description: 'Попробуйте ещё раз',
+    })
+  } finally {
+    submitting.value = false
+  }
 }
 </script>
 
@@ -423,6 +628,9 @@ async function onSubmit(): Promise<void> {
                 autocomplete="organization-title"
                 placeholder="Должность"
                 label="Должность"
+                :error="errors.position"
+                required
+                @blur="touch('position')"
               />
             </div>
 
@@ -491,6 +699,9 @@ async function onSubmit(): Promise<void> {
                   autocomplete="organization"
                   placeholder="Введите название"
                   label="Полное название компании"
+                  :error="errors.company"
+                  required
+                  @blur="touch('company')"
                 />
               </div>
               <div :class="$style.fieldGroup">
@@ -621,38 +832,68 @@ async function onSubmit(): Promise<void> {
         </div>
 
         <div :class="$style.attach">
+          <!-- Хонейпот: `inert` убирает поле из фокуса и из дерева доступности, бот его заполнит. -->
+          <input
+            v-model="honeypotUrl"
+            :class="$style.fileInput"
+            type="text"
+            name="website_url"
+            tabindex="-1"
+            autocomplete="off"
+            inert
+          >
+          <!--
+            Файл уходит полем `file` вместе с остальными полями: обе ручки
+            (`/forms/lease` и `/forms/ads`) принимают вложение мультипартом.
+          -->
           <input
             ref="fileInput"
             :class="$style.fileInput"
             type="file"
-            name="attachment"
+            name="file"
+            :accept="fileAccept"
+            :disabled="submitting"
+            :aria-invalid="attachError ? true : undefined"
+            :aria-describedby="attachError ? attachErrorId : undefined"
             @change="onFileChange"
           >
-          <button
-            :class="$style.attachBtn"
-            type="button"
-            @click="openFilePicker"
+          <div :class="$style.attachRow">
+            <button
+              :class="$style.attachBtn"
+              type="button"
+              :disabled="submitting"
+              @click="openFilePicker"
+            >
+              <UIcon
+                name="local:paper-clip"
+                :class="$style.attachIcon"
+                aria-hidden="true"
+              />
+              <span :class="$style.attachLabel">{{ fileName || 'Прикрепить файл' }}</span>
+            </button>
+            <button
+              v-if="fileName"
+              :class="$style.attachClear"
+              type="button"
+              aria-label="Удалить файл"
+              :disabled="submitting"
+              @click="clearFile"
+            >
+              <UIcon
+                name="local:cross"
+                :class="$style.attachClearIcon"
+                aria-hidden="true"
+              />
+            </button>
+          </div>
+          <p
+            v-if="attachError"
+            :id="attachErrorId"
+            :class="$style.attachError"
+            role="alert"
           >
-            <UIcon
-              name="local:paper-clip"
-              :class="$style.attachIcon"
-              aria-hidden="true"
-            />
-            <span :class="$style.attachLabel">{{ fileName || 'Прикрепить файл' }}</span>
-          </button>
-          <button
-            v-if="fileName"
-            :class="$style.attachClear"
-            type="button"
-            aria-label="Удалить файл"
-            @click="clearFile"
-          >
-            <UIcon
-              name="local:cross"
-              :class="$style.attachClearIcon"
-              aria-hidden="true"
-            />
-          </button>
+            {{ attachError }}
+          </p>
         </div>
 
         <div :class="$style.footer">
@@ -661,11 +902,15 @@ async function onSubmit(): Promise<void> {
             v-model:policies="consentPolicies"
             v-model:mailing="consentMailing"
             :privacy-href="privacyHref"
+            :disabled="submitting"
             :error="consentError"
           />
 
-          <UiButton type="submit">
-            Отправить
+          <UiButton
+            type="submit"
+            :disabled="submitting"
+          >
+            {{ submitting ? 'Отправка…' : 'Отправить' }}
           </UiButton>
         </div>
       </form>
@@ -883,10 +1128,23 @@ async function onSubmit(): Promise<void> {
 .attach {
   position: relative;
   display: flex;
+  flex-direction: column;
+  gap: var(--fs-space-1);
+  min-width: 0;
+}
+
+.attachRow {
+  display: flex;
   gap: rem(12);
   align-items: center;
   min-width: 0;
   max-width: 100%;
+}
+
+.attachError {
+  margin: 0;
+  @include fs-text-sm;
+  color: var(--fs-color-error);
 }
 
 .fileInput {
