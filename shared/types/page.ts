@@ -57,6 +57,118 @@ export type PageAwardsBlock = {
   items: AwardsItem[]
 }
 
+/** Тариф главного экрана: подпись и цена. */
+export type PageHeroTariff = {
+  label: string
+  price: string
+}
+
+/** Кнопка героя. `url` — путь сайта или внешняя ссылка; пустой URL не выводится. */
+export type PageHeroButton = {
+  label: string
+  url: string
+}
+
+/**
+ * Блок `hero`: заголовок, текст, картинка, кнопки, тарифы и сноски.
+ * `note` — обычный текст: переносы строк в CMS значимы и сохраняются при выводе.
+ */
+export type PageHeroBlock = {
+  title: string
+  description: string
+  image: string
+  buttons: PageHeroButton[]
+  tariffs: PageHeroTariff[]
+  note: string
+}
+
+/** Карточка абонемента блока `tariffs`. Пустой `image` — картинки в CMS нет. */
+export type PageTariffItem = {
+  label: string
+  price: string
+  unit: string
+  image: string
+}
+
+/** Блок `tariffs`: абонементы и примечание (HTML после `sanitizeApiHtml`). */
+export type PageTariffsBlock = {
+  title: string
+  description: string
+  items: PageTariffItem[]
+  note: string
+}
+
+/** Шаг блока `steps`. `image` — картинка шага, пустая строка — её нет в CMS. */
+export type PageStepItem = {
+  number: string
+  title: string
+  text: string
+  image: string
+}
+
+/** Блок `steps`: заголовок, описание, подпись списка (`items_title`) и шаги. */
+export type PageStepsBlock = {
+  title: string
+  description: string
+  itemsTitle: string
+  items: PageStepItem[]
+}
+
+/** Ставка группы льгот: подпись и значение. */
+export type PageBenefitRate = {
+  label: string
+  value: string
+}
+
+/**
+ * Группа льгот. `title` необязателен: у группы «Специальные условия» его нет,
+ * а описание идёт отдельным полем.
+ */
+export type PageBenefitGroup = {
+  title: string
+  description: string
+  rates: PageBenefitRate[]
+  notes: string[]
+}
+
+/** Блок `benefits`: карточка с заголовком и группами льгот. */
+export type PageBenefitsBlock = {
+  title: string
+  groups: PageBenefitGroup[]
+}
+
+/**
+ * Карточка блока `features`. `image` — загруженная иконка, `icon` — старый код иконки:
+ * если картинки нет, страница берёт свою иконку по порядку.
+ */
+export type PageFeatureItem = {
+  title: string
+  text: string
+  image: string
+  icon: string
+}
+
+/** Блок `features`: заголовок, описание и карточки. */
+export type PageFeaturesBlock = {
+  title: string
+  description: string
+  items: PageFeatureItem[]
+}
+
+/** Вкладка блока `tabs_points`: `html` уже прошёл `sanitizeApiHtml`. */
+export type PageTabPointItem = {
+  title: string
+  html: string
+  image: string
+  points: string[]
+}
+
+/** Блок `tabs_points`: заголовок и вкладки с HTML-текстом. */
+export type PageTabsPointsBlock = {
+  title: string
+  items: PageTabPointItem[]
+}
+
 /**
  * Страница CMS: заголовок, SEO и блоки, которые уже читают готовые экраны.
  * Остальные типы блоков появятся вместе с конструктором страниц.
@@ -71,4 +183,10 @@ export type PageData = {
   scheme: PageSchemeBlock | null
   mediaTexts: PageMediaTextBlock[]
   awards: PageAwardsBlock | null
+  hero: PageHeroBlock | null
+  tariffs: PageTariffsBlock | null
+  steps: PageStepsBlock | null
+  benefits: PageBenefitsBlock[]
+  features: PageFeaturesBlock | null
+  tabsPoints: PageTabsPointsBlock | null
 }

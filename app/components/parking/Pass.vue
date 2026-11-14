@@ -1,14 +1,33 @@
 <script setup lang="ts">
-import type { ParkingPass } from '#shared/types/parking'
+import type { PageTariffItem } from '#shared/types/page'
 
-const { title, description, contact, phone, phoneHref, items } = defineProps<{
+const { title, description, note, items } = defineProps<{
   title: string
   description: string
-  contact: string
-  phone: string
-  phoneHref: string
-  items: ParkingPass[]
+  /** Примечание блока `tariffs`: HTML из CMS после `sanitizeApiHtml`. */
+  note: string
+  items: PageTariffItem[]
 }>()
+
+type VehicleVariant = 'car' | 'motorcycle'
+
+const VEHICLE_IMAGES: Record<VehicleVariant, string> = {
+  car: '/images/parking/car.webp',
+  motorcycle: '/images/parking/motorcycle.webp',
+}
+
+/** В CMS картинки абонементов необязательные: без них остаются иконки дизайна. */
+function vehicleVariant(item: PageTariffItem): VehicleVariant | '' {
+  if (/мотоцикл/i.test(item.label)) return 'motorcycle'
+  if (/автомобил/i.test(item.label)) return 'car'
+  return ''
+}
+
+function vehicleImage(item: PageTariffItem): string {
+  if (item.image) return item.image
+  const variant = vehicleVariant(item)
+  return variant ? VEHICLE_IMAGES[variant] : ''
+}
 </script>
 
 <template>
@@ -21,10 +40,10 @@ const { title, description, contact, phone, phoneHref, items } = defineProps<{
     <div :class="$style.banners">
       <div :class="$style.cards">
         <article
-          v-for="item in items"
-          :key="item.id"
+          v-for="(item, index) in items"
+          :key="`${item.label}-${index}`"
           :class="$style.card"
-          :data-variant="item.id"
+          :data-variant="vehicleVariant(item)"
         >
           <div :class="$style.panel">
             <div :class="$style.copy">
@@ -38,10 +57,10 @@ const { title, description, contact, phone, phoneHref, items } = defineProps<{
             <span :class="$style.accent" aria-hidden="true" />
           </div>
 
-          <div :class="$style.visual" aria-hidden="true">
+          <div v-if="vehicleImage(item)" :class="$style.visual" aria-hidden="true">
             <img
               :class="$style.vehicle"
-              :src="item.imageSrc"
+              :src="vehicleImage(item)"
               alt=""
               width="420"
               height="280"
@@ -52,10 +71,8 @@ const { title, description, contact, phone, phoneHref, items } = defineProps<{
         </article>
       </div>
 
-      <p :class="$style.contact">
-        {{ contact }}
-        <a :class="$style.phone" :href="phoneHref">{{ phone }}</a>
-      </p>
+      <!-- eslint-disable-next-line vue/no-v-html -- HTML из CMS прошёл sanitizeApiHtml: script/style сняты, из атрибутов остаётся только безопасный href -->
+      <div v-if="note" :class="$style.contact" v-html="note" />
     </div>
   </section>
 </template>
@@ -264,22 +281,17 @@ const { title, description, contact, phone, phoneHref, items } = defineProps<{
     @include fs-text-lg;
     border-radius: rem(32);
   }
-}
 
-.phone {
-  color: inherit;
-  text-decoration: none;
-  white-space: nowrap;
-
-  @media (hover: hover) {
-    &:hover {
-      text-decoration: underline;
-    }
+  p {
+    margin: 0;
   }
 
-  &:focus-visible {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+  p + p {
+    margin-top: var(--fs-space-2);
+  }
+
+  a {
+    color: inherit;
   }
 }
 </style>

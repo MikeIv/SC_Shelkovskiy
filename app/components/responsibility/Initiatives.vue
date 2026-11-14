@@ -1,63 +1,60 @@
 <script setup lang="ts">
-interface Initiative {
-  id: string
-  title: string
-  paragraphs: string[]
-}
+import type { PageTabPointItem } from '#shared/types/page'
+import { resolveAlt } from '#shared/utils/resolveAlt'
 
-const entranceImage = {
+const { title, items } = defineProps<{
+  title: string
+  items: PageTabPointItem[]
+}>()
+
+/** Фото из макета: в CMS картинки вкладок пока пустые. */
+const staticImage = {
   src: '/images/responsibility/initiative-entrance.jpg',
   alt: 'Стеклянный вход в торговый центр: двери, пандус и тактильная плитка',
-  width: 668,
-  height: 500,
+} as const
+
+const requestedIndex = ref(0)
+
+/** Подсветка не остаётся на несуществующей вкладке, если набор изменился. */
+const activeIndex = computed(() => (items[requestedIndex.value] ? requestedIndex.value : 0))
+const active = computed(() => items[activeIndex.value])
+
+const image = computed(() => {
+  const item = active.value
+  if (item?.image) return { src: item.image, alt: resolveAlt(item.title) }
+
+  return staticImage
+})
+
+function tabId(index: number): string {
+  return `responsibility-initiative-tab-${index}`
 }
-
-const initiatives: Initiative[] = [
-  {
-    id: 'access',
-    title: 'Среда для маломобильных граждан',
-    paragraphs: [
-      'ТРЦ «Щёлковский» оборудован пандусами, лифтами, кнопками вызова персонала, машиноместами и специализированными санузлами.',
-      'Также в торгово-развлекательном центре предусмотрены широкие галереи, низкие навигационные стойки и медицинская поддержка для обеспечения удобного доступа ко всем зонам комплекса.',
-    ],
-  },
-  {
-    id: 'container',
-    title: 'Контейнер для сбора ненужных вещей',
-    paragraphs: [
-      'Совместно с проектом «Зеленая капля» на 0 этаже ТРЦ «Щёлковский» установлен специальный бокс, в который можно сдать бывшие в употреблении и уже ненужные вещи. Дать старым вещам второй шанс – это не только возможность помочь незащищённым слоям населения, но и укрепление этичного отношения к природным ресурсам, поскольку собранная одежда не отправится на полигоны и не будет оказывать негативное воздействие на атмосферу и почву.',
-      'Сдать можно в любом состоянии как одежду, обувь и аксессуары, так и книги, игрушки, технику и посуду. Вещи в хорошем состоянии будут переданы тем, кто в них особенно нуждается, а в плохом – пойдут на вторичную переработку, что снизит нагрузку на экологию.',
-    ],
-  },
-]
-
-const activeId = ref(initiatives[0]?.id ?? '')
-
-const active = computed(
-  () => initiatives.find((item) => item.id === activeId.value) ?? initiatives[0],
-)
 </script>
 
 <template>
   <section :class="$style.root" aria-labelledby="responsibility-initiatives-title">
-    <h2 id="responsibility-initiatives-title" :class="$style.title">
-      Социальные инициативы
+    <h2
+      v-if="title"
+      id="responsibility-initiatives-title"
+      :class="$style.title"
+    >
+      {{ title }}
     </h2>
 
     <div
       :class="$style.tabs"
       role="tablist"
-      aria-label="Социальные инициативы"
+      :aria-label="title || 'Социальные инициативы'"
     >
       <UiTab
-        v-for="item in initiatives"
-        :id="`responsibility-initiative-tab-${item.id}`"
-        :key="item.id"
+        v-for="(item, index) in items"
+        :id="tabId(index)"
+        :key="tabId(index)"
         role="tab"
-        :selected="item.id === active?.id"
-        :aria-selected="item.id === active?.id"
+        :selected="index === activeIndex"
+        :aria-selected="index === activeIndex"
         aria-controls="responsibility-initiative-panel"
-        @click="activeId = item.id"
+        @click="requestedIndex = index"
       >
         {{ item.title }}
       </UiTab>
@@ -68,30 +65,24 @@ const active = computed(
       id="responsibility-initiative-panel"
       :class="$style.card"
       role="tabpanel"
-      :aria-labelledby="`responsibility-initiative-tab-${active.id}`"
+      :aria-labelledby="tabId(activeIndex)"
     >
       <div :class="$style.copy">
         <h3 :class="$style.cardTitle">
           {{ active.title }}
         </h3>
-        <div :class="$style.body">
-          <p
-            v-for="(paragraph, index) in active.paragraphs"
-            :key="`${active.id}-${index}`"
-            :class="$style.paragraph"
-          >
-            {{ paragraph }}
-          </p>
-        </div>
+
+        <!-- eslint-disable-next-line vue/no-v-html -- HTML из CMS прошёл sanitizeApiHtml: script/style сняты, из атрибутов остаётся только безопасный href -->
+        <div v-if="active.html" :class="$style.html" v-html="active.html" />
       </div>
 
       <div :class="$style.media">
         <img
           :class="$style.image"
-          :src="entranceImage.src"
-          :alt="entranceImage.alt"
-          :width="entranceImage.width"
-          :height="entranceImage.height"
+          :src="image.src"
+          :alt="image.alt"
+          width="668"
+          height="500"
           loading="lazy"
           decoding="async"
         >
@@ -189,17 +180,21 @@ $initiative-crop-height: 144.3%;
   overflow-wrap: break-word;
 }
 
-.body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
-}
-
-.paragraph {
-  margin: 0;
+.html {
+  @include fs-text-lg;
   overflow-wrap: break-word;
 
-  @include fs-text-lg;
+  p {
+    margin: 0;
+
+    & + p {
+      margin-top: var(--fs-space-2);
+    }
+  }
+
+  a {
+    color: inherit;
+  }
 }
 
 .media {

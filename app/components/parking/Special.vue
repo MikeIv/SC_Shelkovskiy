@@ -1,34 +1,42 @@
 <script setup lang="ts">
-import type {
-  ParkingBenefitBlock,
-  ParkingSpecialBlock,
-} from '#shared/types/parking'
+import type { PageBenefitsBlock } from '#shared/types/page'
 
-const { benefitsTitle, benefitGroups, special } = defineProps<{
-  benefitsTitle: string
-  benefitGroups: readonly ParkingBenefitBlock[]
-  special: ParkingSpecialBlock
+const { blocks } = defineProps<{
+  blocks: PageBenefitsBlock[]
 }>()
 </script>
 
 <template>
   <section :class="$style.root" aria-label="Льготы и специальные условия">
-    <article :class="$style.card" aria-labelledby="parking-benefits-title">
-      <h2 id="parking-benefits-title" :class="$style.title">
-        {{ benefitsTitle }}
+    <article
+      v-for="(block, blockIndex) in blocks"
+      :key="`${block.title}-${blockIndex}`"
+      :class="$style.card"
+      :aria-labelledby="block.title ? `parking-benefits-${blockIndex}` : undefined"
+    >
+      <h2
+        v-if="block.title"
+        :id="`parking-benefits-${blockIndex}`"
+        :class="$style.title"
+      >
+        {{ block.title }}
       </h2>
 
       <div
-        v-for="group in benefitGroups"
-        :key="group.id"
+        v-for="(group, groupIndex) in block.groups"
+        :key="`${group.title}-${groupIndex}`"
         :class="$style.group"
       >
-        <h3 :class="$style.groupTitle">{{ group.title }}</h3>
+        <h3 v-if="group.title" :class="$style.groupTitle">{{ group.title }}</h3>
 
-        <div :class="$style.rates">
+        <p v-if="group.description" :class="$style.specialDesc">
+          {{ group.description }}
+        </p>
+
+        <div v-if="group.rates.length" :class="$style.rates">
           <div
-            v-for="rate in group.rates"
-            :key="`${group.id}-${rate.label}`"
+            v-for="(rate, rateIndex) in group.rates"
+            :key="`${rate.label}-${rateIndex}`"
             :class="$style.rate"
           >
             <p :class="$style.rateLabel">{{ rate.label }}</p>
@@ -36,33 +44,10 @@ const { benefitsTitle, benefitGroups, special } = defineProps<{
           </div>
         </div>
 
-        <p :class="$style.note">{{ group.note }}</p>
-      </div>
-    </article>
-
-    <article :class="$style.card" aria-labelledby="parking-special-title">
-      <h2 id="parking-special-title" :class="$style.title">
-        {{ special.title }}
-      </h2>
-
-      <div :class="$style.group">
-        <p :class="$style.specialDesc">{{ special.description }}</p>
-
-        <div :class="$style.rates">
-          <div
-            v-for="rate in special.rates"
-            :key="`special-${rate.label}`"
-            :class="$style.rate"
-          >
-            <p :class="$style.rateLabel">{{ rate.label }}</p>
-            <p :class="$style.rateValue">{{ rate.value }}</p>
-          </div>
-        </div>
-
-        <div :class="$style.notes">
+        <div v-if="group.notes.length" :class="$style.notes">
           <p
-            v-for="(note, index) in special.notes"
-            :key="`special-note-${index}`"
+            v-for="(note, noteIndex) in group.notes"
+            :key="noteIndex"
             :class="$style.note"
           >
             {{ note }}

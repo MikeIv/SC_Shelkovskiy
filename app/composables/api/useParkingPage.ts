@@ -1,21 +1,44 @@
 import type { ApiEnvelope } from '#shared/types/api'
-import type { PageData, PageMediaTextBlock, PageSchemeBlock } from '#shared/types/page'
+import type { ParkingTariff } from '#shared/types/parking'
+import type {
+  PageBenefitsBlock,
+  PageData,
+  PageHeroBlock,
+  PageMediaTextBlock,
+  PageSchemeBlock,
+  PageTariffsBlock,
+} from '#shared/types/page'
 import { parkingInfo, parkingPageApi } from '~/data/parkingPage'
 
-/** Что читает страница «Парковка»: заголовок, схема уровней, блоки «картинка и текст» и SEO. */
+/** Пропсы героя парковки: поля `hero` плюс подписи, которые экран подставляет из мока. */
+export type ParkingHeroView = {
+  title: string
+  description: string
+  notes: string
+  rulesLabel: string
+  rulesHref: string
+  imageSrc: string
+  imageAlt: string
+  tariffs: ParkingTariff[]
+}
+
+/** Что читает страница «Парковка»: герой, схема, абонементы, льготы и SEO. */
 export type ParkingPageView = {
   title: string
+  hero: ParkingHeroView
   scheme: PageSchemeBlock | null
   mediaTexts: PageMediaTextBlock[]
+  tariffs: PageTariffsBlock | null
+  benefits: PageBenefitsBlock[]
   seoTitle: string
   seoDescription: string | undefined
   seoOgImage: string | undefined
 }
 
 /**
- * Страница «Парковка»: `GET /api/pages/parking` (title, seo, блоки `scheme` и `media_text`).
- * Ошибочный ответ подменяется моком `parkingPage` (`useApiData`): схема остаётся на карте
- * этажа из `parkingInfo`, поэтому переключатель работает и до заливки схем в CMS.
+ * Страница «Парковка»: `GET /api/pages/parking` (title, seo, блоки `hero`, `scheme`,
+ * `media_text`, `tariffs`, `benefits`). Ошибочный ответ подменяется моком `parkingPage`
+ * (`useApiData`): схема остаётся на карте этажа из `parkingInfo`, а секции — на контенте мока.
  */
 export function useParkingPage() {
   const result = useApiData<ApiEnvelope<PageData>>('/api/pages/parking', () => ({
@@ -38,12 +61,35 @@ function resolveParkingPage(api: PageData): ParkingPageView {
 
   return {
     title,
+    hero: resolveHero(api.hero, title),
     scheme: resolveScheme(api.scheme),
     /** Блок «картинка и текст» без картинки не выводится: картинка в нём — половина секции. */
     mediaTexts: api.mediaTexts.filter((block) => block.image !== ''),
+    tariffs: api.tariffs,
+    benefits: api.benefits,
     seoTitle: api.seo?.title || title,
     seoDescription: api.seo?.description || undefined,
     seoOgImage: api.seo?.ogImage || undefined,
+  }
+}
+
+/** Пустые поля героя не подменяются старым моком: контент и цены — только из CMS. */
+function resolveHero(hero: PageHeroBlock | null, pageTitle: string): ParkingHeroView {
+  const button = hero?.buttons[0]
+
+  return {
+    title: hero?.title || pageTitle,
+    description: hero?.description ?? '',
+    notes: hero?.note ?? '',
+    rulesLabel: button?.label ?? '',
+    rulesHref: button?.url ?? '',
+    imageSrc: hero?.image || parkingInfo.imageSrc,
+    imageAlt: parkingInfo.imageAlt,
+    tariffs: (hero?.tariffs ?? []).map((tariff, index) => ({
+      id: `tariff-${index}`,
+      label: tariff.label,
+      price: tariff.price,
+    })),
   }
 }
 

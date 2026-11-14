@@ -1,10 +1,11 @@
 import type {
-  ParkingBenefitBlock,
-  ParkingPass,
-  ParkingSpecialBlock,
-  ParkingTariff,
-} from '#shared/types/parking'
-import type { PageData, PageSchemeBlock } from '#shared/types/page'
+  PageBenefitGroup,
+  PageBenefitsBlock,
+  PageData,
+  PageHeroBlock,
+  PageSchemeBlock,
+  PageTariffsBlock,
+} from '#shared/types/page'
 
 /** Временные данные до контракта API. */
 export const parkingInfo = {
@@ -14,14 +15,14 @@ export const parkingInfo = {
   notes:
     '* Штраф за утерю парковочной карты 500 рублей.\n** Первые 15 минут бесплатно (на посадку/высадку пассажиров), но если Вы находитесь в ТРЦ большее количество времени, то отсчёт времени паркинга начинается с времени заезда.',
   rulesLabel: 'Правила посещения ТРЦ «Щёлковский»',
-  rulesHref: '#',
+  rulesHref: '/rules',
   imageSrc: '/images/parking/hero.jpg',
   imageAlt: 'Подземная парковка ТРЦ «Щёлковский»',
   /** Карта этажа: подставляется уровням схемы, пока в CMS нет их картинок. */
   mapSrc: '/images/parking/map.webp',
 } as const
 
-export const parkingTariffs: ParkingTariff[] = [
+export const parkingTariffs = [
   {
     id: 'first-two-hours',
     label: 'Первые 2 часа**',
@@ -44,25 +45,6 @@ export const parkingPassSection = {
   phoneHref: 'tel:+74956774444',
 } as const
 
-export const parkingPasses: ParkingPass[] = [
-  {
-    id: 'motorcycle',
-    label: 'Мотоциклы',
-    price: '8 000',
-    unit: 'руб./месяц',
-    imageSrc: '/images/parking/motorcycle.webp',
-    imageAlt: 'Мотоцикл',
-  },
-  {
-    id: 'car',
-    label: 'Автомобили',
-    price: '15 000',
-    unit: 'руб./месяц',
-    imageSrc: '/images/parking/car.webp',
-    imageAlt: 'Автомобиль',
-  },
-]
-
 export const parkingBenefitGroups = [
   {
     id: 'large-family',
@@ -84,9 +66,9 @@ export const parkingBenefitGroups = [
     ],
     note: 'Валидация (обнуление) парковочного талона производится при предъявлении соответствующего документа при выезде с парковки.',
   },
-] as const satisfies readonly ParkingBenefitBlock[]
+] as const
 
-export const parkingSpecial: ParkingSpecialBlock = {
+export const parkingSpecial = {
   id: 'special',
   title: 'Специальные условия',
   description:
@@ -99,7 +81,7 @@ export const parkingSpecial: ParkingSpecialBlock = {
     'Валидация (обнуление) парковочного талона производится непосредственно в World Class, КИНООККО, 13 Detailing, Joki Joya.',
     'Валидация (обнуление) парковочного талона для посетителей МФЦ «МОИ ДОКУМЕНТЫ», которые ставят транспортное средство на учёт, производится на стойке информации на 1 этаже.',
   ],
-}
+} as const
 
 /**
  * Мок блока `scheme`: этажи парковки с одной картой из `parkingInfo`.
@@ -110,6 +92,48 @@ export const parkingScheme: PageSchemeBlock = {
   caption: '',
   levels: ['-2', '-3', '-4'].map((label) => ({ label, image: parkingInfo.mapSrc })),
 }
+
+const parkingHero: PageHeroBlock = {
+  title: parkingInfo.title,
+  description: parkingInfo.description,
+  image: '',
+  buttons: [{ label: parkingInfo.rulesLabel, url: parkingInfo.rulesHref }],
+  tariffs: parkingTariffs.map(({ label, price }) => ({ label, price })),
+  note: parkingInfo.notes,
+}
+
+const parkingTariffsBlock: PageTariffsBlock = {
+  title: parkingPassSection.title,
+  description: parkingPassSection.description,
+  items: [
+    { label: 'Мотоциклы', price: '8 000', unit: 'руб./месяц', image: '' },
+    { label: 'Автомобили', price: '15 000', unit: 'руб./месяц', image: '' },
+  ],
+  note: `<p>${parkingPassSection.contact} ${parkingPassSection.phone}</p>`,
+}
+
+const parkingBenefits: PageBenefitsBlock[] = [
+  {
+    title: 'Льготы',
+    groups: parkingBenefitGroups.map((group): PageBenefitGroup => ({
+      title: group.title,
+      description: '',
+      rates: group.rates.map((rate) => ({ label: rate.label, value: rate.value })),
+      notes: [group.note],
+    })),
+  },
+  {
+    title: parkingSpecial.title,
+    groups: [
+      {
+        title: '',
+        description: parkingSpecial.description,
+        rates: parkingSpecial.rates.map((rate) => ({ label: rate.label, value: rate.value })),
+        notes: [...parkingSpecial.notes],
+      },
+    ],
+  },
+]
 
 /**
  * Ответ `/pages/parking`, когда ручка пуста или недоступна: секции остаются на моках,
@@ -125,4 +149,10 @@ export const parkingPageApi: PageData = {
   scheme: parkingScheme,
   mediaTexts: [],
   awards: null,
+  hero: parkingHero,
+  tariffs: parkingTariffsBlock,
+  steps: null,
+  benefits: parkingBenefits,
+  features: null,
+  tabsPoints: null,
 }

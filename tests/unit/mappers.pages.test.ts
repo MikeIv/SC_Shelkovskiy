@@ -23,6 +23,12 @@ describe('mapPage', () => {
       awards: null,
       documents: [],
       mediaTexts: [],
+      hero: null,
+      tariffs: null,
+      steps: null,
+      benefits: [],
+      features: null,
+      tabsPoints: null,
     })
   })
 
@@ -89,6 +95,12 @@ describe('mapPage', () => {
       awards: null,
       documents: [],
       mediaTexts: [],
+      hero: null,
+      tariffs: null,
+      steps: null,
+      benefits: [],
+      features: null,
+      tabsPoints: null,
     })
   })
 
@@ -285,5 +297,303 @@ describe('mapPage', () => {
     })
 
     expect(page.awards).toBeNull()
+  })
+
+  it('читает hero: кнопки, тарифы и сноски с переносами строк', () => {
+    const page = mapPage({
+      data: {
+        ...baseDto.data,
+        slug: 'parking',
+        blocks: [
+          {
+            id: 'hero-0',
+            type: 'hero',
+            data: {
+              title: ' Парковка ',
+              description: ' Въезд по картам ',
+              image: null,
+              buttons: [
+                { label: ' Правила парковки ', url: '/rules' },
+                { label: '', url: '/empty' },
+                { label: 'Внешняя', url: 'https://example.invalid/rules' },
+                { label: 'Битая', url: 'javascript:alert(1)' },
+              ],
+              tariffs: [
+                { label: ' Первые 2 часа** ', price: ' 100 руб. ' },
+                { label: '', price: '' },
+              ],
+              note: 'Сноска 1\nСноска 2',
+            },
+          },
+          {
+            id: 'hero-1',
+            type: 'hero',
+            data: { title: 'Второй герой' },
+          },
+        ],
+      },
+    })
+
+    expect(page.hero).toEqual({
+      title: 'Парковка',
+      description: 'Въезд по картам',
+      image: '',
+      buttons: [
+        { label: 'Правила парковки', url: '/rules' },
+        { label: 'Внешняя', url: 'https://example.invalid/rules' },
+      ],
+      tariffs: [{ label: 'Первые 2 часа**', price: '100 руб.' }],
+      note: 'Сноска 1\nСноска 2',
+    })
+  })
+
+  it('читает tariffs: карточки абонементов и примечание после очистки HTML', () => {
+    const page = mapPage({
+      data: {
+        ...baseDto.data,
+        slug: 'parking',
+        blocks: [
+          {
+            id: 'tariffs-0',
+            type: 'tariffs',
+            data: {
+              title: ' Абонемент ',
+              description: ' Новые условия ',
+              items: [
+                {
+                  label: ' Автомобили ',
+                  price: ' 15 000 ',
+                  unit: ' руб./месяц ',
+                  image: null,
+                },
+                { label: '', price: '', unit: '', image: null },
+              ],
+              note: '<p>Звоните <strong>по телефону</strong><script>bad()</script></p>',
+            },
+          },
+        ],
+      },
+    })
+
+    expect(page.tariffs).toEqual({
+      title: 'Абонемент',
+      description: 'Новые условия',
+      items: [{ label: 'Автомобили', price: '15 000', unit: 'руб./месяц', image: '' }],
+      note: '<p>Звоните <strong>по телефону</strong></p>',
+    })
+  })
+
+  it('читает steps: описание, подпись списка и шаги', () => {
+    const page = mapPage({
+      data: {
+        ...baseDto.data,
+        blocks: [
+          {
+            id: 'steps-0',
+            type: 'steps',
+            data: {
+              title: ' Дарим бесплатную парковку ',
+              description: ' Парковка бесплатна до конца дня. ',
+              items_title: ' Условия ',
+              items: [
+                {
+                  number: ' 01 ',
+                  title: ' Совершите покупку ',
+                  text: null,
+                  image: '/images/parking/receipt.webp',
+                },
+                { number: '', title: '', text: '' },
+              ],
+            },
+          },
+        ],
+      },
+    })
+
+    expect(page.steps).toEqual({
+      title: 'Дарим бесплатную парковку',
+      description: 'Парковка бесплатна до конца дня.',
+      itemsTitle: 'Условия',
+      items: [
+        {
+          number: '01',
+          title: 'Совершите покупку',
+          text: '',
+          image: '/images/parking/receipt.webp',
+        },
+      ],
+    })
+  })
+
+  it('собирает все блоки benefits, сохраняя группу без заголовка', () => {
+    const page = mapPage({
+      data: {
+        ...baseDto.data,
+        slug: 'parking',
+        blocks: [
+          {
+            id: 'benefits-0',
+            type: 'benefits',
+            data: {
+              title: ' Льготы ',
+              groups: [
+                {
+                  title: ' Для многодетной семьи ',
+                  description: null,
+                  rates: [
+                    { label: 'Первые 3 ч', value: 'Бесплатно' },
+                    { label: '', value: '' },
+                  ],
+                  notes: [' Валидация на стойке ', ''],
+                },
+                { title: null, description: '', rates: [], notes: [] },
+              ],
+            },
+          },
+          {
+            id: 'benefits-1',
+            type: 'benefits',
+            data: {
+              title: 'Специальные условия',
+              groups: [
+                {
+                  title: null,
+                  description: ' Для посетителей МФЦ ',
+                  rates: [{ label: 'Первые 3 ч', value: 'Бесплатно' }],
+                  notes: ['Валидация при выезде'],
+                },
+              ],
+            },
+          },
+          { id: 'benefits-empty', type: 'benefits', data: { title: 'Пусто', groups: [] } },
+        ],
+      },
+    })
+
+    expect(page.benefits).toEqual([
+      {
+        title: 'Льготы',
+        groups: [
+          {
+            title: 'Для многодетной семьи',
+            description: '',
+            rates: [{ label: 'Первые 3 ч', value: 'Бесплатно' }],
+            notes: ['Валидация на стойке'],
+          },
+        ],
+      },
+      {
+        title: 'Специальные условия',
+        groups: [
+          {
+            title: '',
+            description: 'Для посетителей МФЦ',
+            rates: [{ label: 'Первые 3 ч', value: 'Бесплатно' }],
+            notes: ['Валидация при выезде'],
+          },
+        ],
+      },
+    ])
+  })
+
+  it('читает features: описание и иконку из загрузки, сохраняя старый icon', () => {
+    const page = mapPage({
+      data: {
+        ...baseDto.data,
+        blocks: [
+          {
+            id: 'features-0',
+            type: 'features',
+            data: {
+              title: ' Комфорт для всех ',
+              description: ' Доступная среда ',
+              items: [
+                {
+                  title: ' Доступная среда ',
+                  text: ' Пандусы и лифты ',
+                  image: '/images/responsibility/icon-access.svg',
+                  icon: 'access',
+                },
+                { title: '', text: '', image: null },
+              ],
+            },
+          },
+        ],
+      },
+    })
+
+    expect(page.features).toEqual({
+      title: 'Комфорт для всех',
+      description: 'Доступная среда',
+      items: [
+        {
+          title: 'Доступная среда',
+          text: 'Пандусы и лифты',
+          image: '/images/responsibility/icon-access.svg',
+          icon: 'access',
+        },
+      ],
+    })
+  })
+
+  it('читает tabs_points: HTML вкладки после очистки и картинку', () => {
+    const page = mapPage({
+      data: {
+        ...baseDto.data,
+        blocks: [
+          {
+            id: 'tabs-0',
+            type: 'tabs_points',
+            data: {
+              title: ' Социальные инициативы ',
+              items: [
+                {
+                  title: ' Среда для маломобильных граждан ',
+                  html: '<p style="color:#76838f">Пандусы<script>bad()</script></p>',
+                  image: '/images/responsibility/initiative.jpg',
+                  points: [' Пункт ', ''],
+                },
+                { title: '', html: '<p>Без заголовка</p>' },
+              ],
+            },
+          },
+        ],
+      },
+    })
+
+    expect(page.tabsPoints).toEqual({
+      title: 'Социальные инициативы',
+      items: [
+        {
+          title: 'Среда для маломобильных граждан',
+          html: '<p>Пандусы</p>',
+          image: '/images/responsibility/initiative.jpg',
+          points: ['Пункт'],
+        },
+      ],
+    })
+  })
+
+  it('не выводит новые блоки без содержимого', () => {
+    const page = mapPage({
+      data: {
+        ...baseDto.data,
+        blocks: [
+          { id: 'hero-0', type: 'hero', data: {} },
+          { id: 'tariffs-0', type: 'tariffs', data: { items: [] } },
+          { id: 'steps-0', type: 'steps', data: { items: [] } },
+          { id: 'benefits-0', type: 'benefits', data: { groups: [] } },
+          { id: 'features-0', type: 'features', data: { items: [] } },
+          { id: 'tabs-0', type: 'tabs_points', data: { items: [{ title: '' }] } },
+        ],
+      },
+    })
+
+    expect(page.hero).toBeNull()
+    expect(page.tariffs).toBeNull()
+    expect(page.steps).toBeNull()
+    expect(page.benefits).toEqual([])
+    expect(page.features).toBeNull()
+    expect(page.tabsPoints).toBeNull()
   })
 })

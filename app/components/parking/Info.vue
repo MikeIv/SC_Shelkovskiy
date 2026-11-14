@@ -39,7 +39,7 @@ const {
           >
         </div>
 
-        <ul :class="$style.tariffs">
+        <ul v-if="tariffs.length" :class="$style.tariffs">
           <li
             v-for="tariff in tariffs"
             :key="tariff.id"
@@ -52,10 +52,11 @@ const {
       </div>
 
       <div :class="$style.article">
-        <p :class="$style.desc">{{ description }}</p>
-        <p :class="$style.notes">{{ notes }}</p>
+        <p v-if="description" :class="$style.desc">{{ description }}</p>
+        <p v-if="notes" :class="$style.notes">{{ notes }}</p>
 
         <a
+          v-if="rulesHref && rulesLabel"
           :class="$style.rules"
           :href="rulesHref"
         >

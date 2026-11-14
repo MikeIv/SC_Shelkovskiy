@@ -1,47 +1,40 @@
 <script setup lang="ts">
-interface Principle {
-  id: string
+import type { PageFeatureItem } from '#shared/types/page'
+
+const { title, description, items } = defineProps<{
   title: string
   description: string
-  iconSrc: string
-  tone: 'light' | 'beige'
-}
+  items: PageFeatureItem[]
+}>()
 
-const principles: Principle[] = [
-  {
-    id: 'access',
-    title: 'Доступная среда для маломобильных граждан',
-    description:
-      'Создание комфортных и безопасных условий пребывания, обеспечение необходимой инфраструктуры.',
-    iconSrc: '/images/responsibility/icon-access.svg',
-    tone: 'light',
-  },
-  {
-    id: 'consume',
-    title: 'Осознанное потребление',
-    description:
-      'Поддержка ответственного подхода к покупкам и использованию ресурсов.',
-    iconSrc: '/images/responsibility/icon-recycle.svg',
-    tone: 'beige',
-  },
-  {
-    id: 'ecology',
-    title: 'Забота об экологии',
-    description:
-      'Популяризация бережного отношения к природе и окружающей среде.',
-    iconSrc: '/images/responsibility/icon-leaf.svg',
-    tone: 'beige',
-  },
-  {
-    id: 'charity',
-    title: 'Благотворительные акции и проекты',
-    description: 'Помощь социально уязвимым группам населения.',
-    iconSrc: '/images/responsibility/icon-charity.svg',
-    tone: 'light',
-  },
+/** Иконки дизайна: в CMS загрузка иконок пока пустая, порядок карточек сохраняем. */
+const FALLBACK_ICONS = [
+  '/images/responsibility/icon-access.svg',
+  '/images/responsibility/icon-recycle.svg',
+  '/images/responsibility/icon-leaf.svg',
+  '/images/responsibility/icon-charity.svg',
 ]
 
-const rows = [principles.slice(0, 2), principles.slice(2)]
+const ITEMS_PER_ROW = 2
+
+const rows = computed(() => {
+  const result: PageFeatureItem[][] = []
+
+  for (let index = 0; index < items.length; index += ITEMS_PER_ROW) {
+    result.push(items.slice(index, index + ITEMS_PER_ROW))
+  }
+
+  return result
+})
+
+function iconSrc(item: PageFeatureItem, index: number): string {
+  return item.image || FALLBACK_ICONS[index % FALLBACK_ICONS.length] || ''
+}
+
+/** Первая и последняя карточки светлые, между ними — бежевые: как в кадре. */
+function tone(index: number): 'light' | 'beige' {
+  return index === 0 || index === items.length - 1 ? 'light' : 'beige'
+}
 </script>
 
 <template>
@@ -59,11 +52,11 @@ const rows = [principles.slice(0, 2), principles.slice(2)]
 
     <div :class="$style.inner">
       <div :class="$style.head">
-        <h2 id="responsibility-principles-title" :class="$style.title">
-          Комфорт для всех и забота о будущем
+        <h2 v-if="title" id="responsibility-principles-title" :class="$style.title">
+          {{ title }}
         </h2>
-        <p :class="$style.lead">
-          ТРЦ «Щёлковский» поддерживает экологические и социальные инициативы, создавая комфортную и доступную среду для всех.
+        <p v-if="description" :class="$style.lead">
+          {{ description }}
         </p>
       </div>
 
@@ -75,12 +68,12 @@ const rows = [principles.slice(0, 2), principles.slice(2)]
             :class="$style.row"
           >
             <ResponsibilityPrincipleCard
-              v-for="item in row"
-              :key="item.id"
+              v-for="(item, itemIndex) in row"
+              :key="`${item.title}-${rowIndex}-${itemIndex}`"
               :title="item.title"
-              :description="item.description"
-              :icon-src="item.iconSrc"
-              :tone="item.tone"
+              :description="item.text"
+              :icon-src="iconSrc(item, rowIndex * ITEMS_PER_ROW + itemIndex)"
+              :tone="tone(rowIndex * ITEMS_PER_ROW + itemIndex)"
             />
           </div>
         </div>

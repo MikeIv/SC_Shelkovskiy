@@ -38,6 +38,12 @@ export const contactsPageApi: PageData = {
   scheme: null,
   mediaTexts: [],
   awards: null,
+  hero: null,
+  tariffs: null,
+  steps: null,
+  benefits: [],
+  features: null,
+  tabsPoints: null,
 }
 
 export const contactsFeedback = {
