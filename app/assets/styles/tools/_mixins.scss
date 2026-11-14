@@ -54,9 +54,15 @@
   }
 }
 
-@mixin fs-line-clamp($lines) {
+/**
+ * Обрезка по строкам. `$reserve-height` держит высоту в N строк — для ровных карточек;
+ * если высота идёт по контенту (карточка кино), передаётся `false`.
+ */
+@mixin fs-line-clamp($lines, $reserve-height: true) {
   display: -webkit-box;
-  min-height: #{$lines}lh;
+  @if $reserve-height {
+    min-height: #{$lines}lh;
+  }
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: $lines;

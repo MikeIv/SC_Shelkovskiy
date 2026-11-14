@@ -128,6 +128,11 @@ async function onBuyTicket() {
   gap: rem(12);
   width: 100%;
   height: 100%;
+
+  /* В макете отступ от постера до кнопки на десктопе больше, чем на мобильном. */
+  @include from-desktop {
+    gap: var(--fs-space-2);
+  }
 }
 
 .poster {
@@ -179,14 +184,14 @@ async function onBuyTicket() {
 .title {
   margin: 0;
   @include fs-h4;
-  @include fs-line-clamp(2);
+  @include fs-line-clamp(2, $reserve-height: false);
   color: var(--fs-color-black);
 }
 
 .genres {
   margin: 0;
   @include fs-text-lg;
-  @include fs-line-clamp(2);
+  @include fs-line-clamp(2, $reserve-height: false);
   color: var(--fs-color-black);
 }
 
