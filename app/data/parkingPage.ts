@@ -42,7 +42,6 @@ export const parkingPassSection = {
   contact:
     'Для приобретения абонемента обращайтесь на стойку информации на 1 этаже или по телефону',
   phone: '+7 (495) 677-44-44',
-  phoneHref: 'tel:+74956774444',
 } as const
 
 export const parkingBenefitGroups = [

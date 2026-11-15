@@ -32,6 +32,12 @@ import { sanitizeApiHtml } from '#shared/utils/sanitizeApiHtml'
 const FORM_KINDS = ['lease', 'ads', 'feedback'] as const
 const MEDIA_TEXT_POSITIONS = ['left', 'right'] as const
 
+/**
+ * `data` блока конструктора: элемент `blocks[]` уже проверен на объект и тип.
+ * Мапперы получают только содержимое и не повторяют проверку `type`.
+ */
+type BlockData = Record<string, unknown>
+
 /** `GET /pages/{slug}` → UI: title, seo и блоки, которые читают экраны. */
 export function mapPage(dto: PageResponseDto): PageData {
   const { slug, title, blocks, seo } = dto.data
@@ -45,21 +51,58 @@ export function mapPage(dto: PageResponseDto): PageData {
   let steps: PageStepsBlock | null = null
   let features: PageFeaturesBlock | null = null
   let tabsPoints: PageTabsPointsBlock | null = null
+  const documents: PageDocument[] = []
+  const mediaTexts: PageMediaTextBlock[] = []
   const benefits: PageBenefitsBlock[] = []
 
   for (const item of blocks) {
-    if (!form) form = mapFormBlock(item)
-    if (!mapRoute) mapRoute = mapMapRoute(item)
-    if (!scheme) scheme = mapSchemeBlock(item)
-    if (!awards) awards = mapAwardsBlock(item)
-    if (!hero) hero = mapHeroBlock(item)
-    if (!tariffs) tariffs = mapTariffsBlock(item)
-    if (!steps) steps = mapStepsBlock(item)
-    if (!features) features = mapFeaturesBlock(item)
-    if (!tabsPoints) tabsPoints = mapTabsPointsBlock(item)
+    const record = asRecord(item)
+    const data = record ? asRecord(record.data) : null
+    if (!record || !data) continue
 
-    const benefit = mapBenefitsBlock(item)
-    if (benefit) benefits.push(benefit)
+    /** Один проход по блокам: тип `data` сразу выбирает маппер. */
+    switch (text(record.type)) {
+      case 'form':
+        form ??= mapFormBlock(data)
+        break
+      case 'map_route':
+        mapRoute ??= mapMapRoute(data)
+        break
+      case 'scheme':
+        scheme ??= mapSchemeBlock(data)
+        break
+      case 'awards':
+        awards ??= mapAwardsBlock(data)
+        break
+      case 'hero':
+        hero ??= mapHeroBlock(data)
+        break
+      case 'tariffs':
+        tariffs ??= mapTariffsBlock(data)
+        break
+      case 'steps':
+        steps ??= mapStepsBlock(data)
+        break
+      case 'features':
+        features ??= mapFeaturesBlock(data)
+        break
+      case 'tabs_points':
+        tabsPoints ??= mapTabsPointsBlock(data)
+        break
+      case 'benefits': {
+        const benefit = mapBenefitsBlock(data)
+        if (benefit) benefits.push(benefit)
+        break
+      }
+      case 'documents':
+        documents.push(...mapDocumentItems(data.items))
+        break
+      case 'media_text': {
+        const block = mapMediaTextBlock(data)
+        if (block) mediaTexts.push(block)
+        break
+      }
+    }
   }
 
   return {
@@ -70,8 +113,8 @@ export function mapPage(dto: PageResponseDto): PageData {
     mapRoute,
     scheme,
     awards,
-    documents: mapDocuments(blocks),
-    mediaTexts: mapMediaTextBlocks(blocks),
+    documents,
+    mediaTexts,
     hero,
     tariffs,
     steps,
@@ -81,13 +124,7 @@ export function mapPage(dto: PageResponseDto): PageData {
   }
 }
 
-function mapFormBlock(item: unknown): PageFormBlock | null {
-  const record = asRecord(item)
-  if (!record || text(record.type) !== 'form') return null
-
-  const data = asRecord(record.data)
-  if (!data) return null
-
+function mapFormBlock(data: BlockData): PageFormBlock | null {
   const kind = text(data.kind)
   if (!isFormKind(kind)) return null
 
@@ -98,13 +135,7 @@ function mapFormBlock(item: unknown): PageFormBlock | null {
   }
 }
 
-function mapMapRoute(item: unknown): PageMapRoute | null {
-  const record = asRecord(item)
-  if (!record || text(record.type) !== 'map_route') return null
-
-  const data = asRecord(record.data)
-  if (!data) return null
-
+function mapMapRoute(data: BlockData): PageMapRoute | null {
   const address = text(data.address)
   const coordinates = mapCoordinates(data.coordinates)
   if (!address || !coordinates) return null
@@ -134,13 +165,7 @@ function asCoord(value: unknown): number | null {
 }
 
 /** Без уровней секции нечего переключать, поэтому такой блок пропускаем. */
-function mapSchemeBlock(item: unknown): PageSchemeBlock | null {
-  const record = asRecord(item)
-  if (!record || text(record.type) !== 'scheme') return null
-
-  const data = asRecord(record.data)
-  if (!data) return null
-
+function mapSchemeBlock(data: BlockData): PageSchemeBlock | null {
   const levels = mapSchemeLevels(data.levels)
   if (!levels.length) return null
 
@@ -169,26 +194,8 @@ function mapSchemeLevels(value: unknown): PageSchemeLevel[] {
   return levels
 }
 
-/** Все блоки `media_text` в порядке вывода. */
-function mapMediaTextBlocks(blocks: readonly unknown[]): PageMediaTextBlock[] {
-  const mediaTexts: PageMediaTextBlock[] = []
-
-  for (const item of blocks) {
-    const block = mapMediaTextBlock(item)
-    if (block) mediaTexts.push(block)
-  }
-
-  return mediaTexts
-}
-
 /** Блок без заголовка и текста выводить нечего: картинка без подписи не нужна. */
-function mapMediaTextBlock(item: unknown): PageMediaTextBlock | null {
-  const record = asRecord(item)
-  if (!record || text(record.type) !== 'media_text') return null
-
-  const data = asRecord(record.data)
-  if (!data) return null
-
+function mapMediaTextBlock(data: BlockData): PageMediaTextBlock | null {
   const title = text(data.title)
   const html = sanitizeApiHtml(text(data.html))
   if (!title && !html) return null
@@ -211,13 +218,7 @@ function isMediaTextPosition(value: string): value is PageMediaTextPosition {
 }
 
 /** Блок `awards`: карточки того же формата, что `GET /awards`; пустой список не выводим. */
-function mapAwardsBlock(item: unknown): PageAwardsBlock | null {
-  const record = asRecord(item)
-  if (!record || text(record.type) !== 'awards') return null
-
-  const data = asRecord(record.data)
-  if (!data) return null
-
+function mapAwardsBlock(data: BlockData): PageAwardsBlock | null {
   const items = mapAwardCards(Array.isArray(data.items) ? data.items : [])
   if (!items.length) return null
 
@@ -229,13 +230,7 @@ function isFormKind(value: string): value is PageFormBlock['kind'] {
 }
 
 /** Блок `hero`: тарифы и сноски из главного экрана; пустой блок не выводим. */
-function mapHeroBlock(item: unknown): PageHeroBlock | null {
-  const record = asRecord(item)
-  if (!record || text(record.type) !== 'hero') return null
-
-  const data = asRecord(record.data)
-  if (!data) return null
-
+function mapHeroBlock(data: BlockData): PageHeroBlock | null {
   const hero: PageHeroBlock = {
     title: text(data.title),
     description: text(data.description),
@@ -294,13 +289,7 @@ function mapHeroTariffs(value: unknown): PageHeroTariff[] {
 }
 
 /** Блок `tariffs` парковки: без карточек абонементов секции нечего выводить. */
-function mapTariffsBlock(item: unknown): PageTariffsBlock | null {
-  const record = asRecord(item)
-  if (!record || text(record.type) !== 'tariffs') return null
-
-  const data = asRecord(record.data)
-  if (!data) return null
-
+function mapTariffsBlock(data: BlockData): PageTariffsBlock | null {
   const items = mapTariffItems(data.items)
   if (!items.length) return null
 
@@ -336,13 +325,7 @@ function mapTariffItems(value: unknown): PageTariffItem[] {
 }
 
 /** Блок `steps`: шаги «Условия»; без шагов блок не выводим. */
-function mapStepsBlock(item: unknown): PageStepsBlock | null {
-  const record = asRecord(item)
-  if (!record || text(record.type) !== 'steps') return null
-
-  const data = asRecord(record.data)
-  if (!data) return null
-
+function mapStepsBlock(data: BlockData): PageStepsBlock | null {
   const items = mapStepItems(data.items)
   if (!items.length) return null
 
@@ -378,13 +361,7 @@ function mapStepItems(value: unknown): PageStepItem[] {
 }
 
 /** Блок `benefits`: у группы `title` может быть `null` — тогда выводим описание. */
-function mapBenefitsBlock(item: unknown): PageBenefitsBlock | null {
-  const record = asRecord(item)
-  if (!record || text(record.type) !== 'benefits') return null
-
-  const data = asRecord(record.data)
-  if (!data) return null
-
+function mapBenefitsBlock(data: BlockData): PageBenefitsBlock | null {
   const groups = mapBenefitGroups(data.groups)
   if (!groups.length) return null
 
@@ -433,13 +410,7 @@ function mapBenefitRates(value: unknown): PageBenefitRate[] {
 }
 
 /** Блок `features`: карточки с иконкой; старая текстовая иконка остаётся в `icon`. */
-function mapFeaturesBlock(item: unknown): PageFeaturesBlock | null {
-  const record = asRecord(item)
-  if (!record || text(record.type) !== 'features') return null
-
-  const data = asRecord(record.data)
-  if (!data) return null
-
+function mapFeaturesBlock(data: BlockData): PageFeaturesBlock | null {
   const items = mapFeatureItems(data.items)
   if (!items.length) return null
 
@@ -474,13 +445,7 @@ function mapFeatureItems(value: unknown): PageFeatureItem[] {
 }
 
 /** Блок `tabs_points`: `html` — текст вкладки, уже очищенный. */
-function mapTabsPointsBlock(item: unknown): PageTabsPointsBlock | null {
-  const record = asRecord(item)
-  if (!record || text(record.type) !== 'tabs_points') return null
-
-  const data = asRecord(record.data)
-  if (!data) return null
-
+function mapTabsPointsBlock(data: BlockData): PageTabsPointsBlock | null {
   const items = mapTabPointItems(data.items)
   if (!items.length) return null
 
@@ -522,23 +487,7 @@ function mapTextList(value: unknown): string[] {
   return items
 }
 
-/** Блоки `documents` в порядке вывода. Ссылки из `text` не подмешиваем. */
-function mapDocuments(blocks: readonly unknown[]): PageDocument[] {
-  const documents: PageDocument[] = []
-
-  for (const item of blocks) {
-    const record = asRecord(item)
-    if (!record || text(record.type) !== 'documents') continue
-
-    const data = asRecord(record.data)
-    if (!data) continue
-
-    documents.push(...mapDocumentItems(data.items))
-  }
-
-  return documents
-}
-
+/** Элементы `documents`; ссылки из `text` не подмешиваем. */
 function mapDocumentItems(value: unknown): PageDocument[] {
   if (!Array.isArray(value)) return []
 
