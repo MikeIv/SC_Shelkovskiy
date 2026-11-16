@@ -45,6 +45,16 @@ export const siteNavUnderline = {
   '/events': 'var(--fs-color-blue)',
 } as const satisfies Record<SiteNavPath, string>
 
+/**
+ * Сторона фонового орнамента на desktop: по умолчанию у разделов слева,
+ * у перечисленных — справа (Figma 528:15024, 528:17460). Mob/tablet-кадры
+ * этих же страниц держат орнамент слева, как весь каталог.
+ */
+export const siteNavPatternDesktopSide: Partial<Record<SiteNavPath, 'left' | 'right'>> = {
+  '/news': 'right',
+  '/events': 'right',
+}
+
 export function getSiteNavItem(path: SiteNavPath) {
   const item = siteNavItems.find((nav) => nav.to === path)
 

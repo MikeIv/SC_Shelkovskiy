@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { siteNavItems, type SiteNavPath } from '~/utils/siteNav'
+import { siteNavItems, siteNavPatternDesktopSide, type SiteNavPath } from '~/utils/siteNav'
 
 const route = useRoute()
 
@@ -41,6 +41,13 @@ const patternSide = computed<'left' | 'right' | null>(() => {
 
   return null
 })
+
+/** Только desktop: «Новости и акции» и «Мероприятия» зеркалят орнамент вправо. */
+const patternSideDesktop = computed<'left' | 'right' | null>(() => {
+  const path = route.path
+
+  return isSiteNavPath(path) ? (siteNavPatternDesktopSide[path] ?? null) : null
+})
 </script>
 
 <template>
@@ -51,6 +58,7 @@ const patternSide = computed<'left' | 'right' | null>(() => {
         v-if="patternSide"
         :class="$style.patternFrame"
         :data-side="patternSide"
+        :data-side-desktop="patternSideDesktop"
         aria-hidden="true"
       >
         <div :class="$style.pattern" />
@@ -125,6 +133,15 @@ const patternSide = computed<'left' | 'right' | null>(() => {
     left: rem(-674);
     width: rem(1348);
     height: rem(1344);
+  }
+}
+
+/* Desktop-зеркало: «Новости и акции» и «Мероприятия» держат орнамент у правого края,
+   размер тот же, что у каталога слева (Figma 528:15024, 528:17460). */
+.patternFrame[data-side-desktop='right'] .pattern {
+  @include from-desktop {
+    right: rem(-674);
+    left: auto;
   }
 }
 
