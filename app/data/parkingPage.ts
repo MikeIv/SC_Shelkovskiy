@@ -154,4 +154,6 @@ export const parkingPageApi: PageData = {
   benefits: parkingBenefits,
   features: null,
   tabsPoints: null,
+  brands: [],
+  promoCards: [],
 }

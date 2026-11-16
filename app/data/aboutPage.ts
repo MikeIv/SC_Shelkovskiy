@@ -1,4 +1,5 @@
 import type { AboutFeature, AboutStat } from '#shared/types/about'
+import type { PageData } from '#shared/types/page'
 
 /** Временные данные до контракта API. */
 export const aboutHero = {
@@ -110,3 +111,28 @@ export const aboutFeatures: AboutFeature[] = [
     imageAlt: 'Центр «Мои документы» в ТРЦ',
   },
 ]
+
+/**
+ * Ответ `/pages/about`, когда ручка пуста или недоступна: секции страницы остаются
+ * на контенте этого файла, а лента брендов и карточки — на демо-данных главной.
+ * Блоки CMS с пустым списком экран тоже заменяет демо-данными.
+ */
+export const aboutPageApi: PageData = {
+  slug: 'about',
+  title: 'О нас',
+  seo: null,
+  form: null,
+  mapRoute: null,
+  documents: [],
+  scheme: null,
+  mediaTexts: [],
+  awards: null,
+  hero: null,
+  tariffs: null,
+  steps: null,
+  benefits: [],
+  features: null,
+  tabsPoints: null,
+  brands: [],
+  promoCards: [],
+}

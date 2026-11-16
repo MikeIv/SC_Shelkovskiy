@@ -1,4 +1,5 @@
 import type { PageResponseDto } from '#shared/types/dto/pages'
+import type { HomeBrandRow } from '#shared/types/home'
 import type {
   PageAwardsBlock,
   PageBenefitGroup,
@@ -15,6 +16,7 @@ import type {
   PageMapRoute,
   PageMediaTextBlock,
   PageMediaTextPosition,
+  PagePromoCard,
   PageSchemeBlock,
   PageSchemeLevel,
   PageStepItem,
@@ -24,9 +26,10 @@ import type {
   PageTariffItem,
   PageTariffsBlock,
 } from '#shared/types/page'
-import { asRecord, text } from '#shared/utils/apiRecord'
+import { asRecord, sitePath, text } from '#shared/utils/apiRecord'
 import { mapApiSeo } from '#shared/utils/mapApiSeo'
 import { mapAwardCards } from '#shared/utils/mappers/awards'
+import { mapHomeBrands } from '#shared/utils/mappers/home'
 import { sanitizeApiHtml } from '#shared/utils/sanitizeApiHtml'
 
 const FORM_KINDS = ['lease', 'ads', 'feedback'] as const
@@ -54,6 +57,8 @@ export function mapPage(dto: PageResponseDto): PageData {
   const documents: PageDocument[] = []
   const mediaTexts: PageMediaTextBlock[] = []
   const benefits: PageBenefitsBlock[] = []
+  const promoCards: PagePromoCard[] = []
+  let brands: HomeBrandRow[] = []
 
   for (const item of blocks) {
     const record = asRecord(item)
@@ -94,6 +99,14 @@ export function mapPage(dto: PageResponseDto): PageData {
         if (benefit) benefits.push(benefit)
         break
       }
+      case 'brands_marquee': {
+        /** Бегущая строка одна: второй блок того же типа на странице не выводим. */
+        if (!brands.length) brands = mapHomeBrands(asItems(data.items))
+        break
+      }
+      case 'promo_cards':
+        promoCards.push(...mapPromoCards(asItems(data.items)))
+        break
       case 'documents':
         documents.push(...mapDocumentItems(data.items))
         break
@@ -121,7 +134,42 @@ export function mapPage(dto: PageResponseDto): PageData {
     benefits,
     features,
     tabsPoints,
+    brands,
+    promoCards,
   }
+}
+
+/** `items[]` блока: всё, кроме массива, — пустой список. */
+function asItems(value: unknown): readonly unknown[] {
+  return Array.isArray(value) ? value : []
+}
+
+/**
+ * Карточки `promo_cards`: без картинки карточка ломает кадр (иллюстрация — половина плитки),
+ * поэтому пропускается; ссылка из CMS — только путь сайта.
+ */
+function mapPromoCards(value: unknown): PagePromoCard[] {
+  const items: PagePromoCard[] = []
+
+  for (const item of asItems(value)) {
+    const record = asRecord(item)
+    if (!record) continue
+
+    const title = text(record.title)
+    const description = text(record.description)
+    const image = fileUrl(record.image)
+    if ((!title && !description) || !image) continue
+
+    items.push({
+      title,
+      description,
+      image,
+      /** В блоке конструктора ссылка приходит как `link`; та же карточка на главной — `url`. */
+      to: sitePath(record.link) || sitePath(record.url),
+    })
+  }
+
+  return items
 }
 
 function mapFormBlock(data: BlockData): PageFormBlock | null {
@@ -219,7 +267,7 @@ function isMediaTextPosition(value: string): value is PageMediaTextPosition {
 
 /** Блок `awards`: карточки того же формата, что `GET /awards`; пустой список не выводим. */
 function mapAwardsBlock(data: BlockData): PageAwardsBlock | null {
-  const items = mapAwardCards(Array.isArray(data.items) ? data.items : [])
+  const items = mapAwardCards(asItems(data.items))
   if (!items.length) return null
 
   return { title: text(data.title), items }

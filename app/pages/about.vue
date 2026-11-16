@@ -7,12 +7,12 @@ import {
   aboutLead,
   aboutStats,
 } from '~/data/aboutPage'
-import { homeBrandRows } from '~/data/homeBrandItems'
-import { homeLoyaltyItems } from '~/data/homeLoyaltyItems'
 
 definePageMeta({
   headerOverlay: true,
 })
+
+const { page } = await useAboutPage()
 
 const breadcrumbItems = [
   { label: 'Главная', to: '/' },
@@ -40,8 +40,8 @@ useSeoMeta({
         v-bind="aboutFeaturesTitle"
         :items="aboutFeatures"
       />
-      <HomeBrands :rows="homeBrandRows" flush />
-      <HomeLoyalty :items="homeLoyaltyItems" flush />
+      <HomeBrands :rows="page.brands" :is-demo="page.brandsDemo" flush />
+      <HomeLoyalty :items="page.promo" :is-demo="page.promoDemo" flush />
     </div>
   </div>
 </template>

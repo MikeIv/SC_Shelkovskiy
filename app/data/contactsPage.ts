@@ -44,6 +44,8 @@ export const contactsPageApi: PageData = {
   benefits: [],
   features: null,
   tabsPoints: null,
+  brands: [],
+  promoCards: [],
 }
 
 export const contactsFeedback = {

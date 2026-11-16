@@ -1,4 +1,5 @@
 import type { AwardsItem } from '#shared/types/awards'
+import type { HomeBrandRow } from '#shared/types/home'
 import type { ApiSeo } from '#shared/types/seo'
 
 /** Блок `form` страницы-конструктора (`GET /pages/{slug}`). */
@@ -170,6 +171,18 @@ export type PageTabsPointsBlock = {
 }
 
 /**
+ * Карточка блока `promo_cards` («Программа лояльности» и «Подарочные карты»).
+ * В админке: `title`, `description`, `image` и `link`. Раскладку и подпись кнопки
+ * CMS не хранит — их выбирает экран.
+ */
+export type PagePromoCard = {
+  title: string
+  description: string
+  image: string
+  to: string
+}
+
+/**
  * Страница CMS: заголовок, SEO и блоки, которые уже читают готовые экраны.
  * Остальные типы блоков появятся вместе с конструктором страниц.
  */
@@ -189,4 +202,8 @@ export type PageData = {
   benefits: PageBenefitsBlock[]
   features: PageFeaturesBlock | null
   tabsPoints: PageTabsPointsBlock | null
+  /** Блок `brands_marquee`: те же строки бегущей строки, что у главной. */
+  brands: HomeBrandRow[]
+  /** Блоки `promo_cards`: карточки лояльности и подарочных карт. */
+  promoCards: PagePromoCard[]
 }

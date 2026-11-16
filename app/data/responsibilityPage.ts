@@ -80,4 +80,6 @@ export const responsibilityPageApi: PageData = {
       },
     ],
   },
+  brands: [],
+  promoCards: [],
 }

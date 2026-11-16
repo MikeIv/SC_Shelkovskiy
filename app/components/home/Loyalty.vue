@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import type { HomeLoyaltyCard } from '#shared/types/home'
 
-const { items, flush = false } = defineProps<{
+const { items, flush = false, isDemo = false } = defineProps<{
   items: HomeLoyaltyCard[]
   flush?: boolean
+  /** Карточки подставлены из мока — ярлык «Демо-данные». */
+  isDemo?: boolean
 }>()
 </script>
 
@@ -12,6 +14,8 @@ const { items, flush = false } = defineProps<{
     :class="[$style.root, flush && $style.flush]"
     aria-label="Программа лояльности и подарочные карты"
   >
+    <UiDemoDataBadge v-if="isDemo" :class="$style.demo" />
+
     <div :class="$style.inner">
       <ul :class="$style.list">
         <li
@@ -30,6 +34,7 @@ const { items, flush = false } = defineProps<{
 @use 'tools' as *;
 
 .root {
+  position: relative;
   padding-block: rem(60) rem(100);
 
   @include from-desktop {
@@ -39,6 +44,13 @@ const { items, flush = false } = defineProps<{
   &.flush {
     padding-block: 0;
   }
+}
+
+.demo {
+  position: absolute;
+  top: 0;
+  left: var(--fs-grid-margin);
+  z-index: z('default');
 }
 
 .inner {

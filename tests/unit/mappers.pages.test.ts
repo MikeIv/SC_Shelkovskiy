@@ -29,6 +29,8 @@ describe('mapPage', () => {
       benefits: [],
       features: null,
       tabsPoints: null,
+      brands: [],
+      promoCards: [],
     })
   })
 
@@ -101,6 +103,8 @@ describe('mapPage', () => {
       benefits: [],
       features: null,
       tabsPoints: null,
+      brands: [],
+      promoCards: [],
     })
   })
 
@@ -585,6 +589,8 @@ describe('mapPage', () => {
           { id: 'benefits-0', type: 'benefits', data: { groups: [] } },
           { id: 'features-0', type: 'features', data: { items: [] } },
           { id: 'tabs-0', type: 'tabs_points', data: { items: [{ title: '' }] } },
+          { id: 'brands-0', type: 'brands_marquee', data: { items: [] } },
+          { id: 'promo-0', type: 'promo_cards', data: { items: [] } },
         ],
       },
     })
@@ -595,5 +601,113 @@ describe('mapPage', () => {
     expect(page.benefits).toEqual([])
     expect(page.features).toBeNull()
     expect(page.tabsPoints).toBeNull()
+    expect(page.brands).toEqual([])
+    expect(page.promoCards).toEqual([])
+  })
+
+  it('делит бренды бегущей строки на две строки, как на главной', () => {
+    const page = mapPage({
+      data: {
+        ...baseDto.data,
+        slug: 'about',
+        blocks: [
+          {
+            id: 'brands-0',
+            type: 'brands_marquee',
+            data: {
+              items: [
+                { slug: 'a', name: ' Acoola ', image: '/images/a.png', url: '/shops/a' },
+                { slug: 'b', name: 'Befree', logo: '/images/b.png' },
+                { slug: 'c', name: 'COLIN’S', image: 'https://cdn.example/c.png' },
+                { slug: '', name: 'Без slug', image: '/images/d.png' },
+              ],
+            },
+          },
+          {
+            id: 'brands-1',
+            type: 'brands_marquee',
+            data: { items: [{ slug: 'e', name: 'EKONIKA', image: '/images/e.png' }] },
+          },
+        ],
+      },
+    })
+
+    expect(page.brands).toEqual([
+      {
+        id: 'top',
+        direction: 'rtl',
+        items: [
+          { id: 'a', name: 'Acoola', imageSrc: '/images/a.png', imageAlt: '', to: '/shops/a' },
+        ],
+      },
+      {
+        id: 'bottom',
+        direction: 'ltr',
+        items: [
+          { id: 'b', name: 'Befree', imageSrc: '/images/b.png', imageAlt: '' },
+          { id: 'c', name: 'COLIN’S', imageSrc: 'https://cdn.example/c.png', imageAlt: '' },
+        ],
+      },
+    ])
+  })
+
+  it('читает карточки promo_cards: ссылку из link и url, пропускает карточку без картинки', () => {
+    const page = mapPage({
+      data: {
+        ...baseDto.data,
+        slug: 'about',
+        blocks: [
+          {
+            id: 'promo-0',
+            type: 'promo_cards',
+            data: {
+              items: [
+                {
+                  title: ' Программа лояльности ',
+                  description: ' Привилегии ',
+                  image: 'https://cdn.example/loyalty.png',
+                  link: '/loyalty',
+                },
+                {
+                  title: 'Подарочные карты',
+                  description: null,
+                  image: 'https://cdn.example/gift.png',
+                  url: '/gift-cards',
+                },
+                { title: 'Без картинки', description: 'Текст', image: null, link: '/x' },
+                { title: '', description: '', image: 'https://cdn.example/y.png' },
+                {
+                  title: 'Внешняя ссылка',
+                  description: '',
+                  image: 'https://cdn.example/z.png',
+                  link: 'https://example.invalid/x',
+                },
+              ],
+            },
+          },
+        ],
+      },
+    })
+
+    expect(page.promoCards).toEqual([
+      {
+        title: 'Программа лояльности',
+        description: 'Привилегии',
+        image: 'https://cdn.example/loyalty.png',
+        to: '/loyalty',
+      },
+      {
+        title: 'Подарочные карты',
+        description: '',
+        image: 'https://cdn.example/gift.png',
+        to: '/gift-cards',
+      },
+      {
+        title: 'Внешняя ссылка',
+        description: '',
+        image: 'https://cdn.example/z.png',
+        to: '',
+      },
+    ])
   })
 })
