@@ -81,8 +81,9 @@ const patternSide = computed<'left' | 'right' | null>(() => {
   padding-bottom: var(--fs-space-section);
 }
 
-/* Орнамент разделов: Mob — крупный, смещён к краю (Figma −194 / 374);
-   tablet+ на списках — по центру вьюпорта. Кадр клипует выход за край.
+/* Орнамент разделов — у левого верхнего угла: половина узора уходит за вьюпорт
+   (Figma: mob −194 / 374, tablet −333 / 725, desk −674 / 1348).
+   Кадр клипует выход за край.
    Карточка (data-side=right): центр узора на правом крае, Desk 1001×999. */
 .patternFrame {
   position: absolute;
@@ -115,14 +116,13 @@ const patternSide = computed<'left' | 'right' | null>(() => {
   mask: url('/images/home/categories/pattern.svg') center / contain no-repeat;
 
   @include from-tablet {
-    top: 0;
-    left: 50%;
+    left: rem(-333);
     width: rem(725);
     height: rem(723);
-    transform: translateX(-50%);
   }
 
   @include from-desktop {
+    left: rem(-674);
     width: rem(1348);
     height: rem(1344);
   }
