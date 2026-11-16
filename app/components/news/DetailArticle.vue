@@ -10,9 +10,23 @@ const mediaSrc = useMediaSrc()
 const galleryImages = computed(() =>
   (props.item.gallery ?? []).map((src) => mediaSrc(src, 1536)),
 )
-const tenantLogoSrc = computed(() =>
-  props.item.tenant?.logoSrc ? mediaSrc(props.item.tenant.logoSrc, 480) : '',
-)
+
+/** Блок источника: арендатор записи или издание, опубликовавшее её. */
+const infoKind = computed<'tenant' | 'media' | null>(() => {
+  if (props.item.tenant) return 'tenant'
+  return props.item.source ? 'media' : null
+})
+
+/** Плитка блока: логотип арендатора или СМИ; у СМИ без логотипа в плитке его название. */
+const infoLogoSrc = computed(() => {
+  const src = props.item.tenant?.logoSrc || props.item.source?.logoSrc
+  return src ? mediaSrc(src, 480) : ''
+})
+
+const infoLogoAlt = computed(() => {
+  if (props.item.tenant) return props.item.tenant.logoAlt || props.item.category
+  return props.item.source?.name || ''
+})
 </script>
 
 <template>
@@ -48,26 +62,44 @@ const tenantLogoSrc = computed(() =>
       />
 
       <div :class="$style.content">
-        <div v-if="item.tenant" :class="$style.tenant">
-          <div :class="$style.tenantLogo">
+        <div
+          v-if="infoKind"
+          :class="$style.info"
+          :data-kind="infoKind"
+        >
+          <div :class="$style.infoLogo">
             <img
-              v-if="tenantLogoSrc"
-              :class="$style.tenantLogoImage"
-              :src="tenantLogoSrc"
-              :alt="item.tenant?.logoAlt || item.category"
+              v-if="infoLogoSrc"
+              :class="$style.infoLogoImage"
+              :src="infoLogoSrc"
+              :alt="infoLogoAlt"
             >
-            <UiLogo v-else :class="$style.tenantLogoFallback" />
+            <span v-else-if="item.source" :class="$style.infoName">
+              {{ item.source.name }}
+            </span>
+            <UiLogo v-else :class="$style.infoLogoFallback" />
           </div>
 
-          <div :class="$style.tenantInfo">
-            <UiTag v-if="item.tenant.floor" variant="other">{{ item.tenant.floor }}</UiTag>
+          <div v-if="item.tenant || item.source?.url" :class="$style.infoBody">
+            <template v-if="item.tenant">
+              <UiTag v-if="item.tenant.floor" variant="other">{{ item.tenant.floor }}</UiTag>
+
+              <UiIconLink
+                v-if="item.tenant.mapUrl"
+                icon="local:map"
+                :to="item.tenant.mapUrl"
+              >
+                Смотреть на схеме
+              </UiIconLink>
+            </template>
 
             <UiIconLink
-              v-if="item.tenant.mapUrl"
-              icon="local:map"
-              :to="item.tenant.mapUrl"
+              v-else-if="item.source?.url"
+              icon="local:globe"
+              :to="item.source.url"
+              external
             >
-              Смотреть на схеме
+              Ссылка на статью
             </UiIconLink>
           </div>
         </div>
@@ -200,7 +232,9 @@ const tenantLogoSrc = computed(() =>
   }
 }
 
-.tenant {
+/* Блок источника (Figma 619:25927): светлая карточка, белая плитка логотипа, строка-ссылка.
+   У СМИ на mob радиус 32 против 24 у арендатора. */
+.info {
   display: inline-flex;
   gap: var(--fs-space-2);
   align-items: center;
@@ -210,12 +244,16 @@ const tenantLogoSrc = computed(() =>
   border-radius: rem(24);
   background-color: var(--fs-color-light);
 
+  &[data-kind='media'] {
+    border-radius: rem(32);
+  }
+
   @include from-desktop {
     border-radius: rem(32);
   }
 }
 
-.tenantLogo {
+.infoLogo {
   display: flex;
   flex-shrink: 0;
   align-items: center;
@@ -232,7 +270,7 @@ const tenantLogoSrc = computed(() =>
   }
 }
 
-.tenantLogoImage {
+.infoLogoImage {
   display: block;
   width: rem(68);
   height: rem(68);
@@ -245,12 +283,22 @@ const tenantLogoSrc = computed(() =>
   }
 }
 
-.tenantLogoFallback {
+/* Заглушка вместо логотипа СМИ: название из админки, пока поля логотипа нет. */
+.infoName {
+  display: block;
+  padding: rem(8);
+  color: var(--fs-color-black);
+  text-align: center;
+  overflow-wrap: anywhere;
+  @include fs-text-sm;
+}
+
+.infoLogoFallback {
   width: rem(56);
   opacity: 0.25;
 }
 
-.tenantInfo {
+.infoBody {
   display: flex;
   flex-direction: column;
   gap: rem(12);

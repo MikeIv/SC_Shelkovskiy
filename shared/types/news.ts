@@ -24,6 +24,19 @@ export type NewsDetailTenant = {
   mapUrl?: string
 }
 
+/**
+ * Источник-СМИ (`source.kind: media`): блок со ссылкой на публикацию на детальной.
+ * Выводится по названию из админки; логотип и ссылка необязательны.
+ */
+export type NewsDetailSource = {
+  /** Название СМИ: блок появляется, только когда оно заполнено. */
+  name: string
+  /** Поле логотипа в админке появится позже — до тех пор в плитке выводится название. */
+  logoSrc?: string
+  /** `source_url` — ссылка на статью на сайте издания. */
+  url?: string
+}
+
 export type NewsCardItem = {
   id: string
   /** Изображение; пустое значение — заглушка в UI. */
@@ -52,6 +65,8 @@ export type NewsDetailItem = NewsCardItem & {
   intro?: string[]
   sections?: NewsDetailSection[]
   tenant?: NewsDetailTenant
+  /** Источник-СМИ: только у записей `type: smi`. */
+  source?: NewsDetailSource
   /**
    * Текст записи из API — HTML из CMS, очищенный маппером.
    * Мок отдаёт структуру `intro`/`sections`, поэтому в UI два варианта вывода.

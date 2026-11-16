@@ -1,6 +1,11 @@
 import type { FeedListResponseDto } from '#shared/types/dto/feed'
-import type { NewsDetailItem, NewsDetailTenant, NewsListData } from '#shared/types/news'
-import { asRecord, sitePath, text } from '#shared/utils/apiRecord'
+import type {
+  NewsDetailItem,
+  NewsDetailSource,
+  NewsDetailTenant,
+  NewsListData,
+} from '#shared/types/news'
+import { asRecord, externalUrl, sitePath, text } from '#shared/utils/apiRecord'
 import { formatApiDate } from '#shared/utils/formatApiDate'
 import { formatApiPeriodRange, formatApiPeriodUntil } from '#shared/utils/formatApiPeriod'
 import { mapApiListMeta } from '#shared/utils/mapApiListMeta'
@@ -33,6 +38,7 @@ export function mapNewsDetail(data: unknown): NewsDetailItem | undefined {
   const period = mapPeriod(record.period)
   const gallery = galleryOf(record, card.imageSrc)
   const tenant = mapTenant(record.tenant)
+  const source = mapSource(record.source, record.source_url)
   const bodyHtml = sanitizeApiHtml(text(record.text))
 
   return {
@@ -41,6 +47,7 @@ export function mapNewsDetail(data: unknown): NewsDetailItem | undefined {
     ...(period ? { period } : {}),
     ...(gallery.length ? { gallery } : {}),
     ...(tenant ? { tenant } : {}),
+    ...(source ? { source } : {}),
     ...(bodyHtml ? { bodyHtml } : {}),
     seo: mapApiSeo(record.seo),
   }
@@ -93,5 +100,26 @@ function mapTenant(value: unknown): NewsDetailTenant | undefined {
     ...(name ? { logoAlt: resolveAlt(name) } : {}),
     ...(floor ? { floor } : {}),
     ...(mapUrl ? { mapUrl } : {}),
+  }
+}
+
+/**
+ * Блок СМИ: показывается по названию из админки (`source.kind: media`), логотип и
+ * `source_url` — необязательные. Записи `mall`/`tenant` блок СМИ не получают.
+ */
+function mapSource(value: unknown, sourceUrl: unknown): NewsDetailSource | undefined {
+  const record = asRecord(value)
+  if (!record || text(record.kind) !== 'media') return undefined
+
+  const name = text(record.name)
+  if (!name) return undefined
+
+  const logoSrc = text(record.logo)
+  const url = externalUrl(sourceUrl)
+
+  return {
+    name,
+    ...(logoSrc ? { logoSrc } : {}),
+    ...(url ? { url } : {}),
   }
 }

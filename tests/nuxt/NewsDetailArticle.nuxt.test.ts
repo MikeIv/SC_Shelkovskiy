@@ -83,3 +83,66 @@ describe('NewsDetailArticle — текст записи', () => {
     }
   })
 })
+
+describe('NewsDetailArticle — блок СМИ', () => {
+  const smi: NewsDetailItem = {
+    ...base,
+    tagLabel: 'СМИ о нас',
+    tagVariant: 'smi',
+    category: 'СМИ 24 НОВОСТИ',
+  }
+
+  it('выводит название СМИ и ссылку на статью в новой вкладке', async () => {
+    const wrapper = await mountSuspended(NewsDetailArticle, {
+      props: {
+        item: {
+          ...smi,
+          source: { name: 'СМИ 24 НОВОСТИ', url: 'https://smi24.ru/news/1' },
+        },
+      },
+    })
+
+    const link = wrapper.get('a[href="https://smi24.ru/news/1"]')
+
+    expect(link.attributes('target')).toBe('_blank')
+    expect(link.attributes('rel')).toContain('noopener')
+    expect(link.text()).toContain('Ссылка на статью')
+    expect(wrapper.text()).toContain('СМИ 24 НОВОСТИ')
+  })
+
+  it('без ссылки оставляет блок с названием: появляется оно, а не ссылка', async () => {
+    const wrapper = await mountSuspended(NewsDetailArticle, {
+      props: { item: { ...smi, source: { name: 'СМИ 24 НОВОСТИ' } } },
+    })
+
+    expect(wrapper.text()).toContain('СМИ 24 НОВОСТИ')
+    expect(wrapper.text()).not.toContain('Ссылка на статью')
+  })
+
+  it('с логотипом показывает картинку вместо названия текстом', async () => {
+    const wrapper = await mountSuspended(NewsDetailArticle, {
+      props: {
+        item: {
+          ...smi,
+          source: {
+            name: 'СМИ 24 НОВОСТИ',
+            logoSrc: apiImage('smis/logo.png'),
+          },
+        },
+      },
+    })
+
+    const logo = wrapper.get('img')
+
+    expect(logo.attributes('src')).toContain('/_ipx/')
+    expect(logo.attributes('alt')).toBe('СМИ 24 НОВОСТИ')
+    expect(wrapper.text()).not.toContain('СМИ 24 НОВОСТИ')
+  })
+
+  it('без названия СМИ блока нет вовсе', async () => {
+    const wrapper = await mountSuspended(NewsDetailArticle, { props: { item: smi } })
+
+    expect(wrapper.find('img').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('Ссылка на статью')
+  })
+})

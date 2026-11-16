@@ -4,11 +4,24 @@ import { NuxtLink } from '#components'
 const props = defineProps<{
   icon: string
   to?: string
+  /** Внешний адрес: `<a target="_blank">` вместо `NuxtLink`. */
+  external?: boolean
 }>()
 
-const rootTag = computed(() => (props.to ? NuxtLink : 'span'))
+const rootTag = computed(() => {
+  if (!props.to) return 'span'
+  return props.external ? 'a' : NuxtLink
+})
 
-const rootBind = computed(() => (props.to ? { to: props.to } : {}))
+const rootBind = computed(() => {
+  if (!props.to) return {}
+
+  if (props.external) {
+    return { href: props.to, target: '_blank', rel: 'noopener noreferrer' }
+  }
+
+  return { to: props.to }
+})
 </script>
 
 <template>

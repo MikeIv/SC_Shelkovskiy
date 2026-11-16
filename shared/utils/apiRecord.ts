@@ -20,3 +20,15 @@ export function sitePath(value: unknown): string {
   if (!path.startsWith('/') || path.startsWith('//')) return ''
   return path
 }
+
+/**
+ * Внешняя ссылка из CMS: `http(s)` как есть, адрес без схемы получает `https`.
+ * Чужие схемы (`javascript:`, `data:`, `mailto:`) и протокол-относительные `//host` не проходят.
+ */
+export function externalUrl(value: unknown): string {
+  const url = text(value)
+  if (!url || /\s/.test(url) || url.startsWith('//')) return ''
+  if (/^https?:\/\//i.test(url)) return url
+  if (/^[a-z][a-z0-9+.-]*:/i.test(url)) return ''
+  return `https://${url}`
+}

@@ -109,3 +109,54 @@ describe('mapNewsDetail', () => {
     expect(mapNewsDetail(null)).toBeUndefined()
   })
 })
+
+describe('mapNewsDetail — блок СМИ', () => {
+  const smiItem = {
+    type: 'smi',
+    slug: 'press',
+    title: 'Публикация в СМИ',
+    image: '/images/press.jpg',
+    date: '2026-09-25',
+    source: { kind: 'media', name: 'СМИ 24 НОВОСТИ' },
+    url: '/news/press',
+  }
+
+  it('название СМИ и source_url дают блок со ссылкой на статью', () => {
+    const item = mapNewsDetail({ ...smiItem, source_url: 'https://smi24.ru/news/1' })
+
+    expect(item?.source).toEqual({
+      name: 'СМИ 24 НОВОСТИ',
+      url: 'https://smi24.ru/news/1',
+    })
+  })
+
+  it('без source_url блок остаётся: ссылка необязательна', () => {
+    const item = mapNewsDetail({ ...smiItem, source_url: null })
+
+    expect(item?.source).toEqual({ name: 'СМИ 24 НОВОСТИ' })
+  })
+
+  it('логотип СМИ необязателен, но попадает в блок, когда есть', () => {
+    const item = mapNewsDetail({
+      ...smiItem,
+      source: { kind: 'media', name: 'СМИ 24 НОВОСТИ', logo: ' /images/media.png ' },
+    })
+
+    expect(item?.source).toMatchObject({ logoSrc: '/images/media.png' })
+  })
+
+  it('без названия СМИ блока нет', () => {
+    expect(
+      mapNewsDetail({ ...smiItem, source: { kind: 'media', name: '  ' } })?.source,
+    ).toBeUndefined()
+  })
+
+  it('небезопасный source_url не становится ссылкой, чужие kind блок не создают', () => {
+    expect(mapNewsDetail({ ...smiItem, source_url: 'javascript:alert(1)' })?.source).toEqual({
+      name: 'СМИ 24 НОВОСТИ',
+    })
+    expect(
+      mapNewsDetail({ ...newsItem, source_url: 'https://smi24.ru/news/1' })?.source,
+    ).toBeUndefined()
+  })
+})
