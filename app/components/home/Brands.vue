@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { ComponentPublicInstance } from 'vue'
 import { NuxtLink } from '#components'
 import type { HomeBrandItem, HomeBrandRow } from '#shared/types/home'
 
@@ -9,8 +10,58 @@ const { rows, flush = false, isDemo = false } = defineProps<{
   isDemo?: boolean
 }>()
 
+/**
+ * Скорость ленты в px/с — общая для всех страниц. Длительность анимации считается
+ * от ширины ряда: при фиксированных 30s ряд из 15 брендов уезжал в 3–4 раза быстрее,
+ * чем ряд из 4–5 на «О нас».
+ */
+const MARQUEE_SPEED = 60
+
 const paused = ref(false)
 const mediaSrc = useMediaSrc()
+
+const trackRefs = new Map<string, HTMLElement>()
+let trackObserver: ResizeObserver | null = null
+
+/** Ширина ленты — две копии списка; за цикл проходит ровно одну копию. */
+function syncDuration(track: HTMLElement) {
+  const distance = track.scrollWidth / 2
+  if (!distance) return
+
+  track.style.setProperty('--marquee-duration', `${distance / MARQUEE_SPEED}s`)
+}
+
+function setTrackRef(rowId: string, el: Element | ComponentPublicInstance | null) {
+  const track = el instanceof HTMLElement ? el : null
+
+  if (!track) {
+    trackRefs.delete(rowId)
+    return
+  }
+
+  trackRefs.set(rowId, track)
+  syncDuration(track)
+  trackObserver?.observe(track)
+}
+
+onMounted(() => {
+  trackObserver = new ResizeObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.target instanceof HTMLElement) {
+        syncDuration(entry.target)
+      }
+    }
+  })
+
+  for (const track of trackRefs.values()) {
+    trackObserver.observe(track)
+  }
+})
+
+onUnmounted(() => {
+  trackObserver?.disconnect()
+  trackObserver = null
+})
 
 function togglePause() {
   paused.value = !paused.value
@@ -48,6 +99,7 @@ function itemBind(item: HomeBrandItem) {
       :class="$style.row"
     >
       <div
+        :ref="(el) => setTrackRef(row.id, el)"
         :class="[
           $style.track,
           row.direction === 'rtl' ? $style.trackRtl : $style.trackLtr,
@@ -104,7 +156,8 @@ function itemBind(item: HomeBrandItem) {
 @use 'tools' as *;
 
 .root {
-  --marquee-duration: 30s;
+  /* Фолбэк до гидрации: точную длительность ряд считает от своей ширины. */
+  --marquee-duration: 60s;
 
   position: relative;
   display: flex;
