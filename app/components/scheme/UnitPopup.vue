@@ -2,10 +2,11 @@
 /**
  * Попап арендатора на схеме (Figma: «Схема / Нажали на павильон»).
  *
- * Desktop (node 3011:39084) — карточка 600×152 поверх схемы: логотип слева,
- * чип этажа, название, категория и чёрная стрелка на страницу арендатора.
- * Mobile (node 3011:39110) — нижний лист: логотип по центру, чип, название,
- * категория, стрелка и кнопка закрытия.
+ * Desktop (node 3011:39084) — карточка 508×152 поверх схемы: логотип слева,
+ * чип этажа, название и чёрная стрелка на страницу арендатора.
+ * Tablet (node 3011:39182) — та же карточка 475×152: компактные подписи и стрелка 44.
+ * Mobile (node 3011:39110) — нижний лист: логотип по центру, чип и название слева,
+ * стрелка справа и кнопка закрытия.
  *
  * Кнопка-стрелка показывается только когда у арендатора есть страница в каталоге:
  * помещения без карточки арендатора остаются с названием и этажом.
@@ -46,11 +47,7 @@ const initial = computed(() => props.unit.name.trim().charAt(0).toUpperCase() ||
     <div :class="$style.row">
       <div :class="$style.info">
         <p :class="$style.floor">{{ unit.floorLabel }}</p>
-
-        <div :class="$style.titles">
-          <p :class="$style.name">{{ unit.name }}</p>
-          <p v-if="unit.category" :class="$style.category">{{ unit.category }}</p>
-        </div>
+        <p :class="$style.name">{{ unit.name }}</p>
       </div>
 
       <NuxtLink
@@ -77,11 +74,10 @@ const initial = computed(() => props.unit.name.trim().charAt(0).toUpperCase() ||
 <style module lang="scss">
 @use 'tools' as *;
 
+/* Mobile — нижний лист на всю ширину экрана: логотип по центру, строка с подписями ниже. */
 .root {
   position: fixed;
-  right: 0;
-  bottom: 0;
-  left: 0;
+  inset: auto 0 0;
   z-index: z('dropdown');
   display: flex;
   flex-direction: column;
@@ -94,15 +90,17 @@ const initial = computed(() => props.unit.name.trim().charAt(0).toUpperCase() ||
 
   @include from-tablet {
     position: absolute;
-    top: rem(40);
-    bottom: auto;
-    left: rem(40);
+    inset: rem(24) auto auto rem(24);
     flex-direction: row;
     align-items: center;
-    width: rem(600);
-    padding: rem(16);
+    width: rem(475);
     border-radius: rem(32);
     box-shadow: 0 rem(8) rem(40) rgb(1 1 1 / 8%);
+  }
+
+  @include from-desktop {
+    inset: rem(40) auto auto rem(40);
+    width: rem(508);
   }
 }
 
@@ -119,7 +117,6 @@ const initial = computed(() => props.unit.name.trim().charAt(0).toUpperCase() ||
   overflow: clip;
 
   @include from-tablet {
-    align-self: auto;
     width: rem(120);
     height: rem(120);
   }
@@ -143,17 +140,16 @@ const initial = computed(() => props.unit.name.trim().charAt(0).toUpperCase() ||
   background-color: var(--fs-color-light);
 }
 
+/* Свободное место забирает `.info`, поэтому стрелка всегда упирается в правый край. */
 .row {
   display: flex;
   gap: rem(16);
   align-items: flex-end;
-  justify-content: space-between;
   min-width: 0;
 
   @include from-tablet {
     flex: 1;
     align-items: center;
-    justify-content: flex-start;
   }
 }
 
@@ -161,7 +157,7 @@ const initial = computed(() => props.unit.name.trim().charAt(0).toUpperCase() ||
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: rem(12);
+  gap: rem(16);
   min-width: 0;
 }
 
@@ -171,47 +167,27 @@ const initial = computed(() => props.unit.name.trim().charAt(0).toUpperCase() ||
   align-self: flex-start;
   height: rem(24);
   margin: 0;
-  padding: 0 rem(10);
+  padding: 0 rem(8);
   border-radius: rem(1000);
   color: var(--fs-color-white);
   background-color: var(--fs-color-black);
-  @include fs-text-md;
+  @include fs-text-sm;
 
-  @include from-tablet {
+  @include from-desktop {
     height: rem(30);
     padding: 0 rem(12);
-    @include fs-text-sm;
   }
-}
-
-.titles {
-  display: flex;
-  flex-direction: column;
-  gap: rem(4);
-  min-width: 0;
 }
 
 .name {
   @include fs-h4;
-  display: -webkit-box;
+  @include fs-line-clamp(2, false);
   margin: 0;
   color: var(--fs-color-black);
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
 
   @include from-tablet {
-    -webkit-line-clamp: 1;
+    @include fs-line-clamp(1, false);
   }
-}
-
-.category {
-  @include fs-text-lg;
-  margin: 0;
-  color: var(--fs-color-gray);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .arrow {
@@ -224,7 +200,7 @@ const initial = computed(() => props.unit.name.trim().charAt(0).toUpperCase() ||
   color: var(--fs-color-black);
   text-decoration: none;
 
-  @include from-tablet {
+  @include from-desktop {
     width: rem(56);
     height: rem(56);
   }
@@ -239,16 +215,17 @@ const initial = computed(() => props.unit.name.trim().charAt(0).toUpperCase() ||
   width: rem(20);
   height: rem(20);
 
-  @include from-tablet {
+  @include from-desktop {
     width: rem(24);
     height: rem(24);
   }
 }
 
+/* Крестик есть только в нижнем листе: на tablet+ попап закрывается кликом мимо. */
 .close {
   position: absolute;
-  top: rem(16);
-  right: rem(16);
+  top: rem(24);
+  right: rem(24);
   display: inline-flex;
   align-items: center;
   justify-content: center;

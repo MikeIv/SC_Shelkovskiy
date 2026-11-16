@@ -8,19 +8,17 @@ const unit: SchemeUnitInfo = {
   name: 'BEFREE',
   floorLabel: '2 этаж',
   status: 'open',
-  category: 'Одежда',
   logoSrc: '/images/home/brands/befree.png',
   logoAlt: 'Befree',
   to: '/shops/befree',
 }
 
 describe('SchemeUnitPopup', () => {
-  it('показывает название, этаж, категорию и логотип', async () => {
+  it('показывает название, этаж и логотип', async () => {
     const wrapper = await mountSuspended(SchemeUnitPopup, { props: { unit } })
 
     expect(wrapper.text()).toContain('BEFREE')
     expect(wrapper.text()).toContain('2 этаж')
-    expect(wrapper.text()).toContain('Одежда')
     expect(wrapper.find('img').attributes('src')).toBe('/images/home/brands/befree.png')
   })
 
@@ -36,11 +34,10 @@ describe('SchemeUnitPopup', () => {
 
   it('без страницы арендатора не показывает стрелку', async () => {
     const wrapper = await mountSuspended(SchemeUnitPopup, {
-      props: { unit: { ...unit, to: undefined, category: undefined, logoSrc: undefined } },
+      props: { unit: { ...unit, to: undefined, logoSrc: undefined } },
     })
 
     expect(wrapper.find('a').exists()).toBe(false)
-    expect(wrapper.text()).not.toContain('Одежда')
   })
 
   it('без логотипа выводит заглушку', async () => {

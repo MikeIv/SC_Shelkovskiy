@@ -77,7 +77,7 @@ describe('SchemeContent', () => {
     await nextTick()
 
     expect(dialogOf(wrapper)).toContain('BEFREE')
-    expect(dialogOf(wrapper)).toContain('Одежда')
+    expect(dialogOf(wrapper)).toContain('2 этаж')
   })
 
   it('подхватывает арендатора, когда каталог догрузился после первого кадра', async () => {
@@ -105,7 +105,6 @@ describe('SchemeContent', () => {
     await nextTick()
 
     expect(dialogOf(wrapper)).toContain('ZARINA')
-    expect(dialogOf(wrapper)).toContain('Женская одежда')
   })
 
   it('неизвестный арендатор не открывает попап', async () => {

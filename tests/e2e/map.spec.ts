@@ -22,7 +22,6 @@ test.describe('Схема ТРЦ', () => {
     }).toPass({ timeout: 15_000 })
 
     await expect(dialog).toContainText('2 этаж')
-    await expect(dialog).toContainText('Выпечка')
     await expect(dialog.getByRole('link')).toHaveAttribute('href', '/cafes/cinnabon')
 
     await page.keyboard.press('Escape')

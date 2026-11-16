@@ -135,7 +135,6 @@ export function getSchemeUnitInfo(
     name: unit.name,
     floorLabel,
     status: unit.status,
-    category: tenant?.category,
     logoSrc: tenant?.imageSrc,
     logoAlt: tenant?.imageAlt,
     to: tenant?.to,

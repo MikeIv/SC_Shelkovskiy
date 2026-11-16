@@ -60,8 +60,6 @@ export type SchemeUnitInfo = {
   /** Подпись этажа: «2 этаж», «-2 этаж». */
   floorLabel: string
   status: SchemeUnitStatus
-  /** Категория из каталога; нет — строка скрыта. */
-  category?: string
   /** Логотип бренда; нет — заглушка. */
   logoSrc?: string
   logoAlt?: string

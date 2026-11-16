@@ -121,11 +121,10 @@ describe('findTenantForUnit', () => {
 })
 
 describe('getSchemeUnitInfo', () => {
-  it('отдаёт ссылку, категорию и логотип как на странице арендатора', () => {
+  it('отдаёт ссылку и логотип как на странице арендатора', () => {
     expect(getSchemeUnitInfo(unit, '2 этаж', buildSchemeTenantIndex([zarina]))).toMatchObject({
       name: 'ZARINA',
       floorLabel: '2 этаж',
-      category: 'Женская одежда',
       logoSrc: '/images/home/brands/zarina.png',
       to: '/shops/zarina',
     })
