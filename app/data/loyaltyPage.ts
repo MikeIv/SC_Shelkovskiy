@@ -6,6 +6,12 @@ import type {
   LoyaltyStoreLink,
 } from '#shared/types/loyalty'
 
+/** Заглушка «Скоро!»: контент страницы на согласовании у дизайнера. */
+export const loyaltySoon = {
+  title: 'Скоро! Программа лояльности ТРЦ «Щёлковский»',
+  note: 'Следите за новостями',
+} as const
+
 /** Временные данные до контракта API. */
 export const loyaltyStoreLinks: LoyaltyStoreLink[] = [
   {

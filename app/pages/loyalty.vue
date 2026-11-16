@@ -13,7 +13,24 @@ import {
   loyaltyStoreLinks,
 } from '~/data/loyaltyPage'
 
+/**
+ * Шапка лежит на фото-плашке, как в макете; фон светлый — текст чёрный.
+ * При возврате согласованного контента (флаг ниже) снять meta или учесть
+ * высоту шапки в `LoyaltyHero`.
+ */
+definePageMeta({
+  headerOverlay: true,
+  headerVariant: 'black',
+})
+
 const layout = useLayoutStore()
+
+/**
+ * Контент страницы согласовывает дизайнер (Figma 3384:42120 / 3384:42130 / 3384:42110) —
+ * показываем заглушку «Скоро!». Блоки ниже не удалены: после утверждения поставить
+ * флаг в `true` и убрать ветку заглушки.
+ */
+const contentApproved = false
 
 const storeLinks = computed(() =>
   loyaltyStoreLinks.flatMap((link) => {
@@ -37,7 +54,15 @@ useSeoMeta({
 </script>
 
 <template>
-  <div :class="$style.root">
+  <LoyaltySoon
+    v-if="!contentApproved"
+    :breadcrumbs="breadcrumbItems"
+  />
+
+  <div
+    v-else
+    :class="$style.root"
+  >
     <LoyaltyHero
       v-bind="loyaltyHero"
       :store-links="storeLinks"

@@ -4,7 +4,18 @@ import { siteNavItems, type SiteNavPath } from '~/utils/siteNav'
 const route = useRoute()
 
 const headerOverlay = computed(() => Boolean(route.meta.headerOverlay))
-const headerVariant = computed(() => (headerOverlay.value ? 'white' : 'black'))
+
+/** Цвет шапки: meta перекрывает дефолт — под светлым первым экраном нужен чёрный. */
+function resolveHeaderVariant(): 'white' | 'black' {
+  const fromMeta = route.meta.headerVariant
+  if (fromMeta === 'white' || fromMeta === 'black') {
+    return fromMeta
+  }
+
+  return headerOverlay.value ? 'white' : 'black'
+}
+
+const headerVariant = computed(resolveHeaderVariant)
 
 function isSiteNavPath(path: string): path is SiteNavPath {
   return siteNavItems.some((item) => item.to === path)
