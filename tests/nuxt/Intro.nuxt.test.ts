@@ -11,6 +11,7 @@ const slides: HomeIntroSlide[] = [
     imageSrc: '/images/home/intro-1.png',
     imageSrcMobile: '/images/home/intro-1-mobile.jpg',
     imageAlt: 'Первый слайд',
+    to: '/events/rusalochka',
   },
   {
     id: '902',
@@ -118,5 +119,31 @@ describe('components/home/Intro', () => {
 
     expect(wrapper.find('button[data-direction="right"]').exists()).toBe(false)
     expect(wrapper.find('[aria-live="polite"]').exists()).toBe(false)
+  })
+
+  it('заголовок слайда со ссылкой — ссылка роутера', async () => {
+    const wrapper = await mountIntro()
+    const link = wrapper.find('h2 a')
+
+    expect(link.text()).toBe('Первый слайд')
+    expect(link.attributes('href')).toBe('/events/rusalochka')
+  })
+
+  it('внешняя ссылка слайда открывается в новой вкладке', async () => {
+    const wrapper = await mountIntro([
+      { ...slides[0]!, to: 'https://example.invalid/events', external: true },
+    ])
+    const link = wrapper.find('h2 a')
+
+    expect(link.attributes('href')).toBe('https://example.invalid/events')
+    expect(link.attributes('target')).toBe('_blank')
+    expect(link.attributes('rel')).toContain('noopener')
+  })
+
+  it('без ссылки заголовок остаётся текстом', async () => {
+    const wrapper = await mountIntro([slides[1]!])
+
+    expect(wrapper.find('h2 a').exists()).toBe(false)
+    expect(wrapper.find('h2').text()).toBe('Второй слайд')
   })
 })

@@ -7,7 +7,7 @@ import type {
 } from '#shared/types/home'
 import type { NewsCardItem, NewsTagVariant } from '#shared/types/news'
 import type { HomeResponseDto, HomeSlideDto } from '#shared/types/dto/home'
-import { asRecord, sitePath, text } from '#shared/utils/apiRecord'
+import { asRecord, externalUrl, sitePath, text } from '#shared/utils/apiRecord'
 import { formatApiDate } from '#shared/utils/formatApiDate'
 import { formatApiPeriodUntil } from '#shared/utils/formatApiPeriod'
 import { resolveAlt } from '#shared/utils/resolveAlt'
@@ -133,6 +133,12 @@ function mapHomeIntroSlide(slide: HomeSlideDto): HomeIntroSlide | undefined {
   const description = typeof slide.description === 'string' ? slide.description.trim() : ''
   const imageSrcMobile = typeof slide.image_mobile === 'string' ? slide.image_mobile.trim() : ''
 
+  /* Админка принимает и относительный путь, и полный URL: путь становится ссылкой
+     роутера, чужой адрес — внешней ссылкой в новой вкладке. */
+  const path = sitePath(slide.url)
+  const external = path ? '' : externalUrl(slide.url)
+  const to = path || external
+
   return {
     id: String(slide.id),
     title,
@@ -140,6 +146,8 @@ function mapHomeIntroSlide(slide: HomeSlideDto): HomeIntroSlide | undefined {
     imageSrc,
     ...(imageSrcMobile ? { imageSrcMobile } : {}),
     imageAlt: resolveAlt(title),
+    ...(to ? { to } : {}),
+    ...(external ? { external: true } : {}),
   }
 }
 

@@ -41,15 +41,31 @@ describe('mapHomeIntroSlides', () => {
         imageSrc: '/images/home/intro-1.png',
         imageSrcMobile: '/images/home/intro-1-mobile.jpg',
         imageAlt: 'Русалочка. Тайна морских глубин',
+        to: '/events/rusalochka',
       },
     ])
   })
 
-  it('не тащит в UI-тип поля video и url (вне scope волны 0)', () => {
+  it('не тащит в UI-тип поле video (вне scope волны 0)', () => {
     const [slide] = mapHomeIntroSlides(homeDto([fullSlide]))
 
     expect(slide).not.toHaveProperty('video')
-    expect(slide).not.toHaveProperty('url')
+  })
+
+  it('полный URL из админки становится внешней ссылкой', () => {
+    const [slide] = mapHomeIntroSlides(
+      homeDto([{ ...fullSlide, url: '  https://example.invalid/events  ' }]),
+    )
+
+    expect(slide).toMatchObject({ to: 'https://example.invalid/events', external: true })
+  })
+
+  it('без url или с протокол-относительным адресом ссылки нет', () => {
+    expect(mapHomeIntroSlides(homeDto([{ ...fullSlide, url: null }]))[0]).not.toHaveProperty('to')
+    expect(mapHomeIntroSlides(homeDto([{ ...fullSlide, url: '  ' }]))[0]).not.toHaveProperty('to')
+    expect(
+      mapHomeIntroSlides(homeDto([{ ...fullSlide, url: '//example.invalid' }]))[0],
+    ).not.toHaveProperty('to')
   })
 
   it('null в title и description даёт пустой заголовок и декоративный alt', () => {

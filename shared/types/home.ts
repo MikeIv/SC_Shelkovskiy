@@ -9,6 +9,10 @@ export type HomeIntroSlide = {
   /** Портретный кадр для mobile (до desktop). */
   imageSrcMobile?: string
   imageAlt: string
+  /** Целевая страница заголовка (`url` из админки): путь сайта или полный URL. */
+  to?: string
+  /** `to` — адрес чужого сайта: открывается в новой вкладке. */
+  external?: boolean
 }
 
 export type HomeBrandShape = 'circle' | 'squircle'

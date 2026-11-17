@@ -10,6 +10,7 @@ export const homeIntroSlides: HomeIntroSlide[] = [
     imageSrc: '/images/home/intro-1.png',
     imageSrcMobile: '/images/home/intro-1-mobile.jpg',
     imageAlt: '',
+    to: '/events/rusalochka',
   },
   {
     id: 'exhibition',
@@ -18,5 +19,6 @@ export const homeIntroSlides: HomeIntroSlide[] = [
       'На 3 этаже ТРЦ «Щёлковский» совместно с «ОКЦ ВАО» открылась выставка художницы Надежды Буровой «Два измерения: фолк-сюр и классика в интерьере».',
     imageSrc: '/images/home/intro-2.png',
     imageAlt: '',
+    to: '/events/burova-dva-izmereniya',
   },
 ]

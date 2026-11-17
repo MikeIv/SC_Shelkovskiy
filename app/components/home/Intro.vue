@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { NuxtLink } from '#components'
 import type { HomeIntroSlide } from '#shared/types/home'
 
 const SLIDE_MS = 10_000
@@ -42,6 +43,25 @@ const current = computed(() => slides[index.value])
 const total = computed(() => slides.length)
 const frames = computed<IntroFrame[]>(() => slides.map(introFrame))
 const canCycle = computed(() => total.value > 1)
+
+/** Заголовок — ссылка на целевую страницу из админки; без `to` остаётся текстом. */
+const titleTag = computed(() => {
+  const slide = current.value
+
+  if (!slide?.to) return 'span'
+
+  return slide.external ? 'a' : NuxtLink
+})
+
+const titleBind = computed(() => {
+  const slide = current.value
+
+  if (!slide?.to) return {}
+
+  return slide.external
+    ? { href: slide.to, target: '_blank', rel: 'noopener noreferrer' }
+    : { to: slide.to }
+})
 
 function goTo(next: number) {
   const count = total.value
@@ -153,7 +173,13 @@ onUnmounted(() => {
 
     <div :class="$style.chrome">
       <div :class="$style.copy">
-        <h2 v-if="current.title" :class="$style.title">{{ current.title }}</h2>
+        <h2 v-if="current.title" :class="$style.title">
+          <component
+            :is="titleTag"
+            :class="current.to ? $style.titleLink : undefined"
+            v-bind="titleBind"
+          >{{ current.title }}</component>
+        </h2>
         <p v-if="current.description" :class="$style.desc">
           {{ current.description }}
         </p>
@@ -317,6 +343,31 @@ onUnmounted(() => {
 
   @include from-desktop {
     max-width: rem(1335);
+  }
+}
+
+/* Ховер без подчёркивания: заголовок лишь чуть темнеет, оставаясь частью кадра. */
+.titleLink {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s ease;
+
+  &:focus-visible {
+    border-radius: var(--fs-radius-sm);
+    outline: rem(2) solid var(--fs-color-white);
+    outline-offset: rem(4);
+  }
+}
+
+@media (hover: hover) {
+  .titleLink:hover {
+    color: color-mix(in srgb, var(--fs-color-white) 85%, var(--fs-color-black));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .titleLink {
+    transition: none;
   }
 }
 
