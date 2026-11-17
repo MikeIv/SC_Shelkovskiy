@@ -25,7 +25,6 @@ const { breadcrumbs } = defineProps<{
 <style module lang="scss">
 @use 'tools' as *;
 
-/* Figma: первый экран 750 (Mob/Tab) и 900 (Desk) с фото-фоном и скруглением снизу. */
 .root {
   display: flex;
   flex-direction: column;
@@ -70,7 +69,6 @@ const { breadcrumbs } = defineProps<{
   }
 }
 
-/* Ширина блока заголовка из макета — держит перенос строки на десктопе. */
 .copy {
   display: flex;
   flex-direction: column;

@@ -232,8 +232,6 @@ const infoLogoAlt = computed(() => {
   }
 }
 
-/* Блок источника (Figma 619:25927): светлая карточка, белая плитка логотипа, строка-ссылка.
-   У СМИ на mob радиус 32 против 24 у арендатора. */
 .info {
   display: inline-flex;
   gap: var(--fs-space-2);
@@ -283,7 +281,6 @@ const infoLogoAlt = computed(() => {
   }
 }
 
-/* Заглушка вместо логотипа СМИ: название из админки, пока поля логотипа нет. */
 .infoName {
   display: block;
   padding: rem(8);

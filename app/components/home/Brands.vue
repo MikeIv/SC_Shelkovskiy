@@ -156,7 +156,6 @@ function itemBind(item: HomeBrandItem) {
 @use 'tools' as *;
 
 .root {
-  /* Фолбэк до гидрации: точную длительность ряд считает от своей ширины. */
   --marquee-duration: 60s;
 
   position: relative;

@@ -22,10 +22,6 @@ const model = defineModel<string>({ default: '' })
 </template>
 
 <style module lang="scss">
-/**
- * Визуально скрыто и вне потока: в сетке и flex-контейнерах формы поле
- * не занимает отдельную ячейку и не сдвигает остальные.
- */
 .root {
   position: absolute;
   width: 1px;

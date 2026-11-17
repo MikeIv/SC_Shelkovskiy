@@ -129,7 +129,6 @@ async function onBuyTicket() {
   width: 100%;
   height: 100%;
 
-  /* В макете отступ от постера до кнопки на десктопе больше, чем на мобильном. */
   @include from-desktop {
     gap: var(--fs-space-2);
   }

@@ -89,10 +89,6 @@ const patternSideDesktop = computed<'left' | 'right' | null>(() => {
   padding-bottom: var(--fs-space-section);
 }
 
-/* Орнамент разделов — у левого верхнего угла: половина узора уходит за вьюпорт
-   (Figma: mob −194 / 374, tablet −333 / 725, desk −674 / 1348).
-   Кадр клипует выход за край.
-   Карточка (data-side=right): центр узора на правом крае, Desk 1001×999. */
 .patternFrame {
   position: absolute;
   top: rem(-80);
@@ -136,8 +132,6 @@ const patternSideDesktop = computed<'left' | 'right' | null>(() => {
   }
 }
 
-/* Desktop-зеркало: «Новости и акции» и «Мероприятия» держат орнамент у правого края,
-   размер тот же, что у каталога слева (Figma 528:15024, 528:17460). */
 .patternFrame[data-side-desktop='right'] .pattern {
   @include from-desktop {
     right: rem(-674);

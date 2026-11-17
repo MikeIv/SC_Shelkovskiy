@@ -74,7 +74,6 @@ const initial = computed(() => props.unit.name.trim().charAt(0).toUpperCase() ||
 <style module lang="scss">
 @use 'tools' as *;
 
-/* Mobile — нижний лист на всю ширину экрана: логотип по центру, строка с подписями ниже. */
 .root {
   position: fixed;
   inset: auto 0 0;
@@ -140,7 +139,6 @@ const initial = computed(() => props.unit.name.trim().charAt(0).toUpperCase() ||
   background-color: var(--fs-color-light);
 }
 
-/* Свободное место забирает `.info`, поэтому стрелка всегда упирается в правый край. */
 .row {
   display: flex;
   gap: rem(16);
@@ -221,7 +219,6 @@ const initial = computed(() => props.unit.name.trim().charAt(0).toUpperCase() ||
   }
 }
 
-/* Крестик есть только в нижнем листе: на tablet+ попап закрывается кликом мимо. */
 .close {
   position: absolute;
   top: rem(24);
