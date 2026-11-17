@@ -36,6 +36,7 @@ export const contactsPageApi: PageData = {
   mapRoute: null,
   documents: [],
   scheme: null,
+  text: null,
   mediaTexts: [],
   awards: null,
   hero: null,

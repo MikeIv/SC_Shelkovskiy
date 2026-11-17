@@ -1,7 +1,8 @@
 <script setup lang="ts">
-const { title, description, watermarkSrc } = defineProps<{
+const { title, html, watermarkSrc } = defineProps<{
   title: string
-  description: string
+  /** HTML из CMS: маппер отдаёт его после `sanitizeApiHtml`. */
+  html: string
   watermarkSrc: string
 }>()
 </script>
@@ -20,7 +21,8 @@ const { title, description, watermarkSrc } = defineProps<{
 
     <div :class="$style.inner">
       <h2 id="about-lead-title" :class="$style.title">{{ title }}</h2>
-      <p :class="$style.desc">{{ description }}</p>
+      <!-- eslint-disable-next-line vue/no-v-html -- HTML из CMS прошёл sanitizeApiHtml: script/style сняты, из атрибутов остаётся только безопасный href -->
+      <div v-if="html" :class="$style.desc" v-html="html" />
     </div>
   </section>
 </template>
@@ -85,5 +87,13 @@ const { title, description, watermarkSrc } = defineProps<{
   margin: 0;
   overflow-wrap: break-word;
   @include fs-text-lg;
+
+  p {
+    margin: 0;
+
+    & + p {
+      margin-top: var(--fs-space-2);
+    }
+  }
 }
 </style>

@@ -25,6 +25,7 @@ import type {
   PageTabsPointsBlock,
   PageTariffItem,
   PageTariffsBlock,
+  PageTextBlock,
 } from '#shared/types/page'
 import { asRecord, sitePath, text } from '#shared/utils/apiRecord'
 import { mapApiSeo } from '#shared/utils/mapApiSeo'
@@ -54,6 +55,7 @@ export function mapPage(dto: PageResponseDto): PageData {
   let steps: PageStepsBlock | null = null
   let features: PageFeaturesBlock | null = null
   let tabsPoints: PageTabsPointsBlock | null = null
+  let textBlock: PageTextBlock | null = null
   const documents: PageDocument[] = []
   const mediaTexts: PageMediaTextBlock[] = []
   const benefits: PageBenefitsBlock[] = []
@@ -94,6 +96,9 @@ export function mapPage(dto: PageResponseDto): PageData {
       case 'tabs_points':
         tabsPoints ??= mapTabsPointsBlock(data)
         break
+      case 'text':
+        textBlock ??= mapTextBlock(data)
+        break
       case 'benefits': {
         const benefit = mapBenefitsBlock(data)
         if (benefit) benefits.push(benefit)
@@ -127,6 +132,7 @@ export function mapPage(dto: PageResponseDto): PageData {
     scheme,
     awards,
     documents,
+    text: textBlock,
     mediaTexts,
     hero,
     tariffs,
@@ -240,6 +246,15 @@ function mapSchemeLevels(value: unknown): PageSchemeLevel[] {
   }
 
   return levels
+}
+
+/** Блок `text`: лид страницы; пустой блок без заголовка и текста не выводим. */
+function mapTextBlock(data: BlockData): PageTextBlock | null {
+  const title = text(data.title)
+  const html = sanitizeApiHtml(text(data.html))
+  if (!title && !html) return null
+
+  return { title, html }
 }
 
 /** Блок без заголовка и текста выводить нечего: картинка без подписи не нужна. */

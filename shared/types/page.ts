@@ -52,6 +52,12 @@ export type PageMediaTextBlock = {
   imagePosition: PageMediaTextPosition
 }
 
+/** Блок `text`: заголовок и текст. `html` уже прошёл `sanitizeApiHtml`. */
+export type PageTextBlock = {
+  title: string
+  html: string
+}
+
 /** Блок `awards`: последние награды — те же карточки, что у `GET /awards`. */
 export type PageAwardsBlock = {
   title: string
@@ -194,6 +200,8 @@ export type PageData = {
   mapRoute: PageMapRoute | null
   documents: PageDocument[]
   scheme: PageSchemeBlock | null
+  /** Первый блок `text`: лид страницы (заголовок и вступительный текст). */
+  text: PageTextBlock | null
   mediaTexts: PageMediaTextBlock[]
   awards: PageAwardsBlock | null
   hero: PageHeroBlock | null

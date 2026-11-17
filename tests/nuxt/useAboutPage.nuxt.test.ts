@@ -13,6 +13,7 @@ const envelope = {
     mapRoute: null,
     documents: [],
     scheme: null,
+    text: null,
     mediaTexts: [],
     awards: null,
     hero: null,
@@ -51,6 +52,19 @@ const envelope = {
 }
 
 describe('useAboutPage', () => {
+  it('берёт лид из блока text', async () => {
+    registerEndpoint('/api/pages/about', () => ({
+      data: {
+        ...envelope.data,
+        text: { title: 'Лид CMS', html: '<p>Текст CMS</p>' },
+      },
+    }))
+
+    const wrapper = await mountSuspended(AboutProbe)
+
+    await vi.waitFor(() => expect(wrapper.attributes('data-lead')).toBe('Лид CMS|<p>Текст CMS</p>'))
+  })
+
   it('берёт ленту брендов и карточки из ручки', async () => {
     registerEndpoint('/api/pages/about', () => envelope)
 

@@ -146,6 +146,7 @@ export const parkingPageApi: PageData = {
   mapRoute: null,
   documents: [],
   scheme: parkingScheme,
+  text: null,
   mediaTexts: [],
   awards: null,
   hero: parkingHero,

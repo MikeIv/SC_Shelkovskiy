@@ -2,12 +2,20 @@ import type { ApiEnvelope } from '#shared/types/api'
 import type { HomeBrandRow, HomeLoyaltyCard, HomeLoyaltyCardVariant } from '#shared/types/home'
 import type { PageData, PagePromoCard } from '#shared/types/page'
 import { resolveAlt } from '#shared/utils/resolveAlt'
-import { aboutPageApi } from '~/data/aboutPage'
+import { aboutLead, aboutPageApi } from '~/data/aboutPage'
 import { homeBrandRows } from '~/data/homeBrandItems'
 import { homeLoyaltyItems } from '~/data/homeLoyaltyItems'
 
-/** Что читает страница «О нас»: бегущая строка брендов и карточки лояльности/подарочных карт. */
+/** Лид страницы: блок `text` CMS, а без него — локальный контент. */
+export type AboutLeadView = {
+  title: string
+  /** HTML из CMS после `sanitizeApiHtml`. */
+  html: string
+}
+
+/** Что читает страница «О нас»: лид, бегущая строка брендов и карточки лояльности/подарочных карт. */
 export type AboutPageView = {
+  lead: AboutLeadView
   brands: HomeBrandRow[]
   /** Лента собрана из демо-данных: блока `brands_marquee` в CMS нет или он пуст. */
   brandsDemo: boolean
@@ -17,7 +25,7 @@ export type AboutPageView = {
 }
 
 /**
- * Страница «О нас»: из `GET /api/pages/about` читаются только блоки `brands_marquee`
+ * Страница «О нас»: из `GET /api/pages/about` читаются блок `text` (лид), `brands_marquee`
  * и `promo_cards`, остальные секции живут на контенте `~/data/aboutPage`.
  * Ошибочный ответ подменяется моком (`useApiData`), а пустой блок — демо-данными главной.
  */
@@ -39,6 +47,10 @@ export function useAboutPage() {
 
 function resolveAboutPage(api: PageData): AboutPageView {
   return {
+    lead: {
+      title: api.text?.title || aboutLead.title,
+      html: api.text?.html || aboutLead.html,
+    },
     brands: api.brands.length ? api.brands : homeBrandRows,
     brandsDemo: !api.brands.length,
     promo: api.promoCards.length ? mapPromoCards(api.promoCards) : homeLoyaltyItems,

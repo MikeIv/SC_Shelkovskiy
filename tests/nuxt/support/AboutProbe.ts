@@ -1,7 +1,7 @@
 import { defineComponent, h } from 'vue'
 import { useAboutPage } from '~/composables/api/useAboutPage'
 
-/** Пробник `useAboutPage`: строки бегущей строки и карточки лояльности. */
+/** Пробник `useAboutPage`: лид, строки бегущей строки и карточки лояльности. */
 export const AboutProbe = defineComponent({
   async setup() {
     clearNuxtData()
@@ -9,6 +9,7 @@ export const AboutProbe = defineComponent({
 
     return () =>
       h('div', {
+        'data-lead': `${page.value.lead.title}|${page.value.lead.html}`,
         'data-brands': page.value.brands
           .flatMap((row) => row.items.map((item) => item.name))
           .join(','),

@@ -13,6 +13,7 @@ const envelope = {
     mapRoute: null,
     documents: [],
     scheme: null,
+    text: null,
     mediaTexts: [],
     hero: {
       title: 'Социальная ответственность',

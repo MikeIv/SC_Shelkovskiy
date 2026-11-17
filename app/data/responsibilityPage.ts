@@ -16,6 +16,7 @@ export const responsibilityPageApi: PageData = {
   mapRoute: null,
   documents: [],
   scheme: null,
+  text: null,
   mediaTexts: [],
   awards: {
     title: 'Награды и социальные активности',

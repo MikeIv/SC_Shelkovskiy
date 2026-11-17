@@ -29,6 +29,7 @@ const envelope = {
         { label: '-3', image: '/images/parking/floor-3.webp' },
       ],
     },
+    text: null,
     mediaTexts: [
       {
         title: 'Станции заряда',

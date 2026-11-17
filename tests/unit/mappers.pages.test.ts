@@ -22,6 +22,7 @@ describe('mapPage', () => {
       scheme: null,
       awards: null,
       documents: [],
+      text: null,
       mediaTexts: [],
       hero: null,
       tariffs: null,
@@ -34,7 +35,7 @@ describe('mapPage', () => {
     })
   })
 
-  it('берёт первый блок form и map_route, пропускает неизвестные типы', () => {
+  it('берёт первый блок text, form и map_route, пропускает неизвестные типы', () => {
     const mapped = mapPage({
       data: {
         ...baseDto.data,
@@ -96,6 +97,7 @@ describe('mapPage', () => {
       scheme: null,
       awards: null,
       documents: [],
+      text: { title: 'T', html: '<p>x</p>' },
       mediaTexts: [],
       hero: null,
       tariffs: null,
@@ -106,6 +108,34 @@ describe('mapPage', () => {
       brands: [],
       promoCards: [],
     })
+  })
+
+  it('берёт первый блок text и очищает html, а пустой пропускает', () => {
+    const page = mapPage({
+      data: {
+        ...baseDto.data,
+        slug: 'about',
+        blocks: [
+          {
+            id: 'text-0',
+            type: 'text',
+            data: { title: ' Лид ', html: '<p>Текст<script>alert(1)</script></p>' },
+          },
+          { id: 'text-1', type: 'text', data: { title: 'Второй', html: '<p>Другой</p>' } },
+        ],
+      },
+    })
+
+    expect(page.text).toEqual({ title: 'Лид', html: '<p>Текст</p>' })
+
+    const empty = mapPage({
+      data: {
+        ...baseDto.data,
+        blocks: [{ id: 'text-0', type: 'text', data: { title: ' ', html: '' } }],
+      },
+    })
+
+    expect(empty.text).toBeNull()
   })
 
   it('берёт items блока documents и не читает ссылки из text', () => {

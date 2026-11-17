@@ -30,7 +30,11 @@ useSeoMeta({
       v-bind="aboutHero"
       :breadcrumbs="breadcrumbItems"
     />
-    <AboutLead v-bind="aboutLead" />
+    <AboutLead
+      :title="page.lead.title"
+      :html="page.lead.html"
+      :watermark-src="aboutLead.watermarkSrc"
+    />
     <div :class="$style.sections">
       <AboutDesign
         v-bind="aboutDesign"
