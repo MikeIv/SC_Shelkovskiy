@@ -16,7 +16,10 @@ const VEHICLE_IMAGES: Record<VehicleVariant, string> = {
   motorcycle: '/images/parking/motorcycle.webp',
 }
 
-/** В CMS картинки абонементов необязательные: без них остаются иконки дизайна. */
+/**
+ * В CMS картинка абонемента — вся карточка (768×306: плашка, круг и транспорт), текст
+ * выводится поверх. Без картинки остаётся раскладка из плашки, круга и иконки дизайна.
+ */
 function vehicleVariant(item: PageTariffItem): VehicleVariant | '' {
   if (/мотоцикл/i.test(item.label)) return 'motorcycle'
   if (/автомобил/i.test(item.label)) return 'car'
@@ -44,7 +47,19 @@ function vehicleImage(item: PageTariffItem): string {
           :key="`${item.label}-${index}`"
           :class="$style.card"
           :data-variant="vehicleVariant(item)"
+          :data-media="item.image ? 'cms' : 'design'"
         >
+          <img
+            v-if="item.image"
+            :class="$style.cover"
+            :src="item.image"
+            alt=""
+            width="768"
+            height="306"
+            loading="lazy"
+            decoding="async"
+          >
+
           <div :class="$style.panel">
             <div :class="$style.copy">
               <p :class="$style.label">{{ item.label }}</p>
@@ -54,10 +69,10 @@ function vehicleImage(item: PageTariffItem): string {
               </p>
             </div>
 
-            <span :class="$style.accent" aria-hidden="true" />
+            <span v-if="!item.image" :class="$style.accent" aria-hidden="true" />
           </div>
 
-          <div v-if="vehicleImage(item)" :class="$style.visual" aria-hidden="true">
+          <div v-if="!item.image && vehicleImage(item)" :class="$style.visual" aria-hidden="true">
             <img
               :class="$style.vehicle"
               :src="vehicleImage(item)"
@@ -143,44 +158,58 @@ function vehicleImage(item: PageTariffItem): string {
   position: relative;
   width: 100%;
   max-width: rem(768);
-  height: rem(290);
-  overflow: hidden;
-
-  @include from-desktop {
-    height: rem(306);
-  }
-}
-
-.panel {
-  position: relative;
-  width: 100%;
-  height: 100%;
+  aspect-ratio: 768 / 306;
   border-radius: rem(24);
-  background-color: var(--fs-color-light);
-  overflow: hidden;
+  overflow: clip;
 
   @include from-desktop {
-    width: rem(503);
-    max-width: 65.5%;
     border-radius: rem(32);
   }
 }
 
-.copy {
+/** Картинка CMS — готовая карточка 768×306: текст ложится поверх неё. */
+.cover {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.panel {
   position: relative;
   z-index: z('default');
-  display: flex;
-  flex-direction: column;
-  gap: rem(8);
-  justify-content: flex-start;
-  min-width: 0;
+  width: 100%;
   height: 100%;
-  padding: var(--fs-space-3);
+  border-radius: rem(24);
+  background-color: var(--fs-color-light);
 
   @include from-desktop {
-    justify-content: center;
-    padding-block: rem(40);
-    padding-inline: rem(40);
+    width: 75.5%;
+    border-radius: rem(32);
+  }
+}
+
+.card[data-media='cms'] .panel {
+  width: 100%;
+  background-color: transparent;
+}
+
+.copy {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: rem(4);
+  justify-content: center;
+  max-width: 60%;
+  height: 100%;
+  padding: var(--fs-space-2);
+
+  @include from-desktop {
+    gap: var(--fs-space-2);
+    max-width: 55%;
+    padding-inline: var(--fs-space-5);
   }
 }
 
@@ -196,10 +225,15 @@ function vehicleImage(item: PageTariffItem): string {
 
 .price {
   display: flex;
-  flex-wrap: wrap;
-  gap: rem(8);
-  align-items: baseline;
+  flex-direction: column;
+  align-items: flex-start;
   margin: 0;
+
+  @include from-desktop {
+    flex-direction: row;
+    gap: rem(6);
+    align-items: baseline;
+  }
 }
 
 .amount {
@@ -213,35 +247,25 @@ function vehicleImage(item: PageTariffItem): string {
 .accent {
   position: absolute;
   top: 50%;
-  right: 0;
-  width: rem(220);
-  height: rem(220);
+  right: 8%;
+  width: 44%;
+  aspect-ratio: 1;
   border-radius: 50%;
   background-color: var(--fs-color-beige);
-  transform: translate(50%, -50%);
-
-  @include from-desktop {
-    width: rem(335);
-    height: rem(335);
-  }
+  transform: translateY(-50%);
 }
 
 .visual {
   position: absolute;
   top: 50%;
-  right: 0;
+  right: 2%;
   z-index: z('default');
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  width: 55%;
-  max-width: rem(420);
+  width: 46%;
   pointer-events: none;
   transform: translateY(-50%);
-
-  @include from-desktop {
-    width: rem(400);
-  }
 }
 
 .vehicle {

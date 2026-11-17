@@ -38,7 +38,9 @@ describe('ParkingPass', () => {
 
     const cards = wrapper.findAll('article')
     expect(cards[0]?.attributes('data-variant')).toBe('car')
+    expect(cards[0]?.attributes('data-media')).toBe('design')
     expect(cards[1]?.attributes('data-variant')).toBe('motorcycle')
+    expect(cards[1]?.attributes('data-media')).toBe('cms')
 
     const images = wrapper.findAll('img')
     expect(images).toHaveLength(2)
