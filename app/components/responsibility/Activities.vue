@@ -170,7 +170,6 @@ const {
 
   @include from-desktop {
     flex-direction: row;
-    width: max-content;
   }
 }
 
@@ -188,12 +187,9 @@ const {
   }
 
   @include from-desktop {
-    flex: 0 0 rem(560);
+    /* Две карточки в ряд, как в кадре: половина контента, но не шире 768. */
+    flex: 0 0 min(calc(50% - #{rem(12)}), #{rem(768)});
     scroll-snap-align: start;
-  }
-
-  @include from-wide {
-    flex: 0 0 rem(768);
   }
 }
 
@@ -208,6 +204,12 @@ const {
   text-decoration: none;
   background-color: var(--fs-color-light);
   overflow: clip;
+
+  @include from-desktop {
+    height: rem(260);
+    padding: var(--fs-space-4);
+    border-radius: rem(32);
+  }
 
   &:focus-visible {
     outline: rem(2) solid var(--fs-color-black);
@@ -228,6 +230,12 @@ const {
   width: rem(651);
   max-width: none;
   height: auto;
+
+  @include from-desktop {
+    right: rem(-599);
+    bottom: rem(-608);
+    width: rem(1220);
+  }
 }
 
 .patternFade {
@@ -241,6 +249,18 @@ const {
     var(--fs-color-light) 15%,
     rgb(243 242 237 / 0%) 87%
   );
+
+  /** На desktop орнамент крупнее — затемнение на всю карточку, как на /awards. */
+  @include from-desktop {
+    inset: 0;
+    width: auto;
+    height: auto;
+    background-image: linear-gradient(
+      138deg,
+      var(--fs-color-light) 15%,
+      rgb(243 242 237 / 0%) 87%
+    );
+  }
 }
 
 .body {
@@ -251,6 +271,10 @@ const {
   gap: var(--fs-space-1);
   width: 100%;
   min-width: 0;
+
+  @include from-desktop {
+    gap: var(--fs-space-2);
+  }
 }
 
 .date {
@@ -263,5 +287,14 @@ const {
   @include fs-h4;
   margin: 0;
   overflow-wrap: break-word;
+
+  /** Карточка фиксированной высоты: длинный заголовок обрезаем многоточием. */
+  @include from-desktop {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    line-clamp: 5;
+  }
 }
 </style>
