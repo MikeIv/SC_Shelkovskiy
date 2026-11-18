@@ -7,7 +7,7 @@ const { title, items } = defineProps<{
   items: PageTabPointItem[]
 }>()
 
-/** Фото из макета: в CMS картинки вкладок пока пустые. */
+/** Фото из макета: подставляется, пока у вкладки нет картинки в CMS. */
 const staticImage = {
   src: '/images/responsibility/initiative-entrance.jpg',
   alt: 'Стеклянный вход в торговый центр: двери, пандус и тактильная плитка',
@@ -74,6 +74,19 @@ function tabId(index: number): string {
 
         <!-- eslint-disable-next-line vue/no-v-html -- HTML из CMS прошёл sanitizeApiHtml: script/style сняты, из атрибутов остаётся только безопасный href -->
         <div v-if="active.html" :class="$style.html" v-html="active.html" />
+
+        <ul v-if="active.points.length" :class="$style.points">
+          <li
+            v-for="(point, index) in active.points"
+            :key="`${active.title}-${index}`"
+            :class="$style.point"
+          >
+            <span :class="$style.bullet" aria-hidden="true" />
+            <p :class="$style.pointText">
+              {{ point }}
+            </p>
+          </li>
+        </ul>
       </div>
 
       <div :class="$style.media">
@@ -93,12 +106,6 @@ function tabId(index: number): string {
 
 <style module lang="scss">
 @use 'tools' as *;
-
-/* Кроп кадра Figma: видна левая часть фото, около 69% ширины. */
-$initiative-crop-top: -22.19%;
-$initiative-crop-left: -0.13%;
-$initiative-crop-width: 144.6%;
-$initiative-crop-height: 144.3%;
 
 .root {
   display: flex;
@@ -197,6 +204,37 @@ $initiative-crop-height: 144.3%;
   }
 }
 
+.points {
+  display: flex;
+  flex-direction: column;
+  gap: rem(12);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.point {
+  display: flex;
+  gap: rem(8);
+  align-items: baseline;
+}
+
+.bullet {
+  flex-shrink: 0;
+  width: rem(8);
+  height: rem(8);
+  border-radius: 50%;
+  background-color: var(--fs-color-beige);
+  transform: translateY(rem(-2));
+}
+
+.pointText {
+  margin: 0;
+  @include fs-text-lg;
+  overflow-wrap: break-word;
+}
+
 .media {
   position: relative;
   order: -1;
@@ -220,27 +258,11 @@ $initiative-crop-height: 144.3%;
 
 .image {
   position: absolute;
-  top: $initiative-crop-top;
-  left: $initiative-crop-left;
+  inset: 0;
   display: block;
-  width: $initiative-crop-width;
-  max-width: none;
-  height: $initiative-crop-height;
-
-  @include from-tablet {
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  @include from-desktop {
-    inset: auto;
-    top: $initiative-crop-top;
-    left: $initiative-crop-left;
-    width: $initiative-crop-width;
-    height: $initiative-crop-height;
-    object-fit: fill;
-  }
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
 }
 </style>
