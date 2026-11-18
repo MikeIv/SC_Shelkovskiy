@@ -1,4 +1,8 @@
+import type { PageData, PageHeroBlock } from '#shared/types/page'
 import type { TenantsAdvantage, TenantsStat, TenantsTradeProfile } from '#shared/types/tenants'
+
+/** Заголовок страницы, пока ручка `/pages/tenants` недоступна. */
+export const tenantsPageTitle = 'Арендаторам'
 
 /** Временные данные до контракта API. */
 export const tenantsHero = {
@@ -109,3 +113,37 @@ export const tenantsTradeProfiles: TenantsTradeProfile[] = [
   { id: 'cafe', label: 'Ресторан/Кафе' },
   { id: 'entertainment', label: 'Развлечения/Услуги' },
 ]
+
+const tenantsPageHero: PageHeroBlock = {
+  title: tenantsHero.title,
+  description: tenantsHero.description,
+  image: '',
+  buttons: [{ label: tenantsHero.ctaLabel, url: tenantsHero.ctaTo }],
+  tariffs: [],
+  note: '',
+}
+
+/**
+ * Ответ `/pages/tenants`, когда ручка недоступна: первый блок остаётся на моке,
+ * остальные секции страницы статичны и от API не зависят.
+ */
+export const tenantsPageApi: PageData = {
+  slug: 'tenants',
+  title: tenantsPageTitle,
+  seo: null,
+  form: null,
+  mapRoute: null,
+  documents: [],
+  scheme: null,
+  text: null,
+  mediaTexts: [],
+  awards: null,
+  hero: tenantsPageHero,
+  tariffs: null,
+  steps: null,
+  benefits: [],
+  features: null,
+  tabsPoints: null,
+  brands: [],
+  promoCards: [],
+}

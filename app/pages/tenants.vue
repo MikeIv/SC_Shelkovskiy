@@ -3,7 +3,6 @@ import {
   tenantsAdvantageItems,
   tenantsAdvantages,
   tenantsApply,
-  tenantsHero,
   tenantsStatItems,
   tenantsStats,
   tenantsTradeProfiles,
@@ -13,15 +12,17 @@ definePageMeta({
   headerOverlay: true,
 })
 
-const pageTitle = 'Арендаторам'
+const { page } = await useTenantsPage()
 
-const breadcrumbItems = [
+const breadcrumbItems = computed(() => [
   { label: 'Главная', to: '/' },
-  { label: pageTitle },
-]
+  { label: page.value.title },
+])
 
 useSeoMeta({
-  title: pageTitle,
+  title: () => page.value.seoTitle,
+  description: () => page.value.seoDescription,
+  ogImage: () => page.value.seoOgImage,
 })
 </script>
 
@@ -33,7 +34,7 @@ useSeoMeta({
     />
 
     <TenantsHero
-      v-bind="tenantsHero"
+      v-bind="page.hero"
       :breadcrumbs="breadcrumbItems"
     />
 

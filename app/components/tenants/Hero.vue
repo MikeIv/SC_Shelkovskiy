@@ -37,7 +37,7 @@ defineProps<{
         <p :class="$style.desc">
           {{ description }}
         </p>
-        <UiButton :to="ctaTo">
+        <UiButton v-if="ctaLabel && ctaTo" :to="ctaTo">
           {{ ctaLabel }}
         </UiButton>
       </div>
