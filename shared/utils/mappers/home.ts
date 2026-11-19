@@ -199,6 +199,8 @@ export function mapFeedItem(item: unknown): NewsCardItem | undefined {
   const type = text(record.type)
   const tag = FEED_TAGS[type] ?? { tagLabel: type, tagVariant: 'other' as const }
   const source = asRecord(record.source)
+  /** Логотип издания (`source.logo`): у СМИ он заменяет название в строке источника. */
+  const sourceLogoSrc = fileUrl(source?.logo)
   const to = sitePath(record.url)
 
   return {
@@ -207,6 +209,7 @@ export function mapFeedItem(item: unknown): NewsCardItem | undefined {
     imageAlt: resolveAlt(title),
     date: feedDate(record, type),
     category: source ? text(source.name) : '',
+    ...(sourceLogoSrc ? { sourceLogoSrc } : {}),
     title,
     tagLabel: tag.tagLabel,
     tagVariant: tag.tagVariant,

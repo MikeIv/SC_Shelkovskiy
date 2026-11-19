@@ -31,7 +31,7 @@ export type NewsDetailTenant = {
 export type NewsDetailSource = {
   /** Название СМИ: блок появляется, только когда оно заполнено. */
   name: string
-  /** Поле логотипа в админке появится позже — до тех пор в плитке выводится название. */
+  /** Логотип издания из `source.logo`; без него в плитке выводится название. */
   logoSrc?: string
   /** `source_url` — ссылка на статью на сайте издания. */
   url?: string
@@ -44,8 +44,13 @@ export type NewsCardItem = {
   imageAlt: string
   /** Дата публикации или срок акции. */
   date: string
-  /** Название бренда. */
+  /** Название бренда или издания. */
   category: string
+  /**
+   * Логотип издания из `source.logo` (только у СМИ). Когда задан — в строке источника
+   * карточки выводится он, иначе `category` текстом.
+   */
+  sourceLogoSrc?: string
   /** Заголовок: до 3 строк, далее троеточие. */
   title: string
   tagLabel: string

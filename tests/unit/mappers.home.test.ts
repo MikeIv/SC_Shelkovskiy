@@ -187,6 +187,48 @@ describe('mapHomeFeed', () => {
   it('пропускает элемент без slug', () => {
     expect(mapHomeFeed([{ type: 'news', slug: '  ', title: 'Без адреса' }])).toEqual([])
   })
+
+  it('логотип издания из source.logo попадает в карточку', () => {
+    const [card] = mapHomeFeed([
+      {
+        type: 'smi',
+        slug: 'smi-1',
+        title: 'Публикация',
+        image: '/a.jpg',
+        date: '2026-06-29',
+        period: null,
+        source: {
+          kind: 'media',
+          name: 'СМИ 24 НОВОСТИ',
+          logo: ' https://stand.invalid/storage/media/logo.png ',
+        },
+        url: '/news/smi-1',
+      },
+    ])
+
+    expect(card).toMatchObject({
+      category: 'СМИ 24 НОВОСТИ',
+      sourceLogoSrc: 'https://stand.invalid/storage/media/logo.png',
+      tagVariant: 'smi',
+    })
+  })
+
+  it('без логотипа или с чужим адресом в карточке остаётся название', () => {
+    const sources = [
+      { kind: 'media', name: 'MMG', logo: null },
+      { kind: 'media', name: 'MMG', logo: '  ' },
+      { kind: 'media', name: 'MMG', logo: 'javascript:alert(1)' },
+    ]
+
+    for (const source of sources) {
+      const [card] = mapHomeFeed([
+        { type: 'smi', slug: 'smi-2', title: 'Публикация', image: null, date: null, source },
+      ])
+
+      expect(card?.category).toBe('MMG')
+      expect(card).not.toHaveProperty('sourceLogoSrc')
+    }
+  })
 })
 
 describe('mapHomeGallery', () => {

@@ -5,7 +5,7 @@ import type {
   NewsDetailTenant,
   NewsListData,
 } from '#shared/types/news'
-import { asRecord, externalUrl, sitePath, text } from '#shared/utils/apiRecord'
+import { asRecord, externalUrl, fileUrl, sitePath, text } from '#shared/utils/apiRecord'
 import { formatApiDate } from '#shared/utils/formatApiDate'
 import { formatApiPeriodRange, formatApiPeriodUntil } from '#shared/utils/formatApiPeriod'
 import { mapApiListMeta } from '#shared/utils/mapApiListMeta'
@@ -89,7 +89,7 @@ function mapTenant(value: unknown): NewsDetailTenant | undefined {
 
   const name = text(record.name)
   const slug = text(record.slug)
-  const logoSrc = text(record.logo)
+  const logoSrc = fileUrl(record.logo)
   const floor = text(record.floor)
   const mapUrl = sitePath(record.map_url) || (slug ? `/map?tenant=${encodeURIComponent(slug)}` : '')
 
@@ -114,7 +114,7 @@ function mapSource(value: unknown, sourceUrl: unknown): NewsDetailSource | undef
   const name = text(record.name)
   if (!name) return undefined
 
-  const logoSrc = text(record.logo)
+  const logoSrc = fileUrl(record.logo)
   const url = externalUrl(sourceUrl)
 
   return {

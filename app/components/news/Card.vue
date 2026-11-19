@@ -15,6 +15,10 @@ const props = withDefaults(
 const linkTarget = computed(() => props.item.to ?? getNewsDetailPath(props.item.id))
 const mediaSrc = useMediaSrc()
 const cardImage = computed(() => mediaSrc(props.item.imageSrc, 960))
+/** Логотип издания вместо названия: половинный размер хватает для сетчатки. */
+const sourceLogo = computed(() =>
+  props.item.sourceLogoSrc ? mediaSrc(props.item.sourceLogoSrc, 320) : '',
+)
 </script>
 
 <template>
@@ -44,7 +48,16 @@ const cardImage = computed(() => mediaSrc(props.item.imageSrc, 960))
       </div>
 
       <div :class="$style.copy">
-        <p :class="$style.category">{{ item.category }}</p>
+        <!-- Строка источника: логотип издания из CMS, без него — название текстом. -->
+        <img
+          v-if="sourceLogo"
+          :class="$style.categoryLogo"
+          :src="sourceLogo"
+          :alt="item.category"
+          loading="lazy"
+          decoding="async"
+        >
+        <p v-else :class="$style.category">{{ item.category }}</p>
         <h3 :class="$style.title">{{ item.title }}</h3>
       </div>
     </div>
@@ -133,6 +146,16 @@ const cardImage = computed(() => mediaSrc(props.item.imageSrc, 960))
   text-transform: uppercase;
 }
 
+/* Логотип издания в строке источника: высота соразмерна тексту `category`. */
+.categoryLogo {
+  display: block;
+  width: auto;
+  max-width: rem(160);
+  height: rem(20);
+  object-fit: contain;
+  object-position: left center;
+}
+
 .title {
   margin: 0;
   @include fs-h4;
@@ -148,6 +171,11 @@ const cardImage = computed(() => mediaSrc(props.item.imageSrc, 960))
 
   .copy {
     gap: var(--fs-space-1);
+  }
+
+  .categoryLogo {
+    max-width: rem(200);
+    height: rem(24);
   }
 
   @media (hover: hover) {
