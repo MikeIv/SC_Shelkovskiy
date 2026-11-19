@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { siteDescription, siteName, siteOgImage, siteUrl } from '~/data/siteMeta'
-import { homeLoyaltyItems } from '~/data/homeLoyaltyItems'
 import { footerContacts } from '~/utils/siteFooter'
 
 definePageMeta({
@@ -99,7 +98,7 @@ useHead(() => ({
     <div :class="$style.stack">
       <HomeNews :items="home.feed" :is-demo="homeDemo.feed" />
       <HomeBrands :rows="home.brands" :is-demo="homeDemo.brands" flush />
-      <HomeLoyalty :items="homeLoyaltyItems" flush />
+      <HomeLoyalty :items="home.promoCards" :is-demo="homeDemo.promoCards" flush />
       <HomeShopCategories :items="home.categories" :is-demo="homeDemo.categories" />
       <HomeCinema
         :items="cinemaItems"

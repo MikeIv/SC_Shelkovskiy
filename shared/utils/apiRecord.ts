@@ -22,6 +22,18 @@ export function sitePath(value: unknown): string {
 }
 
 /**
+ * Ссылка на файл из админки: путь сайта или `http(s)`. Заглушка `#`, протокол-относительный
+ * `//host` и чужие схемы (`javascript:`, `data:`) не проходят — поле считается пустым.
+ */
+export function fileUrl(value: unknown): string {
+  const url = text(value)
+  if (!url || url === '#') return ''
+  if (url.startsWith('/') && !url.startsWith('//')) return url
+  if (url.startsWith('https://') || url.startsWith('http://')) return url
+  return ''
+}
+
+/**
  * Внешняя ссылка из CMS: `http(s)` как есть, адрес без схемы получает `https`.
  * Чужие схемы (`javascript:`, `data:`, `mailto:`) и протокол-относительные `//host` не проходят.
  */

@@ -105,6 +105,8 @@ export type HomePageData = {
   brands: HomeBrandRow[]
   categories: HomeShopCategory[]
   gallery: HomeGalleryAlbum[]
+  /** Блок `promo_cards`: карточки лояльности и подарочных карт (CTA — `buttonLabel`). */
+  promoCards: HomeLoyaltyCard[]
   /** Ссылка на видео со стенда. На главной не выводится: ролика в макете нет. */
   videoUrl: string | null
 }

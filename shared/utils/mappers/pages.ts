@@ -27,7 +27,7 @@ import type {
   PageTariffsBlock,
   PageTextBlock,
 } from '#shared/types/page'
-import { asRecord, sitePath, text } from '#shared/utils/apiRecord'
+import { asRecord, fileUrl, sitePath, text } from '#shared/utils/apiRecord'
 import { mapApiSeo } from '#shared/utils/mapApiSeo'
 import { mapAwardCards } from '#shared/utils/mappers/awards'
 import { mapHomeBrands } from '#shared/utils/mappers/home'
@@ -152,7 +152,8 @@ function asItems(value: unknown): readonly unknown[] {
 
 /**
  * Карточки `promo_cards`: без картинки карточка ломает кадр (иллюстрация — половина плитки),
- * поэтому пропускается; ссылка из CMS — только путь сайта.
+ * поэтому пропускается; ссылка из CMS — только путь сайта. `button` — «Текст кнопки» из
+ * админки, пустое поле остаётся пустой строкой: текст по умолчанию выбирает экран.
  */
 function mapPromoCards(value: unknown): PagePromoCard[] {
   const items: PagePromoCard[] = []
@@ -172,6 +173,7 @@ function mapPromoCards(value: unknown): PagePromoCard[] {
       image,
       /** В блоке конструктора ссылка приходит как `link`; та же карточка на главной — `url`. */
       to: sitePath(record.link) || sitePath(record.url),
+      button: text(record.button),
     })
   }
 
@@ -567,12 +569,4 @@ function mapDocumentItems(value: unknown): PageDocument[] {
   }
 
   return items
-}
-
-function fileUrl(value: unknown): string {
-  const url = text(value)
-  if (!url || url === '#') return ''
-  if (url.startsWith('/') && !url.startsWith('//')) return url
-  if (url.startsWith('https://') || url.startsWith('http://')) return url
-  return ''
 }

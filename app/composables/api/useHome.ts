@@ -3,11 +3,12 @@ import type { ApiEnvelope } from '#shared/types/api'
 import { homeBrandRows } from '~/data/homeBrandItems'
 import { homeGalleryItems } from '~/data/homeGalleryItems'
 import { homeIntroSlides } from '~/data/homeIntroSlides'
+import { homeLoyaltyItems } from '~/data/homeLoyaltyItems'
 import { homeNewsItems } from '~/data/homeNewsItems'
 import { homeShopCategories } from '~/data/homeShopCategories'
 
 /** Разделы `/api/home`, которые могут подменяться моком по отдельности. */
-export type HomeDemoSection = 'slides' | 'feed' | 'brands' | 'categories' | 'gallery'
+export type HomeDemoSection = 'slides' | 'feed' | 'brands' | 'categories' | 'gallery' | 'promoCards'
 
 export type HomeDemoFlags = Record<HomeDemoSection, boolean>
 
@@ -46,6 +47,7 @@ function withMocks(
     brands: forceAll || isEmpty(payload?.brands),
     categories: forceAll || isEmpty(payload?.categories),
     gallery: forceAll || isEmpty(payload?.gallery),
+    promoCards: forceAll || isEmpty(payload?.promoCards),
   }
 
   return {
@@ -57,6 +59,9 @@ function withMocks(
         ? homeShopCategories
         : (payload!.categories as HomePageData['categories']),
       gallery: demo.gallery ? homeGalleryItems : (payload!.gallery as HomePageData['gallery']),
+      promoCards: demo.promoCards
+        ? homeLoyaltyItems
+        : (payload!.promoCards as HomePageData['promoCards']),
       videoUrl: payload?.videoUrl ?? null,
     },
     demo,

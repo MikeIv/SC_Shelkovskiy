@@ -67,6 +67,19 @@ export type HomeBrandItemDto = {
 }
 
 /**
+ * Карточка `data.promo_cards[]` («Программа лояльности», «Подарочные карты»).
+ * `button` — «Текст кнопки» из админки; `null` (поле пустое) — сайт подставляет свой текст.
+ */
+export type HomePromoCardDto = {
+  id: number
+  title: string | null
+  description: string | null
+  image: string | null
+  url: string | null
+  button: string | null
+}
+
+/**
  * Тело `GET /home`.
  */
 export type HomeResponseDto = {
@@ -77,5 +90,7 @@ export type HomeResponseDto = {
     categories: HomeCategoryDto[]
     gallery: HomeGalleryItemDto[]
     video_url: string | null
+    /** Раздел появился позже остальных: старые ответы стенда приходят без него. */
+    promo_cards?: HomePromoCardDto[]
   }
 }

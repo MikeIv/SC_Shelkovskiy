@@ -178,14 +178,16 @@ export type PageTabsPointsBlock = {
 
 /**
  * Карточка блока `promo_cards` («Программа лояльности» и «Подарочные карты»).
- * В админке: `title`, `description`, `image` и `link`. Раскладку и подпись кнопки
- * CMS не хранит — их выбирает экран.
+ * В админке: `title`, `description`, `image`, `link` и необязательный «Текст кнопки».
+ * Раскладку CMS не хранит — её выбирает экран, а пустой `button` закрывает текст по умолчанию.
  */
 export type PagePromoCard = {
   title: string
   description: string
   image: string
   to: string
+  /** «Текст кнопки»; пустая строка — сайт подставляет свой текст. */
+  button: string
 }
 
 /**

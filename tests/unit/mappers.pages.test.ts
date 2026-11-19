@@ -697,12 +697,14 @@ describe('mapPage', () => {
                   description: ' Привилегии ',
                   image: 'https://cdn.example/loyalty.png',
                   link: '/loyalty',
+                  button: ' Участвовать ',
                 },
                 {
                   title: 'Подарочные карты',
                   description: null,
                   image: 'https://cdn.example/gift.png',
                   url: '/gift-cards',
+                  button: null,
                 },
                 { title: 'Без картинки', description: 'Текст', image: null, link: '/x' },
                 { title: '', description: '', image: 'https://cdn.example/y.png' },
@@ -725,18 +727,21 @@ describe('mapPage', () => {
         description: 'Привилегии',
         image: 'https://cdn.example/loyalty.png',
         to: '/loyalty',
+        button: 'Участвовать',
       },
       {
         title: 'Подарочные карты',
         description: '',
         image: 'https://cdn.example/gift.png',
         to: '/gift-cards',
+        button: '',
       },
       {
         title: 'Внешняя ссылка',
         description: '',
         image: 'https://cdn.example/z.png',
         to: '',
+        button: '',
       },
     ])
   })

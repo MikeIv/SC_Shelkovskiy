@@ -16,11 +16,14 @@ export const HomeProbe = defineComponent({
         'data-feed-date': data.value.feed[0]?.date ?? '',
         'data-brands': String(data.value.brands.length),
         'data-gallery': String(data.value.gallery.length),
+        'data-promo': String(data.value.promoCards.length),
+        'data-promo-button': data.value.promoCards[0]?.buttonLabel ?? '',
         'data-fallback': String(isFallback.value),
         'data-demo-slides': String(demo.value.slides),
         'data-demo-feed': String(demo.value.feed),
         'data-demo-brands': String(demo.value.brands),
         'data-demo-gallery': String(demo.value.gallery),
+        'data-demo-promo': String(demo.value.promoCards),
       })
   },
 })

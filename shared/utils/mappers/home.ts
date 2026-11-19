@@ -3,13 +3,15 @@ import type {
   HomeBrandRow,
   HomeGalleryAlbum,
   HomeIntroSlide,
+  HomeLoyaltyCard,
   HomePageData,
 } from '#shared/types/home'
 import type { NewsCardItem, NewsTagVariant } from '#shared/types/news'
 import type { HomeResponseDto, HomeSlideDto } from '#shared/types/dto/home'
-import { asRecord, externalUrl, sitePath, text } from '#shared/utils/apiRecord'
+import { asRecord, externalUrl, fileUrl, sitePath, text } from '#shared/utils/apiRecord'
 import { formatApiDate } from '#shared/utils/formatApiDate'
 import { formatApiPeriodUntil } from '#shared/utils/formatApiPeriod'
+import { toHomeLoyaltyCard } from '#shared/utils/mappers/promoCard'
 import { resolveAlt } from '#shared/utils/resolveAlt'
 
 const FEED_TAGS: Record<string, { tagLabel: string; tagVariant: NewsTagVariant }> = {
@@ -25,8 +27,43 @@ export function mapHome(dto: HomeResponseDto): HomePageData {
     brands: mapHomeBrands(dto.data.brands),
     categories: mapHomeCategories(dto.data.categories),
     gallery: mapHomeGallery(dto.data.gallery),
+    promoCards: mapHomePromoCards(dto.data.promo_cards),
     videoUrl: text(dto.data.video_url) || null,
   }
+}
+
+/**
+ * Карточки `promo_cards` главной. Ссылка — `url` админки; карточка без картинки пропускается,
+ * иллюстрация — половина плитки. Текст кнопки приходит в `button`, при `null` — свой по варианту.
+ */
+export function mapHomePromoCards(value: unknown): HomeLoyaltyCard[] {
+  if (!Array.isArray(value)) return []
+
+  const cards: HomeLoyaltyCard[] = []
+  for (const item of value) {
+    const record = asRecord(item)
+    if (!record) continue
+
+    const title = text(record.title)
+    const description = text(record.description)
+    const image = fileUrl(record.image)
+    if ((!title && !description) || !image) continue
+
+    cards.push(
+      toHomeLoyaltyCard(
+        {
+          title,
+          description,
+          image,
+          to: sitePath(record.url),
+          button: text(record.button),
+        },
+        cards.length,
+      ),
+    )
+  }
+
+  return cards
 }
 
 export function mapHomeIntroSlides(dto: HomeResponseDto): HomeIntroSlide[] {

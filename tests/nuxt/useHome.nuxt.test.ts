@@ -31,6 +31,18 @@ describe('useHome — данные из API', () => {
         brands: [],
         categories: [],
         gallery: [],
+        promoCards: [
+          {
+            id: 'promo-0',
+            title: 'Программа лояльности',
+            description: 'Привилегии',
+            variant: 'loyalty',
+            imageSrc: '/images/home/loyalty/loyalty.png',
+            imageAlt: 'Программа лояльности',
+            buttonLabel: 'Участвовать',
+            to: '/loyalty',
+          },
+        ],
         videoUrl: null,
       },
     }))
@@ -43,10 +55,13 @@ describe('useHome — данные из API', () => {
     expect(wrapper.attributes('data-feed-date')).toBe('до 31 октября')
     expect(wrapper.attributes('data-brands')).toBe(String(homeBrandRows.length))
     expect(wrapper.attributes('data-gallery')).toBe(String(homeGalleryItems.length))
+    expect(wrapper.attributes('data-promo')).toBe('1')
+    expect(wrapper.attributes('data-promo-button')).toBe('Участвовать')
     expect(wrapper.attributes('data-fallback')).toBe('false')
     expect(wrapper.attributes('data-demo-slides')).toBe('false')
     expect(wrapper.attributes('data-demo-feed')).toBe('false')
     expect(wrapper.attributes('data-demo-brands')).toBe('true')
     expect(wrapper.attributes('data-demo-gallery')).toBe('true')
+    expect(wrapper.attributes('data-demo-promo')).toBe('false')
   })
 })

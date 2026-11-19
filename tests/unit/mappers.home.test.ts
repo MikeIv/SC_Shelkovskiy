@@ -6,6 +6,7 @@ import {
   mapHomeFeed,
   mapHomeGallery,
   mapHomeIntroSlides,
+  mapHomePromoCards,
 } from '#shared/utils/mappers/home'
 
 function homeDto(slides: unknown[]): HomeResponseDto {
@@ -355,5 +356,64 @@ describe('mapHomeCategories', () => {
 
   it('пустой список — пустой результат', () => {
     expect(mapHomeCategories([])).toEqual([])
+  })
+})
+
+describe('mapHomePromoCards', () => {
+  const loyaltyCard = {
+    id: 1,
+    title: 'Программа лояльности',
+    description: 'Привилегии',
+    image: 'https://stand.invalid/storage/promo-cards/loyalty.png',
+    url: '/loyalty',
+    button: 'Подробнее',
+  }
+
+  it('маппит карточку: вариант и alt из title, ссылка из url', () => {
+    expect(mapHomePromoCards([loyaltyCard])).toEqual([
+      {
+        id: 'promo-0',
+        title: 'Программа лояльности',
+        description: 'Привилегии',
+        variant: 'loyalty',
+        imageSrc: 'https://stand.invalid/storage/promo-cards/loyalty.png',
+        imageAlt: 'Программа лояльности',
+        buttonLabel: 'Подробнее',
+        to: '/loyalty',
+      },
+    ])
+  })
+
+  it('пустой button подставляет текст сайта по варианту', () => {
+    const cards = mapHomePromoCards([
+      { ...loyaltyCard, button: null },
+      { ...loyaltyCard, id: 2, title: 'Подарочные карты', url: '/gift-cards', button: '  ' },
+    ])
+
+    expect(cards.map((card) => [card.variant, card.buttonLabel])).toEqual([
+      ['loyalty', 'Подробнее'],
+      ['gift', 'Купить'],
+    ])
+  })
+
+  it('пропускает карточку без картинки и без текста, внешняя ссылка остаётся без `to`', () => {
+    const cards = mapHomePromoCards([
+      { ...loyaltyCard, id: 3, image: null },
+      { ...loyaltyCard, id: 4, image: 'javascript:alert(1)' },
+      { ...loyaltyCard, id: 5, title: '  ', description: '' },
+      { ...loyaltyCard, id: 6, url: 'https://example.invalid/loyalty' },
+      loyaltyCard,
+    ])
+
+    expect(cards.map((card) => card.id)).toEqual(['promo-0', 'promo-1'])
+    /** Внешняя ссылка админки ссылкой карточки не становится — раскладка остаётся подарочной. */
+    expect(cards[0]).toMatchObject({ variant: 'gift', buttonLabel: 'Подробнее' })
+    expect(cards[0]).not.toHaveProperty('to')
+    expect(cards[1]).toMatchObject({ variant: 'loyalty', to: '/loyalty' })
+  })
+
+  it('раздел не пришёл в ответе — пустой список, демо подставит страница', () => {
+    expect(mapHomePromoCards(undefined)).toEqual([])
+    expect(mapHomePromoCards({})).toEqual([])
   })
 })

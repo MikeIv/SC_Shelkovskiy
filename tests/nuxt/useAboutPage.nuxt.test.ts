@@ -40,12 +40,14 @@ const envelope = {
         description: 'Привилегии',
         image: 'https://cdn.example/loyalty.png',
         to: '/loyalty',
+        button: 'Участвовать',
       },
       {
         title: 'Подарочные карты',
         description: 'Свобода выбора',
         image: 'https://cdn.example/gift.png',
         to: '/gift-cards',
+        button: '',
       },
     ],
   },
@@ -75,7 +77,8 @@ describe('useAboutPage', () => {
     expect(wrapper.attributes('data-promo')).toBe(
       'Программа лояльности:loyalty,Подарочные карты:gift',
     )
-    expect(wrapper.attributes('data-promo-links')).toBe('Подробнее,Купить')
+    /** «Текст кнопки» из CMS перекрывает текст сайта; пустое поле даёт `Купить`. */
+    expect(wrapper.attributes('data-promo-links')).toBe('Участвовать,Купить')
     expect(wrapper.attributes('data-promo-demo')).toBe('false')
   })
 

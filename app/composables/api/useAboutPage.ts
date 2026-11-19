@@ -1,7 +1,7 @@
 import type { ApiEnvelope } from '#shared/types/api'
-import type { HomeBrandRow, HomeLoyaltyCard, HomeLoyaltyCardVariant } from '#shared/types/home'
-import type { PageData, PagePromoCard } from '#shared/types/page'
-import { resolveAlt } from '#shared/utils/resolveAlt'
+import type { HomeBrandRow, HomeLoyaltyCard } from '#shared/types/home'
+import type { PageData } from '#shared/types/page'
+import { toHomeLoyaltyCard } from '#shared/utils/mappers/promoCard'
 import { aboutLead, aboutPageApi } from '~/data/aboutPage'
 import { homeBrandRows } from '~/data/homeBrandItems'
 import { homeLoyaltyItems } from '~/data/homeLoyaltyItems'
@@ -53,32 +53,11 @@ function resolveAboutPage(api: PageData): AboutPageView {
     },
     brands: api.brands.length ? api.brands : homeBrandRows,
     brandsDemo: !api.brands.length,
-    promo: api.promoCards.length ? mapPromoCards(api.promoCards) : homeLoyaltyItems,
+    /**
+     * Карточки CMS: вариант раскладки выбирает ссылка, «Текст кнопки» перекрывает текст сайта
+     * (`toHomeLoyaltyCard`); пустой блок закрывают демо-карточки главной.
+     */
+    promo: api.promoCards.length ? api.promoCards.map(toHomeLoyaltyCard) : homeLoyaltyItems,
     promoDemo: !api.promoCards.length,
   }
-}
-
-/**
- * Карточки CMS → карточки блока лояльности. Варианта раскладки и подписи кнопки в админке
- * нет: композиция и CTA выбираются по ссылке — у программы лояльности они свои.
- */
-function mapPromoCards(cards: PagePromoCard[]): HomeLoyaltyCard[] {
-  return cards.map((card, index) => {
-    const variant: HomeLoyaltyCardVariant = isLoyaltyLink(card.to) ? 'loyalty' : 'gift'
-
-    return {
-      id: `promo-${index}`,
-      title: card.title,
-      description: card.description,
-      variant,
-      imageSrc: card.image,
-      imageAlt: resolveAlt(card.title),
-      buttonLabel: variant === 'loyalty' ? 'Подробнее' : 'Купить',
-      ...(card.to ? { to: card.to } : {}),
-    }
-  })
-}
-
-function isLoyaltyLink(to: string): boolean {
-  return /^\/loyalty(?:[/?#]|$)/.test(to)
 }
