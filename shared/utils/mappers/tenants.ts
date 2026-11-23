@@ -48,6 +48,7 @@ export function mapCatalogCard(item: unknown): CatalogCardItem | undefined {
   const status = mapStatus(record.status)
   const podium = text(record.podium)
   const tags = mapTags(record)
+  const searchTerms = parseSearchTerms(record.search_terms)
 
   return {
     id: typeof record.id === 'number' && Number.isFinite(record.id) ? String(record.id) : slug,
@@ -55,6 +56,7 @@ export function mapCatalogCard(item: unknown): CatalogCardItem | undefined {
     imageAlt: resolveAlt(title),
     category,
     title,
+    ...(searchTerms.length ? { searchTerms } : {}),
     floor,
     ...(categorySlug ? { categorySlug } : {}),
     ...(status ? { status } : {}),
@@ -175,6 +177,17 @@ function mapStatus(value: unknown): TenantStatus | undefined {
   return typeof value === 'string' && STATUSES.has(value as TenantStatus)
     ? (value as TenantStatus)
     : undefined
+}
+
+/** «Поисковые слова» из админки: свободный текст через `,`, `;` или перенос строки. */
+function parseSearchTerms(value: unknown): string[] {
+  const raw = text(value)
+  if (!raw) return []
+
+  return raw
+    .split(/[,;\n]+/)
+    .map((term) => term.trim())
+    .filter(Boolean)
 }
 
 function galleryOf(record: Record<string, unknown>): string[] {

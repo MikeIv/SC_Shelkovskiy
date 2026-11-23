@@ -5,13 +5,17 @@ import type { TenantCatalog } from '#shared/types/tenantDetail'
 export const CatalogProbe = defineComponent({
   props: {
     catalog: { type: String, required: true },
+    /** Поисковый запрос: проверяет выдачу `filteredItems` до отрисовки. */
+    query: { type: String, default: '' },
   },
   async setup(props) {
     const catalog = props.catalog as TenantCatalog
     clearNuxtData()
-    const { filteredItems, categoryOptions, showBreakfast, showBusinessLunch } =
+    const { filteredItems, categoryOptions, showBreakfast, showBusinessLunch, query } =
       useCatalogFilters(catalog)
     const store = useCatalogStore()
+
+    query.value = props.query
 
     await useCatalog(catalog)
 

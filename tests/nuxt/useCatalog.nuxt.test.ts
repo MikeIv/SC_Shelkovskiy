@@ -66,4 +66,44 @@ describe('useCatalog', () => {
     expect(wrapper.attributes('data-lunch')).toBe('false')
     expect(wrapper.attributes('data-first')).toBe('Кофе')
   })
+
+  it('находит латинский бренд кириллическим запросом без поля синонимов', async () => {
+    registerEndpoint('/api/tenants', () => ({
+      data: {
+        items: [
+          { ...apiShop, id: '1', title: 'ASKONA' },
+          { ...apiShop, id: '2', title: 'ADAMAS' },
+        ],
+        filters: { categories: [], floors: [] },
+        total: 2,
+      },
+    }))
+
+    const wrapper = await mountSuspended(CatalogProbe, {
+      props: { catalog: 'shops', query: 'аскона' },
+    })
+
+    expect(wrapper.attributes('data-count')).toBe('1')
+    expect(wrapper.attributes('data-first')).toBe('ASKONA')
+  })
+
+  it('находит бренд по поисковым словам из админки', async () => {
+    registerEndpoint('/api/tenants', () => ({
+      data: {
+        items: [
+          { ...apiShop, id: '1', title: 'ACOOLA' },
+          { ...apiShop, id: '2', title: 'ASKONA', searchTerms: ['аскона', 'матрасы'] },
+        ],
+        filters: { categories: [], floors: [] },
+        total: 2,
+      },
+    }))
+
+    const wrapper = await mountSuspended(CatalogProbe, {
+      props: { catalog: 'shops', query: 'матрасы' },
+    })
+
+    expect(wrapper.attributes('data-count')).toBe('1')
+    expect(wrapper.attributes('data-first')).toBe('ASKONA')
+  })
 })

@@ -1,9 +1,13 @@
 <script setup lang="ts">
+import { buildSearchEntry, buildSearchQuery, searchQueryScore } from '#shared/utils/searchText'
+
 export type UiSearchVariant = 'light' | 'white'
 
 export interface UiSearchOption {
   value: string
   label: string
+  /** Синонимы для поиска (перевод, опечатки): в подсказке не выводятся. */
+  keywords?: string[]
 }
 
 defineOptions({ inheritAttrs: false })
@@ -57,15 +61,25 @@ const isDisabled = computed(() => {
   return value === true || value === '' || value === 'disabled'
 })
 
+/** Записи подсказок: нормализуем один раз на список опций, а не на каждый ввод. */
+const optionEntries = computed(() =>
+  props.options.map((option) => ({
+    option,
+    entry: buildSearchEntry([option.label, ...(option.keywords ?? [])]),
+  })),
+)
+
 const suggestions = computed(() => {
-  const query = model.value.trim().toLowerCase()
+  const query = buildSearchQuery(model.value)
   if (!query) {
     return []
   }
 
-  return props.options.filter((option) =>
-    option.label.toLowerCase().includes(query),
-  )
+  return optionEntries.value
+    .map(({ option, entry }) => ({ option, score: searchQueryScore(entry, query) }))
+    .filter((hit) => hit.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .map((hit) => hit.option)
 })
 
 const activeOptionId = computed(() => {

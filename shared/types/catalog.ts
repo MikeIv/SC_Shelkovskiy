@@ -17,6 +17,11 @@ export type CatalogCardItem = {
   category: string
   /** Название бренда: mob — до 2 строк, tablet/desk — 1 строка, троеточие. */
   title: string
+  /**
+   * Поисковые слова из админки (`search_terms`): синонимы, перевод названия,
+   * характерные опечатки. Не выводятся — только ищутся.
+   */
+  searchTerms?: string[]
   floor: string
   /** До трёх тегов; необязательный блок. */
   tags?: CatalogCardTag[]

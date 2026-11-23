@@ -54,6 +54,13 @@ describe('mapCatalogCard', () => {
       '/shops/colin-s',
     )
   })
+
+  it('читает поисковые слова из админки и пропускает пустое поле', () => {
+    expect(
+      mapCatalogCard({ ...shop, search_terms: ' аскона, матрасы;\nмебель ' })?.searchTerms,
+    ).toEqual(['аскона', 'матрасы', 'мебель'])
+    expect(mapCatalogCard({ ...shop, search_terms: '  ' })).not.toHaveProperty('searchTerms')
+  })
 })
 
 describe('mapTenantFilters', () => {

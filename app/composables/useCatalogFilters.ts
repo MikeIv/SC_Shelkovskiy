@@ -2,6 +2,11 @@ import type { UiDropdownOption } from '~/components/ui/Dropdown.vue'
 import type { UiSearchOption } from '~/components/ui/Search.vue'
 import type { CatalogCardItem, CatalogCardLayout, CatalogFilterChoice } from '#shared/types/catalog'
 import type { TenantCatalog } from '#shared/types/tenantDetail'
+import type { SearchEntry } from '#shared/utils/searchText'
+import { buildSearchEntry, buildSearchQuery, searchQueryScore } from '#shared/utils/searchText'
+
+/** Пустая запись: карточки без индекса не находятся, но фильтры не падают. */
+const EMPTY_SEARCH_ENTRY: SearchEntry = { forms: [], words: [] }
 
 function buildSelectOptions(values: string[], placeholder: string): UiDropdownOption[] {
   return [{ value: '', label: placeholder }, ...values.map((value) => ({ value, label: value }))]
@@ -77,15 +82,32 @@ export function useCatalogFilters(catalog: TenantCatalog, options: UseCatalogFil
       if (seen.has(item.title)) return []
 
       seen.add(item.title)
-      return [{ value: item.id, label: item.title }]
+      return [
+        {
+          value: item.id,
+          label: item.title,
+          ...(item.searchTerms?.length ? { keywords: item.searchTerms } : {}),
+        },
+      ]
     })
   })
 
-  const filteredItems = computed(() => {
-    const normalizedQuery = query.value.trim().toLowerCase()
+  /** Записи поиска считаем один раз на список: названия не нормализуются на каждый ввод. */
+  const searchEntries = computed(
+    () =>
+      new Map(
+        source.value.map((item) => [
+          item,
+          buildSearchEntry([item.title, ...(item.searchTerms ?? [])]),
+        ]),
+      ),
+  )
 
-    return source.value.filter((item) => {
-      if (normalizedQuery && !item.title.toLowerCase().includes(normalizedQuery)) return false
+  /** Запрос разбираем один раз: транслит и слова не пересчитываются на каждую карточку. */
+  const parsedQuery = computed(() => buildSearchQuery(query.value))
+
+  const filteredItems = computed(() => {
+    const matched = source.value.filter((item) => {
       if (!matchesCategory(item, category.value)) return false
       if (floor.value && item.floor !== floor.value) return false
       if (loyaltyOnly.value && !item.tags?.includes('loyalty')) return false
@@ -95,6 +117,19 @@ export function useCatalogFilters(catalog: TenantCatalog, options: UseCatalogFil
 
       return true
     })
+
+    const activeQuery = parsedQuery.value
+    if (!activeQuery) return matched
+
+    /* «Аскона» находит ASKONA: совпадение — по нормализованному названию и синонимам. */
+    return matched
+      .map((item) => ({
+        item,
+        score: searchQueryScore(searchEntries.value.get(item) ?? EMPTY_SEARCH_ENTRY, activeQuery),
+      }))
+      .filter((hit) => hit.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map((hit) => hit.item)
   })
 
   return {
