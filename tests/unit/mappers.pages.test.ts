@@ -667,15 +667,28 @@ describe('mapPage', () => {
         id: 'top',
         direction: 'rtl',
         items: [
-          { id: 'a', name: 'Acoola', imageSrc: '/images/a.png', imageAlt: '', to: '/shops/a' },
+          {
+            id: 'a',
+            name: 'Acoola',
+            imageSrc: '/images/a.png',
+            imageAlt: '',
+            shape: 'squircle',
+            to: '/shops/a',
+          },
         ],
       },
       {
         id: 'bottom',
         direction: 'ltr',
         items: [
-          { id: 'b', name: 'Befree', imageSrc: '/images/b.png', imageAlt: '' },
-          { id: 'c', name: 'COLIN’S', imageSrc: 'https://cdn.example/c.png', imageAlt: '' },
+          { id: 'b', name: 'Befree', imageSrc: '/images/b.png', imageAlt: '', shape: 'circle' },
+          {
+            id: 'c',
+            name: 'COLIN’S',
+            imageSrc: 'https://cdn.example/c.png',
+            imageAlt: '',
+            shape: 'squircle',
+          },
         ],
       },
     ])

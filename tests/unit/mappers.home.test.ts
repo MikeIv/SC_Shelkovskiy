@@ -314,8 +314,21 @@ describe('mapHomeBrands', () => {
       name: '585*Золотой',
       imageSrc: 'https://stand.invalid/storage/585-zolotoy-logo.png',
       imageAlt: '',
+      shape: 'squircle',
       to: '/shops/585-zolotoy',
     })
+  })
+
+  it('чередует форму логотипа по позиции в ленте: прямоугольник, круг', () => {
+    const rows = mapHomeBrands(brands)
+
+    expect(rows.flatMap((row) => row.items.map((item) => item.shape))).toEqual([
+      'squircle',
+      'circle',
+      'squircle',
+      'circle',
+      'squircle',
+    ])
   })
 
   it('внешний url не становится ссылкой, а без картинки бренд пропускается', () => {
@@ -332,6 +345,7 @@ describe('mapHomeBrands', () => {
         name: 'Acoola',
         imageSrc: 'https://stand.invalid/storage/acoola-image.jpg',
         imageAlt: '',
+        shape: 'squircle',
       },
     ])
   })

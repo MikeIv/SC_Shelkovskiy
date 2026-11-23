@@ -85,9 +85,10 @@ export function mapHomeFeed(items: readonly unknown[]): NewsCardItem[] {
  * хотя схема элемента в OpenAPI не описана. В ленту идёт `image` — фото для строки, `logo`
  * остаётся фолбэком. Ссылка — `url` страницы арендатора, внешний URL ссылкой не становится.
  * В макете две строки, а API отдаёт плоский список: делим его пополам (макет: 4 + 5).
+ * Формы логотипов в контракте нет: макет чередует прямоугольник и круг по позиции в ленте.
  */
 export function mapHomeBrands(items: readonly unknown[]): HomePageData['brands'] {
-  const brands: HomeBrandItem[] = items.flatMap((item) => {
+  const entries = items.flatMap((item) => {
     const record = asRecord(item)
     if (!record) return []
 
@@ -109,6 +110,12 @@ export function mapHomeBrands(items: readonly unknown[]): HomePageData['brands']
       },
     ]
   })
+
+  /* Figma brand: 1-й логотип — прямоугольник, 2-й — круг, дальше чередование повторяется. */
+  const brands: HomeBrandItem[] = entries.map((item, index) => ({
+    ...item,
+    shape: index % 2 === 0 ? 'squircle' : 'circle',
+  }))
 
   if (brands.length === 0) return []
 

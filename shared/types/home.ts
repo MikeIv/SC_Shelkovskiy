@@ -24,7 +24,10 @@ export type HomeBrandItem = {
   name: string
   imageSrc: string
   imageAlt: string
-  /** В контракте API формы нет: элемент из API выводится как `squircle`. */
+  /**
+   * Форма логотипа. В контракте API поля нет: чередование `squircle` / `circle`
+   * задаёт `mapHomeBrands` по позиции в ленте, у мока формы прописаны явно.
+   */
   shape?: HomeBrandShape
   /** Кадрирование картинки мока; для картинки из API не задаётся. */
   imageCrop?: HomeBrandImageCrop
