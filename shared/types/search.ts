@@ -10,6 +10,8 @@ export type SearchHit = {
   /** Этаж / тип / дата — серый текст справа. */
   meta: string
   to: string
+  /** Поисковые слова арендатора из админки (`search_terms`). */
+  searchTerms?: string[]
 }
 
 /** Группа результатов по разделу. */

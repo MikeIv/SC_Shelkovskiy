@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { searchEmptyMessage, searchSite } from '~/data/searchIndex'
+import { searchEmptyMessage } from '~/data/searchIndex'
+import { buildSiteSearchIndex, searchSite } from '#shared/utils/siteSearch'
 
 const props = defineProps<{
   open: boolean
@@ -14,9 +15,12 @@ const inputRef = ref<HTMLInputElement | null>(null)
 const rootRef = ref<HTMLElement | null>(null)
 const query = ref('')
 
-const groups = computed(() => searchSite(query.value))
+/** Индекс собирается из API при первом открытии: модал ленивый, SSR не задет. */
+const { hits, pending, load } = useSiteSearch()
+const siteIndex = computed(() => buildSiteSearchIndex(hits.value))
+const groups = computed(() => searchSite(siteIndex.value, query.value))
 const isEmpty = computed(
-  () => query.value.trim().length > 0 && groups.value.length === 0,
+  () => query.value.trim().length > 0 && !pending.value && groups.value.length === 0,
 )
 
 useDialogFocus({
@@ -79,7 +83,9 @@ watch(
 
     lockScroll(true)
     bindListeners(true)
+    void load()
   },
+  { immediate: true },
 )
 
 onBeforeUnmount(() => {
@@ -138,7 +144,7 @@ onBeforeUnmount(() => {
           </button>
         </div>
 
-        <div :class="$style.body">
+        <div :class="$style.body" :aria-busy="pending || undefined">
           <p v-if="isEmpty" :class="$style.empty">
             {{ searchEmptyMessage }}
           </p>
