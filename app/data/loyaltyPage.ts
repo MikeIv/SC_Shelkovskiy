@@ -5,12 +5,50 @@ import type {
   LoyaltyPointStep,
   LoyaltyStoreLink,
 } from '#shared/types/loyalty'
+import type { PageData, PageHeroBlock } from '#shared/types/page'
 
-/** Заглушка «Скоро!»: контент страницы на согласовании у дизайнера. */
-export const loyaltySoon = {
+export const loyaltyPageTitle = 'Программа лояльности'
+
+/**
+ * Первый блок страницы в формате ответа `/pages/loyalty`: заглушка «Скоро!» на случай,
+ * когда ручка недоступна. Контент программы ниже по-прежнему на согласовании у дизайнера.
+ */
+export const loyaltySoonHero: PageHeroBlock = {
   title: 'Скоро! Программа лояльности ТРЦ «Щёлковский»',
-  note: 'Следите за новостями',
-} as const
+  description: 'Следите за новостями',
+  image: '/images/loyalty/soon-hero-desktop.jpg',
+  buttons: [],
+  tariffs: [],
+  note: '',
+}
+
+/**
+ * Портретный кадр заглушки (Figma 3384:42120): в админке у блока `hero` одно поле `image`,
+ * поэтому на мобильных остаётся картинка из макета.
+ */
+export const loyaltySoonImageMobile = '/images/loyalty/soon-hero-mobile.jpg'
+
+/** Ответ `/pages/loyalty`, когда ручка недоступна: страница остаётся на заглушке из мока. */
+export const loyaltyPageApi: PageData = {
+  slug: 'loyalty',
+  title: loyaltyPageTitle,
+  seo: null,
+  form: null,
+  mapRoute: null,
+  documents: [],
+  scheme: null,
+  text: null,
+  mediaTexts: [],
+  awards: null,
+  hero: loyaltySoonHero,
+  tariffs: null,
+  steps: null,
+  benefits: [],
+  features: null,
+  tabsPoints: null,
+  brands: [],
+  promoCards: [],
+}
 
 /** Временные данные до контракта API. */
 export const loyaltyStoreLinks: LoyaltyStoreLink[] = [

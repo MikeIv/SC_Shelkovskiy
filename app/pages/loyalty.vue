@@ -23,12 +23,14 @@ definePageMeta({
   headerVariant: 'black',
 })
 
+const { page } = await useLoyaltyPage()
+
 const layout = useLayoutStore()
 
 /**
  * Контент страницы согласовывает дизайнер (Figma 3384:42120 / 3384:42130 / 3384:42110) —
- * показываем заглушку «Скоро!». Блоки ниже не удалены: после утверждения поставить
- * флаг в `true` и убрать ветку заглушки.
+ * показываем заглушку «Скоро!» из первого блока CMS. Блоки ниже не удалены: после
+ * утверждения поставить флаг в `true` и убрать ветку заглушки.
  */
 const contentApproved = false
 
@@ -41,21 +43,22 @@ const storeLinks = computed(() =>
   }),
 )
 
-const pageTitle = 'Программа лояльности'
-
-const breadcrumbItems = [
+const breadcrumbItems = computed(() => [
   { label: 'Главная', to: '/' },
-  { label: pageTitle },
-]
+  { label: page.value.title },
+])
 
 useSeoMeta({
-  title: pageTitle,
+  title: () => page.value.seoTitle,
+  description: () => page.value.seoDescription,
+  ogImage: () => page.value.seoOgImage,
 })
 </script>
 
 <template>
   <LoyaltySoon
     v-if="!contentApproved"
+    v-bind="page.hero"
     :breadcrumbs="breadcrumbItems"
   />
 

@@ -1,22 +1,52 @@
 <script setup lang="ts">
 import type { UiBreadcrumbItem } from '~/components/ui/Breadcrumbs.vue'
-import { loyaltySoon } from '~/data/loyaltyPage'
 
-const { breadcrumbs } = defineProps<{
+const {
+  title,
+  description,
+  imageSrc,
+  imageSrcMobile,
+  ctaLabel,
+  ctaTo,
+  breadcrumbs,
+} = defineProps<{
+  title: string
+  description: string
+  imageSrc: string
+  imageSrcMobile: string
+  ctaLabel: string
+  ctaTo: string
   breadcrumbs: UiBreadcrumbItem[]
 }>()
 </script>
 
 <template>
   <section :class="$style.root" aria-labelledby="loyalty-soon-title">
+    <!-- 768px — планшет из `from-tablet`: в админке одна картинка, на мобильных кадр макета. -->
+    <picture :class="$style.media" aria-hidden="true">
+      <source media="(min-width: 768px)" :srcset="imageSrc">
+      <img
+        :class="$style.image"
+        :src="imageSrcMobile"
+        alt=""
+        width="750"
+        height="1500"
+        decoding="async"
+        fetchpriority="high"
+      >
+    </picture>
+
     <div :class="$style.chrome">
       <UiBreadcrumbs :items="breadcrumbs" />
 
       <div :class="$style.copy">
         <h1 id="loyalty-soon-title" :class="$style.title">
-          {{ loyaltySoon.title }}
+          {{ title }}
         </h1>
-        <p :class="$style.note">{{ loyaltySoon.note }}</p>
+        <p v-if="description" :class="$style.note">{{ description }}</p>
+        <UiButton v-if="ctaLabel && ctaTo" :class="$style.cta" :to="ctaTo">
+          {{ ctaLabel }}
+        </UiButton>
       </div>
     </div>
   </section>
@@ -26,22 +56,15 @@ const { breadcrumbs } = defineProps<{
 @use 'tools' as *;
 
 .root {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-height: rem(750);
   color: var(--fs-color-black);
   background-color: var(--fs-color-beige);
-  background-image: url('/images/loyalty/soon-hero-mobile.jpg');
-  background-position: center;
-  background-size: cover;
-  background-repeat: no-repeat;
   overflow: clip;
   border-end-start-radius: rem(32);
   border-end-end-radius: rem(32);
-
-  @include from-tablet {
-    background-image: url('/images/loyalty/soon-hero-desktop.jpg');
-  }
 
   @include from-desktop {
     min-height: rem(900);
@@ -50,7 +73,22 @@ const { breadcrumbs } = defineProps<{
   }
 }
 
+.media {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .chrome {
+  position: relative;
+  z-index: z('default');
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -73,6 +111,7 @@ const { breadcrumbs } = defineProps<{
   display: flex;
   flex-direction: column;
   gap: var(--fs-space-2);
+  align-items: flex-start;
   max-width: rem(1259);
 }
 
@@ -83,7 +122,14 @@ const { breadcrumbs } = defineProps<{
 }
 
 .note {
+  max-width: rem(1022);
   margin: 0;
+  overflow-wrap: break-word;
   @include fs-text;
+}
+
+/** На бежевом фото кнопка того же цвета растворяется: у CTA заглушки своя подложка. */
+.copy .cta {
+  background-color: var(--fs-color-white);
 }
 </style>
