@@ -49,6 +49,7 @@
     "pnpm": ">=11"
   },
   "devDependencies": {
+    "@nuxt/devtools": "^3.4.4",
     "@nuxt/eslint": "^1.15.2",
     "@nuxt/test-utils": "^4.4.0",
     "@playwright/test": "^1.64.0",
