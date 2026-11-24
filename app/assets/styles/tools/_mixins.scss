@@ -26,6 +26,36 @@
   }
 }
 
+/**
+ * Первый блок-баннер: высота кадра из макета, но не выше видимой области — на окнах
+ * ниже кадра секция ужимается под вьюпорт, а не срезает контент под собой. Шапка
+ * наложена на баннер, поэтому `min-height`, а не `height`: длинный заголовок растит
+ * блок. `vh` — фолбэк браузерам без `svh`.
+ *
+ * `$mobile` не задан — на узких экранах высоту держит контент (так у героев
+ * с декоративной подложкой). `$offset` — что вычесть из вьюпорта: баннер под обычной
+ * (не наложенной) шапкой обязан влезть в оставшуюся высоту.
+ */
+@mixin fs-banner-height($desktop, $mobile: null, $offset: null) {
+  $fallback-viewport: 100vh;
+  $viewport: 100svh;
+
+  @if $offset {
+    $fallback-viewport: calc(100vh - #{$offset});
+    $viewport: calc(100svh - #{$offset});
+  }
+
+  @if $mobile {
+    min-height: min(#{rem($mobile)}, #{$fallback-viewport});
+    min-height: min(#{rem($mobile)}, #{$viewport});
+  }
+
+  @include from-desktop {
+    min-height: min(#{rem($desktop)}, #{$fallback-viewport});
+    min-height: min(#{rem($desktop)}, #{$viewport});
+  }
+}
+
 @mixin fs-grid {
   display: grid;
   grid-template-columns: var(--fs-grid-template);

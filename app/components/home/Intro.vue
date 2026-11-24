@@ -229,12 +229,7 @@ onUnmounted(() => {
   position: relative;
   display: flex;
   flex-direction: column;
-
-  /* Кап по наименьшей видимой области: шапка наложена, хром снизу в кадре.
-     `min-height`, а не `height` — длинный заголовок растит блок, а не уходит
-     под `overflow: clip`. `vh` — фолбэк для браузеров без `svh`. */
-  min-height: min(#{rem(750)}, 100vh);
-  min-height: min(#{rem(750)}, 100svh);
+  @include fs-banner-height($desktop: 900, $mobile: 750);
   color: var(--fs-color-white);
   background-color: var(--fs-color-black);
   overflow: clip;
@@ -242,8 +237,6 @@ onUnmounted(() => {
   border-end-end-radius: var(--fs-radius-3xl);
 
   @include from-desktop {
-    min-height: min(#{rem(900)}, 100vh);
-    min-height: min(#{rem(900)}, 100svh);
     border-end-start-radius: var(--fs-radius-4xl);
     border-end-end-radius: var(--fs-radius-4xl);
   }

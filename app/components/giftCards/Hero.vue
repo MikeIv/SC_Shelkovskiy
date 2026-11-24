@@ -126,10 +126,11 @@ const {
     var(--fs-grid-margin),
     calc((100% - var(--fs-grid-content-max)) / 2)
   );
+  /* Высота кадра макета, но не выше вьюпорта под обычной шапкой: см. `fs-banner-height`. */
+  @include fs-banner-height($desktop: 780, $offset: var(--fs-header-height));
 
   @include from-desktop {
     gap: var(--fs-space-5);
-    min-height: rem(780);
     padding-top: var(--fs-space-5);
     padding-bottom: rem(100);
   }

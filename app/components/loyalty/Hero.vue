@@ -130,10 +130,10 @@ const {
     var(--fs-grid-margin),
     calc((100% - var(--fs-grid-content-max)) / 2)
   );
+  @include fs-banner-height($desktop: 780);
 
   @include from-desktop {
     gap: var(--fs-space-5);
-    min-height: rem(780);
     padding-top: var(--fs-space-5);
     padding-bottom: rem(100);
   }

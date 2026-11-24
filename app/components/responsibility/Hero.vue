@@ -38,7 +38,7 @@ const { title, imageSrc, imageAlt, breadcrumbs } = defineProps<{
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: rem(750);
+  @include fs-banner-height($desktop: 900, $mobile: 750);
   color: var(--fs-color-white);
   background-color: var(--fs-color-black);
   overflow: clip;
@@ -46,7 +46,6 @@ const { title, imageSrc, imageAlt, breadcrumbs } = defineProps<{
   border-end-end-radius: var(--fs-radius-3xl);
 
   @include from-desktop {
-    min-height: rem(900);
     border-end-start-radius: var(--fs-radius-4xl);
     border-end-end-radius: var(--fs-radius-4xl);
   }

@@ -52,7 +52,7 @@ defineProps<{
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: rem(750);
+  @include fs-banner-height($desktop: 900, $mobile: 750);
   color: var(--fs-color-white);
   background-color: var(--fs-color-black);
   overflow: clip;
@@ -60,7 +60,6 @@ defineProps<{
   border-end-end-radius: rem(32);
 
   @include from-desktop {
-    min-height: rem(900);
     border-end-start-radius: rem(60);
     border-end-end-radius: rem(60);
   }
