@@ -11,7 +11,11 @@ import SchemeContent from '~/components/scheme/Content.vue'
 const routeQuery = vi.hoisted(() => ({ value: {} as Record<string, string> }))
 const tenantState = vi.hoisted(() => ({ items: null as Ref<CatalogCardItem[]> | null }))
 
-mockNuxtImport('useRoute', () => () => ({ query: routeQuery.value }))
+/**
+ * Только `query` подменяем: с Nuxt 4.7 статичный `<NuxtLink>` в client-бандле резолвится
+ * через `route.matched`, и усечённый роут роняет рендер (`matched is not iterable`).
+ */
+mockNuxtImport('useRoute', (original) => () => ({ ...original(), query: routeQuery.value }))
 mockNuxtImport('useMapTenants', () => () => {
   tenantState.items ??= ref<CatalogCardItem[]>([])
   return { items: tenantState.items }
