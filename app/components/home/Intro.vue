@@ -338,6 +338,7 @@ onUnmounted(() => {
 .dim {
   position: absolute;
   inset: 0;
+  z-index: z('default');
   background-color: rgb(0 0 0 / 40%);
   pointer-events: none;
 }
