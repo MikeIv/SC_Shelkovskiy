@@ -146,4 +146,12 @@ describe('components/home/Intro', () => {
     expect(wrapper.find('h2 a').exists()).toBe(false)
     expect(wrapper.find('h2').text()).toBe('Второй слайд')
   })
+
+  it('theme light включает тёмный хром слайда', async () => {
+    const wrapper = await mountIntro([{ ...slides[0]!, theme: 'light' }, slides[1]!])
+    const section = wrapper.find('section')
+
+    expect(section.attributes('data-banner-theme')).toBe('light')
+    expect(section.find('button[data-variant="black"]').exists()).toBe(true)
+  })
 })

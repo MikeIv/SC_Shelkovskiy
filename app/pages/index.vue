@@ -4,10 +4,15 @@ import { footerContacts } from '~/utils/siteFooter'
 
 definePageMeta({
   headerOverlay: true,
+  middleware: 'home-intro-banner',
 })
 
 const layout = useLayoutStore()
-const { data: home, demo: homeDemo } = await useHome()
+const { data: home, demo: homeDemo } = await ensureHomeDataLoaded()
+const { setHomeIntroSlides, resetHomeIntroBanner } = useHomeIntroBannerTheme()
+
+watch(() => home.value.slides, setHomeIntroSlides)
+onBeforeUnmount(resetHomeIntroBanner)
 const {
   items: cinemaItems,
   cityId: cinemaCityId,

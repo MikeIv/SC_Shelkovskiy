@@ -1,3 +1,5 @@
+import type { HomeIntroBannerTheme } from '#shared/types/home'
+
 /** Слайд `GET /home`. */
 export type HomeSlideDto = {
   id: number
@@ -7,6 +9,8 @@ export type HomeSlideDto = {
   image_mobile: string | null
   video: string | null
   url: string | null
+  /** «Фон баннера»: светлый / тёмный; `null` — не выбрано в админке. */
+  theme?: HomeIntroBannerTheme | null
 }
 
 /**

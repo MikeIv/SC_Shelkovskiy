@@ -11,6 +11,7 @@ import type { HomeResponseDto, HomeSlideDto } from '#shared/types/dto/home'
 import { asRecord, externalUrl, fileUrl, sitePath, text } from '#shared/utils/apiRecord'
 import { formatApiDate } from '#shared/utils/formatApiDate'
 import { formatApiPeriodUntil } from '#shared/utils/formatApiPeriod'
+import { parseHomeIntroBannerTheme } from '#shared/utils/homeIntroBannerTheme'
 import { toHomeLoyaltyCard } from '#shared/utils/mappers/promoCard'
 import { resolveAlt } from '#shared/utils/resolveAlt'
 
@@ -182,6 +183,7 @@ function mapHomeIntroSlide(slide: HomeSlideDto): HomeIntroSlide | undefined {
   const path = sitePath(slide.url)
   const external = path ? '' : externalUrl(slide.url)
   const to = path || external
+  const theme = parseHomeIntroBannerTheme(slide.theme)
 
   return {
     id: String(slide.id),
@@ -190,6 +192,7 @@ function mapHomeIntroSlide(slide: HomeSlideDto): HomeIntroSlide | undefined {
     imageSrc,
     ...(imageSrcMobile ? { imageSrcMobile } : {}),
     imageAlt: resolveAlt(title),
+    ...(theme ? { theme } : {}),
     ...(to ? { to } : {}),
     ...(external ? { external: true } : {}),
   }

@@ -1,21 +1,24 @@
 <script setup lang="ts">
+import { headerVariantForIntroBanner } from '#shared/utils/homeIntroBannerTheme'
 import { siteNavItems, siteNavPatternDesktopSide, type SiteNavPath } from '~/utils/siteNav'
 
 const route = useRoute()
+const { bannerTheme } = useHomeIntroBannerTheme()
 
 const headerOverlay = computed(() => Boolean(route.meta.headerOverlay))
 
-/** Цвет шапки: meta перекрывает дефолт — под светлым первым экраном нужен чёрный. */
-function resolveHeaderVariant(): 'white' | 'black' {
+const headerVariant = computed((): 'white' | 'black' => {
   const fromMeta = route.meta.headerVariant
   if (fromMeta === 'white' || fromMeta === 'black') {
     return fromMeta
   }
 
-  return headerOverlay.value ? 'white' : 'black'
-}
+  if (route.path === '/' && headerOverlay.value) {
+    return headerVariantForIntroBanner(bannerTheme.value)
+  }
 
-const headerVariant = computed(resolveHeaderVariant)
+  return headerOverlay.value ? 'white' : 'black'
+})
 
 function isSiteNavPath(path: string): path is SiteNavPath {
   return siteNavItems.some((item) => item.to === path)

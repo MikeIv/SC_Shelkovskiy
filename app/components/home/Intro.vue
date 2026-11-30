@@ -20,6 +20,8 @@ const { slides, isDemo = false } = defineProps<{
   isDemo?: boolean
 }>()
 
+const { setHomeIntroSlideIndex } = useHomeIntroBannerTheme()
+
 /** Кадр слайда: `srcset`/`sizes` из ipx, без зашитых размеров. */
 type IntroFrameImage = {
   src: string
@@ -43,6 +45,8 @@ const current = computed(() => slides[index.value])
 const total = computed(() => slides.length)
 const frames = computed<IntroFrame[]>(() => slides.map(introFrame))
 const canCycle = computed(() => total.value > 1)
+const lightBanner = computed(() => current.value?.theme === 'light')
+const arrowVariant = computed(() => (lightBanner.value ? 'black' : 'light'))
 
 /** Заголовок — ссылка на целевую страницу из админки; без `to` остаётся текстом. */
 const titleTag = computed(() => {
@@ -110,6 +114,12 @@ function frameImage(source: string): IntroFrameImage {
   }
 }
 
+watch(
+  index,
+  (value) => setHomeIntroSlideIndex(value),
+  { immediate: true },
+)
+
 function introFrame(slide: HomeIntroSlide): IntroFrame {
   if (!slide.imageSrcMobile) {
     return { slide, image: frameImage(slide.imageSrc) }
@@ -136,6 +146,7 @@ onUnmounted(() => {
   <section
     v-if="current"
     :class="$style.root"
+    :data-banner-theme="lightBanner ? 'light' : undefined"
     aria-roledescription="carousel"
     aria-label="Главный слайдер"
   >
@@ -199,7 +210,7 @@ onUnmounted(() => {
       </div>
 
       <div v-if="canCycle" :class="$style.nav">
-        <UiButtonArrow variant="light" direction="left" @click="prev">
+        <UiButtonArrow :variant="arrowVariant" direction="left" @click="prev">
           Предыдущий слайд
         </UiButtonArrow>
         <p :class="$style.counter" aria-live="polite">
@@ -214,7 +225,7 @@ onUnmounted(() => {
         >
           {{ userPaused ? 'Запустить слайдер' : 'Пауза слайдера' }}
         </button>
-        <UiButtonArrow variant="light" direction="right" @click="next">
+        <UiButtonArrow :variant="arrowVariant" direction="right" @click="next">
           Следующий слайд
         </UiButtonArrow>
       </div>
@@ -239,6 +250,45 @@ onUnmounted(() => {
   @include from-desktop {
     border-end-start-radius: var(--fs-radius-4xl);
     border-end-end-radius: var(--fs-radius-4xl);
+  }
+
+  &[data-banner-theme='light'] {
+    color: var(--fs-color-black);
+    background-color: var(--fs-color-white);
+
+    /* Скрим снимаем только потому, что «Светлый фон» в админке ставят на реально светлый кадр:
+       чёрный текст и элементы ложатся на фото без подложки. */
+    .dim {
+      display: none;
+    }
+
+    .titleLink {
+      &:focus-visible {
+        outline-color: var(--fs-color-black);
+      }
+    }
+
+    .progress {
+      background-color: rgb(0 0 0 / 20%);
+    }
+
+    .fill {
+      background-color: var(--fs-color-black);
+    }
+
+    .pause {
+      color: var(--fs-color-black);
+
+      &:focus-visible {
+        outline-color: var(--fs-color-black);
+      }
+    }
+
+    .total {
+      @include from-desktop {
+        color: var(--fs-color-gray);
+      }
+    }
   }
 }
 
@@ -355,6 +405,10 @@ onUnmounted(() => {
 @media (hover: hover) {
   .titleLink:hover {
     color: color-mix(in srgb, var(--fs-color-white) 85%, var(--fs-color-black));
+  }
+
+  .root[data-banner-theme='light'] .titleLink:hover {
+    color: color-mix(in srgb, var(--fs-color-black) 85%, var(--fs-color-white));
   }
 }
 

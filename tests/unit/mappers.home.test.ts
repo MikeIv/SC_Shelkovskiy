@@ -105,6 +105,16 @@ describe('mapHomeIntroSlides', () => {
     expect(slide.id).toBe('7')
     expect(typeof slide.id).toBe('string')
   })
+
+  it('theme light и dark попадают в UI-тип, null — поле не добавляется', () => {
+    const [lightSlide] = mapHomeIntroSlides(homeDto([{ ...fullSlide, theme: 'light' }]))
+    const [darkSlide] = mapHomeIntroSlides(homeDto([{ ...fullSlide, id: 2, theme: 'dark' }]))
+    const [unsetSlide] = mapHomeIntroSlides(homeDto([{ ...fullSlide, id: 3, theme: null }]))
+
+    expect(lightSlide?.theme).toBe('light')
+    expect(darkSlide?.theme).toBe('dark')
+    expect(unsetSlide).not.toHaveProperty('theme')
+  })
 })
 
 describe('mapHomeFeed', () => {

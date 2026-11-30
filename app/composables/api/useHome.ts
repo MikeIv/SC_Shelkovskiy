@@ -71,3 +71,16 @@ function withMocks(
 function isEmpty<T>(items: T[] | undefined): boolean {
   return !items || items.length === 0
 }
+
+/** Дождаться ответа `/api/home` (middleware главной, SSR шапки). */
+export async function ensureHomeDataLoaded() {
+  const home = useHome()
+
+  if (home.pending.value) {
+    // Без `defer` dedupe у `useAsyncData` по умолчанию `cancel`: refresh оборвал бы
+    // уже идущий запрос и поднял второй к `/api/home` на каждый рендер главной.
+    await home.refresh({ dedupe: 'defer' })
+  }
+
+  return home
+}
