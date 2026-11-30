@@ -45,7 +45,9 @@ const current = computed(() => slides[index.value])
 const total = computed(() => slides.length)
 const frames = computed<IntroFrame[]>(() => slides.map(introFrame))
 const canCycle = computed(() => total.value > 1)
-const lightBanner = computed(() => current.value?.theme === 'light')
+const bannerTheme = computed(() => current.value?.theme)
+const lightBanner = computed(() => bannerTheme.value === 'light')
+const mixBanner = computed(() => bannerTheme.value === 'mix')
 const arrowVariant = computed(() => (lightBanner.value ? 'black' : 'light'))
 
 /** Заголовок — ссылка на целевую страницу из админки; без `to` остаётся текстом. */
@@ -146,7 +148,7 @@ onUnmounted(() => {
   <section
     v-if="current"
     :class="$style.root"
-    :data-banner-theme="lightBanner ? 'light' : undefined"
+    :data-banner-theme="bannerTheme"
     aria-roledescription="carousel"
     aria-label="Главный слайдер"
   >
@@ -178,6 +180,7 @@ onUnmounted(() => {
         </picture>
       </div>
       <div :class="$style.dim" aria-hidden="true" />
+      <div v-if="mixBanner" :class="$style.headerDim" aria-hidden="true" />
     </div>
 
     <UiDemoDataBadge v-if="isDemo" :class="$style.demo" />
@@ -290,6 +293,17 @@ onUnmounted(() => {
       }
     }
   }
+
+  &[data-banner-theme='mix'] {
+    .dim {
+      background-color: transparent;
+      background-image: linear-gradient(
+        to top,
+        rgb(0 0 0 / 50%) 34.7%,
+        rgb(0 0 0 / 0%) 100%
+      );
+    }
+  }
 }
 
 /* Ниже шапки, чтобы не перекрывать логотип и меню. */
@@ -340,6 +354,22 @@ onUnmounted(() => {
   inset: 0;
   z-index: z('default');
   background-color: rgb(0 0 0 / 40%);
+  pointer-events: none;
+}
+
+/* Смешанный баннер: нижний скрим затеняет только низ — у шапки свой, на её высоту. */
+.headerDim {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: z('default');
+  width: 100%;
+  height: var(--fs-header-height);
+  background-image: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 40%),
+    rgb(0 0 0 / 0%)
+  );
   pointer-events: none;
 }
 

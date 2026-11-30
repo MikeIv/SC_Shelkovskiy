@@ -111,6 +111,14 @@ describe('home intro banner — шапка по теме баннера', () => 
     expect(wrapper.find('header').attributes('data-variant')).toBe('white')
   })
 
+  it('смешанный баннер: шапка остаётся white', async () => {
+    stubHomeApi('light')
+
+    const wrapper = await mountLayoutWithBanner(toHome, 'mix')
+
+    expect(wrapper.find('header').attributes('data-variant')).toBe('white')
+  })
+
   it('вне главной светлый баннер не меняет шапку', async () => {
     stubHomeApi('light')
 

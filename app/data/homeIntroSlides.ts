@@ -4,6 +4,7 @@ import type { HomeIntroSlide } from '#shared/types/home'
 export const homeIntroSlides: HomeIntroSlide[] = [
   {
     id: 'mermaid',
+    theme: 'mix',
     title: 'Интерактивный спектакль «Русалочка. Тайна морских глубин»',
     description:
       '18 июля на 0 этаже ТРЦ «Щёлковский» юных гостей ждёт настоящее путешествие в подводное царство',

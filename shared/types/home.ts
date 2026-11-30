@@ -1,7 +1,10 @@
 import type { NewsCardItem } from '#shared/types/news'
 
-/** «Фон баннера» в админке: светлый / тёмный кадр; без значения — дефолтный тёмный хром. */
-export type HomeIntroBannerTheme = 'light' | 'dark'
+/**
+ * «Фон баннера» в админке: светлый / тёмный кадр или смешанный — светлый кадр с затенением.
+ * Без значения — дефолтный тёмный хром.
+ */
+export type HomeIntroBannerTheme = 'light' | 'dark' | 'mix'
 
 export type HomeIntroSlide = {
   id: string

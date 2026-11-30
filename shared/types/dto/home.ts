@@ -9,7 +9,7 @@ export type HomeSlideDto = {
   image_mobile: string | null
   video: string | null
   url: string | null
-  /** «Фон баннера»: светлый / тёмный; `null` — не выбрано в админке. */
+  /** «Фон баннера»: светлый / тёмный / смешанный; `null` — не выбрано в админке. */
   theme?: HomeIntroBannerTheme | null
 }
 

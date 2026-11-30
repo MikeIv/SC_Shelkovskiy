@@ -1,6 +1,9 @@
 import type { HomeIntroBannerTheme } from '#shared/types/home'
 
-/** Тема слайда из админки → вариант шапки поверх баннера (инверсия контраста). */
+/**
+ * Тема слайда из админки → вариант шапки поверх баннера (инверсия контраста):
+ * светлый кадр — чёрная шапка, тёмный и смешанный — белая.
+ */
 export function headerVariantForIntroBanner(
   theme: HomeIntroBannerTheme | null | undefined,
 ): 'white' | 'black' {
@@ -8,7 +11,7 @@ export function headerVariantForIntroBanner(
 }
 
 export function parseHomeIntroBannerTheme(value: unknown): HomeIntroBannerTheme | undefined {
-  if (value === 'light' || value === 'dark') {
+  if (value === 'light' || value === 'dark' || value === 'mix') {
     return value
   }
 
