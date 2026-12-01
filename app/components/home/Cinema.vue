@@ -3,14 +3,11 @@ import type { HomeCinemaFilm } from '#shared/types/home'
 
 const {
   items,
-  cityId = null,
   placeId = null,
   isDemo = false,
 } = defineProps<{
   items: HomeCinemaFilm[]
-  /** id города Афиши — нужен её виджету покупки. */
-  cityId?: string | null
-  /** id площадки Афиши — фильтр расписания в виджете. */
+  /** id площадки Афиши — фильтр расписания в виджете («Смотреть все»). */
   placeId?: string | null
   /** Раздел подставлен из мока — ярлык «Демо-данные». */
   isDemo?: boolean
@@ -96,9 +93,12 @@ async function onShowAll() {
             :class="$style.slide"
           >
             <HomeCinemaCard
-              v-bind="item"
-              :city-id="cityId"
-              :place-id="placeId"
+              :id="item.id"
+              :title="item.title"
+              :genres="item.genres"
+              :poster-src="item.posterSrc"
+              :poster-alt="item.posterAlt"
+              :age-rating="item.ageRating"
             />
           </li>
         </ul>

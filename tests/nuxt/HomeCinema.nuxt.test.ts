@@ -44,22 +44,18 @@ describe('HomeCinema', () => {
     expect(wrapper.text()).toContain('Смотреть все')
   })
 
-  it('карточка без продажи показывает «Билеты скоро»', async () => {
-    const wrapper = await mountSuspended(HomeCinema, {
-      props: { items: homeCinemaItems },
-    })
-
-    expect(wrapper.text()).toContain('Билеты скоро')
-  })
-
-  it('в карточке показывает ближайший сеанс и цену с разрядами', async () => {
+  it('карточка по новому макету: без кнопки покупки, цены и времени сеанса', async () => {
     const [mock] = homeCinemaItems
     const wrapper = await mountSuspended(HomeCinema, {
       props: {
-        items: [{ ...mock!, sessionTime: '11:25', priceFrom: 1200 }],
+        items: [{ ...mock!, sessionTime: '22:45', priceFrom: 610, onSale: true }],
       },
     })
 
-    expect(wrapper.text()).toContain('11:25 · от 1 200 ₽')
+    expect(wrapper.text()).not.toContain('Купить билет')
+    expect(wrapper.text()).not.toContain('Билеты скоро')
+    expect(wrapper.text()).not.toContain('22:45')
+    expect(wrapper.text()).not.toContain('₽')
+    expect(wrapper.find('article button').exists()).toBe(false)
   })
 })

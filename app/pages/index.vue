@@ -15,7 +15,6 @@ watch(() => home.value.slides, setHomeIntroSlides)
 onBeforeUnmount(resetHomeIntroBanner)
 const {
   items: cinemaItems,
-  cityId: cinemaCityId,
   placeId: cinemaPlaceId,
   isDemo: cinemaDemo,
 } = useCinema()
@@ -107,7 +106,6 @@ useHead(() => ({
       <HomeShopCategories :items="home.categories" :is-demo="homeDemo.categories" />
       <HomeCinema
         :items="cinemaItems"
-        :city-id="cinemaCityId"
         :place-id="cinemaPlaceId"
         :is-demo="cinemaDemo"
       />
