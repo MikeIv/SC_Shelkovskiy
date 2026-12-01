@@ -6,6 +6,7 @@ import type {
   PageHeroBlock,
   PageMediaTextBlock,
   PageSchemeBlock,
+  PageStepsBlock,
   PageTariffsBlock,
 } from '#shared/types/page'
 import { parkingInfo, parkingPageApi } from '~/data/parkingPage'
@@ -29,6 +30,7 @@ export type ParkingPageView = {
   scheme: PageSchemeBlock | null
   mediaTexts: PageMediaTextBlock[]
   tariffs: PageTariffsBlock | null
+  steps: PageStepsBlock | null
   benefits: PageBenefitsBlock[]
   seoTitle: string
   seoDescription: string | undefined
@@ -66,6 +68,7 @@ function resolveParkingPage(api: PageData): ParkingPageView {
     /** Блок «картинка и текст» без картинки не выводится: картинка в нём — половина секции. */
     mediaTexts: api.mediaTexts.filter((block) => block.image !== ''),
     tariffs: api.tariffs,
+    steps: api.steps,
     benefits: api.benefits,
     seoTitle: api.seo?.title || title,
     seoDescription: api.seo?.description || undefined,

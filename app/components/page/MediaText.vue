@@ -2,19 +2,30 @@
 import type { PageMediaTextPosition } from '#shared/types/page'
 import { resolveAlt } from '#shared/utils/resolveAlt'
 
-const { title, html, image, imagePosition } = defineProps<{
+const {
+  title,
+  html,
+  image,
+  imagePosition,
+  variant = 'default',
+} = defineProps<{
   title: string
   /** HTML из CMS: маппер отдаёт его после `sanitizeApiHtml`. */
   html: string
   image: string
   imagePosition: PageMediaTextPosition
+  variant?: 'default' | 'card'
 }>()
 
 const imageAlt = computed(() => resolveAlt(title))
 </script>
 
 <template>
-  <section :class="$style.root" :data-position="imagePosition">
+  <section
+    :class="[$style.root, variant === 'card' ? $style.card : undefined]"
+    :data-position="imagePosition"
+    :data-variant="variant"
+  >
     <div :class="$style.media">
       <img
         :class="$style.image"
@@ -116,5 +127,59 @@ const imageAlt = computed(() => resolveAlt(title))
       margin-top: var(--fs-space-2);
     }
   }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-radius: rem(32);
+  background-color: var(--fs-color-light);
+  overflow: clip;
+
+  @include from-desktop {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+}
+
+.card .media {
+  width: 100%;
+  max-width: none;
+
+  @include from-desktop {
+    grid-row: auto;
+    grid-column: auto;
+  }
+}
+
+.card .image {
+  aspect-ratio: 343 / 215;
+  border-radius: rem(32);
+
+  @include from-desktop {
+    aspect-ratio: 636 / 400;
+    border-radius: rem(32) rem(32) 0 0;
+  }
+}
+
+.card .content {
+  gap: var(--fs-space-2);
+  padding: rem(24) var(--fs-space-2);
+
+  @include from-desktop {
+    grid-row: auto;
+    grid-column: auto;
+    padding: rem(40);
+  }
+}
+
+.card .title {
+  @include fs-h2;
+}
+
+.card .html {
+  @include fs-text;
 }
 </style>

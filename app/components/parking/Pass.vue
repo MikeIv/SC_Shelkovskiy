@@ -114,9 +114,13 @@ function vehicleImage(item: PageTariffItem): string {
 }
 
 .title {
-  @include fs-h1;
+  @include fs-h2;
   margin: 0;
   overflow-wrap: break-word;
+
+  @include from-desktop {
+    @include fs-h1;
+  }
 }
 
 .desc {
@@ -297,7 +301,7 @@ function vehicleImage(item: PageTariffItem): string {
   padding: var(--fs-space-2);
   border-radius: rem(24);
   overflow-wrap: break-word;
-  background-color: var(--fs-color-light);
+  background-color: var(--fs-color-beige);
   @include fs-text;
 
   @include from-desktop {

@@ -8,7 +8,7 @@ describe('PageMediaText', () => {
       props: {
         title: 'Станции заряда',
         html: '<p>Зарядка на -2 этаже</p>',
-        image: '/images/parking/charge.webp',
+        image: '/images/parking/charge.png',
         imagePosition: 'right',
       },
     })
@@ -24,7 +24,7 @@ describe('PageMediaText', () => {
       props: {
         title: '',
         html: '<p>Текст</p>',
-        image: '/images/parking/charge.webp',
+        image: '/images/parking/charge.png',
         imagePosition: 'left',
       },
     })
@@ -32,5 +32,29 @@ describe('PageMediaText', () => {
     expect(wrapper.find('h2').exists()).toBe(false)
     expect(wrapper.find('img').attributes('alt')).toBe('')
     expect(wrapper.attributes('data-position')).toBe('left')
+  })
+
+  it('variant card: колонка внутри карточки', async () => {
+    const wrapper = await mountSuspended(PageMediaText, {
+      props: {
+        title: 'Cтанции заряда для электромобилей',
+        html: '<p>Зарядка на -2 этаже</p>',
+        image: '/images/parking/charge.png',
+        imagePosition: 'left',
+        variant: 'card',
+      },
+    })
+
+    expect(wrapper.attributes('data-variant')).toBe('card')
+    const image = wrapper.find('img')
+    const heading = wrapper.find('h2')
+    expect(image.exists()).toBe(true)
+    expect(heading.exists()).toBe(true)
+    const media = image.element.parentElement
+    const content = heading.element.parentElement
+    expect(
+      media && content && media.compareDocumentPosition(content) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    expect(wrapper.find('h2').text()).toBe('Cтанции заряда для электромобилей')
   })
 })

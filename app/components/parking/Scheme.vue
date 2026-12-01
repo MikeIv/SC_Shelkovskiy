@@ -101,7 +101,9 @@ onMounted(centerMapScroll)
   display: flex;
   flex-direction: column;
   gap: var(--fs-space-2);
+  align-items: center;
   min-width: 0;
+  text-align: center;
 }
 
 .title {

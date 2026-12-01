@@ -18,6 +18,8 @@ export const ParkingProbe = defineComponent({
         'data-images': page.value.scheme?.levels.map((level) => level.image).join(',') ?? '',
         'data-media': String(page.value.mediaTexts.length),
         'data-tariffs-title': page.value.tariffs?.title ?? '',
+        'data-steps-title': page.value.steps?.title ?? '',
+        'data-steps': String(Boolean(page.value.steps)),
         'data-benefits': page.value.benefits.map((block) => block.title).join(','),
         'data-seo-title': page.value.seoTitle,
         'data-error': String(error.value != null),

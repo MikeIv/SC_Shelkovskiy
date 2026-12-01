@@ -64,11 +64,12 @@ const { blocks } = defineProps<{
 .root {
   display: flex;
   flex-direction: column;
-  gap: var(--fs-space-3);
+  gap: var(--fs-space-section);
   min-width: 0;
 
   @include from-desktop {
     flex-direction: row;
+    gap: rem(24);
     align-items: stretch;
   }
 }

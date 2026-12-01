@@ -3,7 +3,9 @@ import type {
   PageBenefitsBlock,
   PageData,
   PageHeroBlock,
+  PageMediaTextBlock,
   PageSchemeBlock,
+  PageStepsBlock,
   PageTariffsBlock,
 } from '#shared/types/page'
 
@@ -14,7 +16,7 @@ export const parkingInfo = {
     'Въезд и выезд на территорию подземного многоуровневого паркинга торгово-развлекательного центра «Щёлковский» осуществляется только по парковочным картам* по следующим тарифам:',
   notes:
     '* Штраф за утерю парковочной карты 500 рублей.\n** Первые 15 минут бесплатно (на посадку/высадку пассажиров), но если Вы находитесь в ТРЦ большее количество времени, то отсчёт времени паркинга начинается с времени заезда.',
-  rulesLabel: 'Правила посещения ТРЦ «Щёлковский»',
+  rulesLabel: 'Правила парковки',
   rulesHref: '/rules',
   imageSrc: '/images/parking/hero.jpg',
   imageAlt: 'Подземная парковка ТРЦ «Щёлковский»',
@@ -101,12 +103,40 @@ const parkingHero: PageHeroBlock = {
   note: parkingInfo.notes,
 }
 
+const parkingChargeMedia: PageMediaTextBlock = {
+  title: 'Cтанции заряда для электромобилей',
+  html: '<p>Парковка ТРЦ «Щёлковский» оборудована бесплатными станциями заряда для электромобилей. Они расположены на -2 этаже. Зона для зарядки выделена специальными световыми коробами, а также слоганом – «Время зарядиться!». При необходимости кабель для зарядки предоставляется.</p><p>Пока ваша машина заряжается, у вас есть возможность совершить покупки, сходить в кино или приятно провести время в одном из ресторанов «Щёлковского».</p>',
+  image: '/images/parking/charge.png',
+  imagePosition: 'left',
+}
+
+const parkingStepsBlock: PageStepsBlock = {
+  title: 'Дарим бесплатную парковку в ТРЦ «Щёлковский»',
+  description:
+    'Для гостей ТРЦ «Щёлковский» при совершении покупок в торгово-развлекательном центре на сумму от 10 000 рублей в одном чеке – парковка бесплатная до конца дня.',
+  itemsTitle: 'Условия',
+  items: [
+    {
+      number: '01',
+      title: '',
+      text: 'Совершите покупку на сумму от 10 000 рублей в одном из магазинов ТРЦ «Щёлковский»;',
+      image: '',
+    },
+    {
+      number: '02',
+      title: '',
+      text: 'Предъявите чек* и парковочную карту на стойке информации в часы работы ТРЦ.',
+      image: '',
+    },
+  ],
+}
+
 const parkingTariffsBlock: PageTariffsBlock = {
   title: parkingPassSection.title,
   description: parkingPassSection.description,
   items: [
-    { label: 'Мотоциклы', price: '8 000', unit: 'руб./месяц', image: '' },
     { label: 'Автомобили', price: '15 000', unit: 'руб./месяц', image: '' },
+    { label: 'Мотоциклы', price: '8 000', unit: 'руб./месяц', image: '' },
   ],
   note: `<p>${parkingPassSection.contact} ${parkingPassSection.phone}</p>`,
 }
@@ -147,11 +177,11 @@ export const parkingPageApi: PageData = {
   documents: [],
   scheme: parkingScheme,
   text: null,
-  mediaTexts: [],
+  mediaTexts: [parkingChargeMedia],
   awards: null,
   hero: parkingHero,
   tariffs: parkingTariffsBlock,
-  steps: null,
+  steps: parkingStepsBlock,
   benefits: parkingBenefits,
   features: null,
   tabsPoints: null,

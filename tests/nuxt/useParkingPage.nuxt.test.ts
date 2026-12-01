@@ -34,7 +34,7 @@ const envelope = {
       {
         title: 'Станции заряда',
         html: '<p>Зарядка на -2 этаже</p>',
-        image: '/images/parking/charge.webp',
+        image: '/images/parking/charge.png',
         imagePosition: 'left',
       },
       {
@@ -53,7 +53,19 @@ const envelope = {
       ],
       note: '<p>Звоните по телефону</p>',
     },
-    steps: null,
+    steps: {
+      title: 'Дарим бесплатную парковку',
+      description: 'Парковка бесплатна до конца дня.',
+      itemsTitle: 'Условия',
+      items: [
+        {
+          number: '01',
+          title: '',
+          text: 'Совершите покупку',
+          image: '',
+        },
+      ],
+    },
     benefits: [
       {
         title: 'Льготы',
@@ -89,8 +101,10 @@ describe('useParkingPage', () => {
 
     const wrapper = await mountSuspended(ParkingProbe)
 
-    /** Ждём ответ ручки: у мока `mediaTexts` пустой, поэтому это надёжный признак. */
-    await vi.waitFor(() => expect(wrapper.attributes('data-media')).toBe('1'))
+    /** Ждём ответ ручки: у fallback `steps` длинный заголовок мока. */
+    await vi.waitFor(() =>
+      expect(wrapper.attributes('data-steps-title')).toBe('Дарим бесплатную парковку'),
+    )
     expect(wrapper.attributes('data-hero-title')).toBe('Парковка')
     expect(wrapper.attributes('data-hero-description')).toBe('Въезд по парковочным картам')
     expect(wrapper.attributes('data-hero-tariffs')).toBe('Первые 2 часа')
@@ -100,6 +114,8 @@ describe('useParkingPage', () => {
       '/images/parking/map.webp,/images/parking/floor-3.webp',
     )
     expect(wrapper.attributes('data-tariffs-title')).toBe('Абонемент')
+    expect(wrapper.attributes('data-steps')).toBe('true')
+    expect(wrapper.attributes('data-steps-title')).toBe('Дарим бесплатную парковку')
     expect(wrapper.attributes('data-benefits')).toBe('Льготы,Специальные условия')
     expect(wrapper.attributes('data-seo-title')).toBe('Парковка ТРЦ «Щёлковский»')
   })
@@ -121,6 +137,9 @@ describe('useParkingPage', () => {
       '/images/parking/map.webp,/images/parking/map.webp,/images/parking/map.webp',
     )
     expect(wrapper.attributes('data-tariffs-title')).toBe('Абонемент на парковку в ТРЦ Щёлковский')
+    expect(wrapper.attributes('data-steps')).toBe('true')
+    expect(wrapper.attributes('data-steps-title')).toContain('Дарим бесплатную парковку')
+    expect(wrapper.attributes('data-media')).toBe('1')
     expect(wrapper.attributes('data-benefits')).toBe('Льготы,Специальные условия')
     expect(wrapper.attributes('data-seo-title')).toBe('Парковка')
   })
