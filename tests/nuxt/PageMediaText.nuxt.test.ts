@@ -8,7 +8,7 @@ describe('PageMediaText', () => {
       props: {
         title: 'Станции заряда',
         html: '<p>Зарядка на -2 этаже</p>',
-        image: '/images/parking/charge.png',
+        image: '/images/parking/charge.jpg',
         imagePosition: 'right',
       },
     })
@@ -24,7 +24,7 @@ describe('PageMediaText', () => {
       props: {
         title: '',
         html: '<p>Текст</p>',
-        image: '/images/parking/charge.png',
+        image: '/images/parking/charge.jpg',
         imagePosition: 'left',
       },
     })
@@ -39,7 +39,7 @@ describe('PageMediaText', () => {
       props: {
         title: 'Cтанции заряда для электромобилей',
         html: '<p>Зарядка на -2 этаже</p>',
-        image: '/images/parking/charge.png',
+        image: '/images/parking/charge.jpg',
         imagePosition: 'left',
         variant: 'card',
       },

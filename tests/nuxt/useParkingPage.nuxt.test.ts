@@ -34,7 +34,7 @@ const envelope = {
       {
         title: 'Станции заряда',
         html: '<p>Зарядка на -2 этаже</p>',
-        image: '/images/parking/charge.png',
+        image: '/images/parking/charge.jpg',
         imagePosition: 'left',
       },
       {

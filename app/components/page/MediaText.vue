@@ -137,20 +137,27 @@ const imageAlt = computed(() => resolveAlt(title))
   background-color: var(--fs-color-light);
   overflow: clip;
 
+  /**
+   * Кадр 3346:40561 (desk, 1560): картинка 755, отступ 50, текст 623; остаток 132
+   * остаётся частью карточки. Доли кадра держат раскладку и на промежуточных ширинах.
+   */
   @include from-desktop {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
+    display: grid;
+    grid-template-columns: 48.4% 39.9%;
+    column-gap: 3.2%;
+    align-items: center;
   }
 }
 
 .card .media {
   width: 100%;
   max-width: none;
+}
 
+/** В карточке сторона картинки не действует: по кадру она всегда слева. */
+.card[data-position] .media {
   @include from-desktop {
-    grid-row: auto;
-    grid-column: auto;
+    grid-column: 1;
   }
 }
 
@@ -159,8 +166,7 @@ const imageAlt = computed(() => resolveAlt(title))
   border-radius: rem(32);
 
   @include from-desktop {
-    aspect-ratio: 636 / 400;
-    border-radius: rem(32) rem(32) 0 0;
+    aspect-ratio: 755 / 475;
   }
 }
 
@@ -169,9 +175,14 @@ const imageAlt = computed(() => resolveAlt(title))
   padding: rem(24) var(--fs-space-2);
 
   @include from-desktop {
-    grid-row: auto;
-    grid-column: auto;
-    padding: rem(40);
+    gap: var(--fs-space-3);
+    padding: 0;
+  }
+}
+
+.card[data-position] .content {
+  @include from-desktop {
+    grid-column: 2;
   }
 }
 
@@ -181,5 +192,9 @@ const imageAlt = computed(() => resolveAlt(title))
 
 .card .html {
   @include fs-text;
+
+  @include from-desktop {
+    @include fs-text-lg;
+  }
 }
 </style>
