@@ -46,6 +46,36 @@ const center = (index: number): [number, number] => [
   Math.floor(index / 5) * SHAPE_STEP + SHAPE_SIZE / 2,
 ]
 
+/**
+ * Схема-конфликт: подпись `SILVER &SILVER` стоит внутри левой фигуры, а подпись
+ * `585*ЗОЛОТОЙ` — выше и ближе к ней, чем к своей фигуре справа.
+ */
+function schemeWithLabelConflict(): string {
+  const shapes = [
+    '<rect class="st0" x="0" y="0" width="100" height="100"/>',
+    '<rect class="st0" x="140" y="0" width="100" height="100"/>',
+    ...Array.from(
+      { length: 20 },
+      (_, index) =>
+        `<rect class="st0" x="${2000 + (index % 5) * 120}" y="${
+          2000 + Math.floor(index / 5) * 120
+        }" width="100" height="100"/>`,
+    ),
+  ]
+
+  const texts =
+    '<text transform="translate(110 10)" class="st4"><tspan x="0" y="0">585*ЗОЛОТОЙ</tspan></text>' +
+    '<text transform="translate(50 50)" class="st4"><tspan x="0" y="0">SILVER &amp;SILVER</tspan></text>'
+
+  return (
+    '<svg viewBox="0 0 3000 3000">' +
+    '<style type="text/css">.st0{fill:#FFFFFF;}.st4{font-family:Mont-Bold;font-size:20px;}</style>' +
+    `<g class="st17">${shapes.join('')}</g>` +
+    `<g class="st9">${texts}</g>` +
+    '</svg>'
+  )
+}
+
 const labels = [
   { text: 'BEFREE', ...pointToObject(0) },
   { text: 'СКОРО ОТКРЫТИЕ', ...pointToObject(1) },
@@ -179,6 +209,31 @@ describe('buildSchemeUnits', () => {
     expect(units.map((unit) => unit.name)).toContain('МОСКОВСКИЙ ПОСТАМАТ')
     expect(report.appliedOverrides).toEqual(['МОСКОВСКИЙ ПОСТАМАТ'])
     expect(report.missedOverrides).toEqual(['НЕТ ТАКОГО'])
+  })
+
+  it('не отдаёт соседу фигуру, внутри которой стоит чужая подпись', () => {
+    const { units, report } = buildSchemeUnits(schemeWithLabelConflict(), { floorId: '1' })
+
+    // Подпись «585*ЗОЛОТОЙ» ближе к левой фигуре, но там уже подпись SILVER:
+    // помещение остаётся за ней, сосед получает свою фигуру справа.
+    expect(units.map((unit) => unit.name)).toEqual(['SILVER &SILVER', '585*ЗОЛОТОЙ'])
+    expect(units.map((unit) => unit.bbox.x)).toEqual([0, 140])
+    expect(report.unmatchedLabels).not.toContain('SILVER &SILVER')
+  })
+
+  it('привязывает номер подиума к помещению по точке', () => {
+    const [x, y] = center(1)
+    const { units, report } = buildSchemeUnits(schemeWithUnits(20, labels), {
+      floorId: '2',
+      podiums: [
+        { podium: 'K2_1', at: [x, y] },
+        { podium: 'НЕТ', at: [9000, 9000] },
+      ],
+    })
+
+    expect(units.find((unit) => unit.podium === 'K2_1')?.name).toBe('Скоро открытие')
+    expect(report.appliedPodiums).toEqual(['K2_1'])
+    expect(report.missedPodiums).toEqual(['НЕТ'])
   })
 
   it('на статичной схеме без группы помещений юнитов нет', () => {

@@ -63,6 +63,29 @@ const MANUAL_UNITS = {
   5: [{ label: 'КАРУСЕЛЬ', at: [402, 758] }],
 }
 
+/**
+ * Номера подиумов из карточки каталога → точка внутри фигуры на схеме.
+ *
+ * Нужны там, где на одном этаже два помещения с одинаковым названием: по имени
+ * они неразличимы, и ссылка `/map?tenant=…` должна попадать в своё.
+ *
+ * @type {Record<string, Array<{ podium: string; at: [number, number] }>>}
+ */
+const MANUAL_PODIUMS = {
+  // 1 этаж: магазин 585*ЗОЛОТОЙ (подиум 113) и его киоск K1_8 у атриума.
+  1: [
+    { podium: '113', at: [1700, 1000] },
+    { podium: 'K1_8', at: [1132, 735] },
+  ],
+  // 2 этаж: магазин Снежная Королева (213) и её киоск K2_10.
+  2: [
+    { podium: '213', at: [2500, 500] },
+    { podium: 'K2_10', at: [2270, 790] },
+  ],
+  // 3 этаж: Osteria Mario (306); вторая точка на плане без карточки в админке.
+  3: [{ podium: '306', at: [960, 790] }],
+}
+
 const FONT_FALLBACK = ', Roboto, Arial, sans-serif'
 
 /**
@@ -119,6 +142,12 @@ function report(floorId, count, result) {
   }
   if (details.missedOverrides.length) {
     lines.push(`  ручные НЕ найдены: ${details.missedOverrides.join(', ')}`)
+  }
+  if (details.appliedPodiums.length) {
+    lines.push(`  подиумы: ${details.appliedPodiums.join(', ')}`)
+  }
+  if (details.missedPodiums.length) {
+    lines.push(`  подиумы НЕ найдены: ${details.missedPodiums.join(', ')}`)
   }
 
   const suspicious = details.matches.filter((match) => match.mode === 'snap' || match.offset > 220)
@@ -179,6 +208,7 @@ for (const [floorId, sourceFile] of Object.entries(SOURCE_FILES)) {
   const result = buildSchemeUnits(markup, {
     floorId,
     overrides: MANUAL_UNITS[floorId] ?? [],
+    podiums: MANUAL_PODIUMS[floorId] ?? [],
   })
   floors[floorId] = result.units
   report(floorId, result.units.length, result)

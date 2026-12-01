@@ -95,7 +95,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
     },
     {
       id: 'f0-8',
-      name: 'РАЙФФАЙЗЕН БАНК',
+      name: 'СЧАСТЛИВЫЙ ВЗГЛЯД',
       path: 'M744.53,516.52h109.57v109.57h-109.57Z',
       bbox: {
         x: 744.53,
@@ -637,6 +637,19 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
     },
     {
       id: 'f1-19',
+      name: '585*ЗОЛОТОЙ',
+      path: 'M1111.29,716.68h43.11v38.22h-43.11Z',
+      bbox: {
+        x: 1111.29,
+        y: 716.68,
+        width: 43.11,
+        height: 38.22,
+      },
+      status: 'open',
+      podium: 'K1_8',
+    },
+    {
+      id: 'f1-20',
       name: 'KARATOV',
       path: 'M1237.18,745.91h65.22v65.22h-65.22Z',
       bbox: {
@@ -648,7 +661,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f1-20',
+      id: 'f1-21',
       name: 'MILANA SILVER',
       path: 'M1759.12,745.91h65.22v65.22h-65.22Z',
       bbox: {
@@ -660,7 +673,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f1-21',
+      id: 'f1-22',
       name: 'ЮПИТЕР АВТО',
       path: 'M1873.18,721.63h340.58v113.77h-340.58Z',
       bbox: {
@@ -672,8 +685,8 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f1-22',
-      name: '585*ЗОЛОТОЙ',
+      id: 'f1-23',
+      name: 'SILVER &SILVER',
       path: 'M977.26,766.07h65v65h-65Z',
       bbox: {
         x: 977.26,
@@ -684,7 +697,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f1-23',
+      id: 'f1-24',
       name: 'EYFEL',
       path: 'M1115.18,831.68h35.44v35.44h-35.44Z',
       bbox: {
@@ -696,7 +709,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f1-24',
+      id: 'f1-25',
       name: 'МТС',
       path: 'M408.47,940.61L408.47,836.02L369.06,836.02L302.69,884.61L278.84,884.61L278.84,940.61L408.47,940.61Z',
       bbox: {
@@ -708,7 +721,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f1-25',
+      id: 'f1-26',
       name: 'RENDEZ-VOUS',
       path: 'M2287.29,781.79L2287.29,940.91L2418.84,940.91L2418.84,975.57L2544.47,975.57L2544.47,1007.13L2639.73,1007.13L2639.73,781.79L2287.29,781.79Z',
       bbox: {
@@ -720,7 +733,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f1-26',
+      id: 'f1-27',
       name: 'СВЯЗЬ.ON',
       path: 'M857.95,946.68h82.22v68.44h-82.22Z',
       bbox: {
@@ -732,7 +745,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f1-27',
+      id: 'f1-28',
       name: 'МОСКОВСКИЙ ЦЕПЕВЯЗАЛЬНЫЙ ЗАВОД',
       path: 'M946.4,946.68h83.56v88.67h-83.56Z',
       bbox: {
@@ -744,7 +757,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f1-28',
+      id: 'f1-29',
       name: 'ВСЕ ОПТИКА',
       path: 'M1057.95,946.68h48v120h-48Z',
       bbox: {
@@ -756,7 +769,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f1-29',
+      id: 'f1-30',
       name: 'КОМФОРТ ОБУВЬ',
       path: 'M1111.73,946.68h112.89v120h-112.89Z',
       bbox: {
@@ -768,7 +781,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f1-30',
+      id: 'f1-31',
       name: '585*ЗОЛОТОЙ',
       path: 'M1703.73,946.68L1652.62,1066.68L1749.51,1066.68L1749.51,946.68L1703.73,946.68Z',
       bbox: {
@@ -778,9 +791,10 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
         height: 120,
       },
       status: 'open',
+      podium: '113',
     },
     {
-      id: 'f1-31',
+      id: 'f1-32',
       name: 'АПТЕКА 36,6',
       path: 'M518.4,946.68h77.33v127.11h-77.33Z',
       bbox: {
@@ -792,7 +806,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f1-32',
+      id: 'f1-33',
       name: 'ЮВЕЛИРОЧКА',
       path: 'M2006.84,946.68h112v125.78h-112Z',
       bbox: {
@@ -804,7 +818,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f1-33',
+      id: 'f1-34',
       name: 'SAMSUNG',
       path: 'M1231.29,946.68L1231.29,1066.68L1281.95,1066.68L1281.95,1113.35L1337.51,1113.35L1337.51,1066.68L1337.51,1035.35L1337.51,946.68L1231.29,946.68Z',
       bbox: {
@@ -816,7 +830,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f1-34',
+      id: 'f1-35',
       name: 'IUMAN',
       path: 'M603.29,946.68L603.29,1073.79L642.84,1073.79L642.84,1124.02L682.4,1124.02L682.4,1073.79L682.4,1051.13L682.4,946.68L603.29,946.68Z',
       bbox: {
@@ -828,7 +842,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f1-35',
+      id: 'f1-36',
       name: 'INTIMISSIMI',
       path: 'M690.4,946.68h67.11v177.33h-67.11Z',
       bbox: {
@@ -840,7 +854,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f1-36',
+      id: 'f1-37',
       name: 'CALZEDONIA',
       path: 'M765.95,946.68h67.11v177.33h-67.11Z',
       bbox: {
@@ -852,7 +866,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f1-37',
+      id: 'f1-38',
       name: 'ШЕФ СТЕЙК & КЕБАБ',
       path: 'M511.29,946.68L278.84,946.68L278.84,1076.02L385.51,1190.63L593.95,1190.63L593.95,1124.46L634.4,1124.46L634.4,1080.91L511.29,1080.91L511.29,946.68Z',
       bbox: {
@@ -864,7 +878,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f1-38',
+      id: 'f1-39',
       name: 'TEZENIS',
       path: 'M1029.95,1042.39L988.18,1042.39L969.95,1042.39L940.18,1042.39L940.18,1022.24L851.14,1022.24L851.14,946.68L839.88,946.68L839.88,1190.63L848.77,1190.63L851.14,1190.63L938.84,1190.63L940.18,1190.63L988.18,1190.63L988.18,1066.68L1029.95,1066.68L1029.95,1042.39Z',
       bbox: {
@@ -876,7 +890,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f1-39',
+      id: 'f1-40',
       name: 'RESTORE:',
       path: 'M1281.95,1190.63L1281.95,1121.79L1344.62,1121.79L1344.62,946.68L1465.95,946.68L1515.73,1066.68L1442.4,1066.68L1442.4,1190.24L1281.95,1190.63Z',
       bbox: {
@@ -888,7 +902,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f1-40',
+      id: 'f1-41',
       name: 'SUNLIGHT',
       path: 'M1755.29,946.68L1755.29,1190.63L1937.06,1190.63L1937.06,1136.91L1865.51,1136.91L1865.51,1081.35L1931.73,1081.35L1931.73,1036.46L1970.84,1036.46L1970.84,946.68L1755.29,946.68Z',
       bbox: {
@@ -900,7 +914,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f1-41',
+      id: 'f1-42',
       name: 'МУ-МУ',
       path: 'M2125.21,946.68h287.41v243.94h-287.41Z',
       bbox: {
@@ -912,7 +926,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f1-42',
+      id: 'f1-43',
       name: 'ВОСТОЧНЫЙ ЭКСПРЕСС',
       path: 'M1450.25,1190.63L1450.25,1074.09L1518.69,1074.09L1522.25,1082.39L1485.21,1148.76L1485.21,1190.63L1450.25,1190.63Z',
       bbox: {
@@ -924,7 +938,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f1-43',
+      id: 'f1-44',
       name: 'BUKETSI',
       path: 'M1749.51,1190.63L1749.51,1074.09L1650.62,1074.09L1647.06,1082.39L1684.1,1148.76L1684.1,1190.63L1749.51,1190.63Z',
       bbox: {
@@ -1032,6 +1046,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
         height: 166.73,
       },
       status: 'open',
+      podium: '213',
     },
     {
       id: 'f2-9',
@@ -1164,6 +1179,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
         height: 123.52,
       },
       status: 'open',
+      podium: 'K2_10',
     },
     {
       id: 'f2-20',
@@ -1502,6 +1518,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
         height: 121.78,
       },
       status: 'open',
+      podium: '306',
     },
     {
       id: 'f3-18',

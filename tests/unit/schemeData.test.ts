@@ -52,6 +52,16 @@ describe('schemeFloorUnits', () => {
       }
     }
   })
+
+  it('номера подиумов уникальны в пределах этажа', () => {
+    for (const [floorId, units] of Object.entries(schemeFloorUnits)) {
+      const podiums = units
+        .map((unit) => unit.podium?.trim())
+        .filter((podium): podium is string => Boolean(podium))
+
+      expect(new Set(podiums).size, `${floorId} этаж`).toBe(podiums.length)
+    }
+  })
 })
 
 describe('schemePage', () => {

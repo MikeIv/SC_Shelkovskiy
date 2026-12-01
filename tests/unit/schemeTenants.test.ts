@@ -80,6 +80,32 @@ describe('mergeTenantCatalog', () => {
   it('сохраняет разные этажи одного бренда', () => {
     expect(mergeTenantCatalog([[zarina], [zarinaFirstFloor]])).toHaveLength(2)
   })
+
+  it('различает точки бренда на одном этаже по подиуму', () => {
+    const store: CatalogCardItem = { ...zarina, podium: '113', tenantId: 'zarina-store' }
+    const kiosk: CatalogCardItem = { ...zarina, podium: 'K1_8', tenantId: 'zarina-kiosk' }
+
+    expect(mergeTenantCatalog([[store, kiosk]]).map((item) => item.podium)).toEqual(['113', 'K1_8'])
+  })
+
+  it('карточка без подиума дополняет первую точку бренда на этаже', () => {
+    const apiCard: CatalogCardItem = {
+      ...zarina,
+      podium: '113',
+      category: '',
+      imageSrc: '',
+      to: undefined,
+    }
+
+    const merged = mergeTenantCatalog([[apiCard], [zarina]])
+
+    expect(merged).toHaveLength(1)
+    expect(merged[0]).toMatchObject({
+      podium: '113',
+      category: 'Женская одежда',
+      to: '/shops/zarina',
+    })
+  })
 })
 
 describe('findTenantForUnit', () => {
@@ -117,6 +143,15 @@ describe('findTenantForUnit', () => {
       'Доктор Столетов',
     )
     expect(findTenantForUnit('ЗАГС', '5 этаж', index)?.title).toBe('Виртуальный ЗАГС')
+  })
+
+  it('подбирает точку бренда по подиуму помещения', () => {
+    const store: CatalogCardItem = { ...zarina, podium: '113', tenantId: 'zarina-store' }
+    const kiosk: CatalogCardItem = { ...zarina, podium: 'K1_8', tenantId: 'zarina-kiosk' }
+    const index = buildSchemeTenantIndex([store, kiosk])
+
+    expect(findTenantForUnit('ZARINA', '2 этаж', index, 'K1_8')?.tenantId).toBe('zarina-kiosk')
+    expect(findTenantForUnit('ZARINA', '2 этаж', index)?.tenantId).toBe('zarina-store')
   })
 })
 
@@ -162,6 +197,23 @@ describe('findSchemeUnitByTenant', () => {
     const index = buildSchemeTenantIndex([zarinaFirstFloor])
 
     expect(findSchemeUnitByTenant(twoFloors, 'zarina-1', index)?.unit.id).toBe('f1-9')
+  })
+
+  it('различает одинаковые названия на этаже по подиуму', () => {
+    const storeUnit: SchemeUnit = { ...unit, id: 'f1-1', podium: '113' }
+    const kioskUnit: SchemeUnit = { ...unit, id: 'f1-2', podium: 'K1_8' }
+    const twoFloors = [floor('2', [unit]), floor('1', [storeUnit, kioskUnit])]
+    const store: CatalogCardItem = { ...zarina, floor: '1 этаж', podium: '113', tenantId: 'shop' }
+    const kiosk: CatalogCardItem = {
+      ...zarina,
+      floor: '1 этаж',
+      podium: 'K1_8',
+      tenantId: 'kiosk',
+    }
+    const index = buildSchemeTenantIndex([store, kiosk])
+
+    expect(findSchemeUnitByTenant(twoFloors, 'kiosk', index)?.unit.id).toBe('f1-2')
+    expect(findSchemeUnitByTenant(twoFloors, 'shop', index)?.unit.id).toBe('f1-1')
   })
 
   it('находит помещение по алиасу названия', () => {

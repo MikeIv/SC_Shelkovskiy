@@ -55,11 +55,19 @@ export type SchemeUnitOverride = {
   at: [number, number]
 }
 
+/** Номер подиума из админки и точка внутри его фигуры на схеме. */
+export type SchemeUnitPodium = {
+  podium: string
+  at: [number, number]
+}
+
 export type BuildSchemeUnitsOptions = {
   floorId: string
   /** Подписи, которые не являются арендаторами (входы, гардероб, туалеты). */
   excludedLabels?: readonly string[]
   overrides?: readonly SchemeUnitOverride[]
+  /** Номера подиумов: различают помещения с одинаковым названием на этаже. */
+  podiums?: readonly SchemeUnitPodium[]
 }
 
 export type BuildSchemeUnitsReport = {
@@ -73,6 +81,10 @@ export type BuildSchemeUnitsReport = {
   appliedOverrides: string[]
   /** Ручные правки, которые не нашли фигуру. */
   missedOverrides: string[]
+  /** Подиумы, привязанные к помещению. */
+  appliedPodiums: string[]
+  /** Подиумы, для которых не нашлось помещения в указанной точке. */
+  missedPodiums: string[]
   /** Сопоставления для QA: как связана подпись и насколько далеко от центра фигуры. */
   matches: Array<{ label: string; shapeIndex: number; mode: 'contains' | 'snap'; offset: number }>
 }
@@ -626,10 +638,45 @@ function shapeCenterDistance(shape: SchemeSvgShape, x: number, y: number): numbe
   return Math.hypot(x - centerX, y - centerY)
 }
 
+/**
+ * Подписи, лежащие внутри фигур: такая фигура подписана изнутри и принадлежит
+ * именно этой подписи. Нужно, когда подпись соседа стоит ближе к чужой фигуре,
+ * чем к своей (мелкие киоски подписывают рядом, за пределами контура).
+ */
+function collectLabelsInsideShapes(
+  labels: readonly SchemeSvgLabel[],
+  shapes: readonly SchemeSvgShape[],
+  excluded: ReadonlySet<string>,
+): Map<number, string[]> {
+  const inside = new Map<number, string[]>()
+
+  for (const label of labels) {
+    if (excluded.has(label.text.toUpperCase())) {
+      continue
+    }
+    const probes = labelProbes(label)
+
+    for (const shape of shapes) {
+      if (!probes.some(([x, y]) => shapeContainsPoint(shape, x, y))) {
+        continue
+      }
+      const names = inside.get(shape.index)
+      if (names) {
+        names.push(label.text)
+      } else {
+        inside.set(shape.index, [label.text])
+      }
+    }
+  }
+
+  return inside
+}
+
 function matchLabelToShape(
   label: SchemeSvgLabel,
   shapes: readonly SchemeSvgShape[],
   used: ReadonlySet<number>,
+  labelsInside: ReadonlyMap<number, readonly string[]>,
 ): { shape: SchemeSvgShape; mode: 'contains' | 'snap' } | undefined {
   const probes = labelProbes(label)
   const containing = shapes
@@ -644,6 +691,11 @@ function matchLabelToShape(
   let nearest: { shape: SchemeSvgShape; distance: number } | undefined
   for (const shape of shapes) {
     if (used.has(shape.index)) {
+      continue
+    }
+    // Чужую подпись внутри фигуры не перебиваем: соседняя фигура ближе,
+    // но помещение с подписью изнутри принадлежит ей.
+    if (labelsInside.get(shape.index)?.some((name) => name !== label.text)) {
       continue
     }
     const distance = distanceToBBox(shape.bbox, label.x, label.y - label.fontSize * 0.35)
@@ -690,6 +742,8 @@ export function buildSchemeUnits(
     unlabeledShapes: [],
     appliedOverrides: [],
     missedOverrides: [],
+    appliedPodiums: [],
+    missedPodiums: [],
     matches: [],
   }
 
@@ -712,13 +766,14 @@ export function buildSchemeUnits(
 
   const pairs: Array<{ label: string; shape: SchemeSvgShape }> = []
   const usedShapeIndexes = new Set<number>()
+  const labelsInside = collectLabelsInsideShapes(labels, shapes, excluded)
 
   for (const label of labels) {
     if (excluded.has(label.text.toUpperCase())) {
       continue
     }
 
-    const match = matchLabelToShape(label, shapes, usedShapeIndexes)
+    const match = matchLabelToShape(label, shapes, usedShapeIndexes, labelsInside)
     if (!match) {
       report.unmatchedLabels.push(label.text)
       continue
@@ -762,13 +817,32 @@ export function buildSchemeUnits(
     return a.shape.bbox.x - b.shape.bbox.x
   })
 
-  const units: SchemeUnit[] = pairs.map((pair, index) => ({
-    id: `f${options.floorId}-${index + 1}`,
-    name: displayName(pair.label),
-    path: pair.shape.path,
-    bbox: roundBBox(pair.shape.bbox),
-    status: isComingSoonLabel(pair.label) ? 'coming-soon' : 'open',
-  }))
+  const podiumByShape = new Map<number, string>()
+  for (const mark of options.podiums ?? []) {
+    const [x, y] = mark.at
+    const pair = pairs.find((candidate) => shapeContainsPoint(candidate.shape, x, y))
+
+    if (!pair) {
+      report.missedPodiums.push(mark.podium)
+      continue
+    }
+
+    podiumByShape.set(pair.shape.index, mark.podium)
+    report.appliedPodiums.push(mark.podium)
+  }
+
+  const units: SchemeUnit[] = pairs.map((pair, index) => {
+    const podium = podiumByShape.get(pair.shape.index)
+
+    return {
+      id: `f${options.floorId}-${index + 1}`,
+      name: displayName(pair.label),
+      path: pair.shape.path,
+      bbox: roundBBox(pair.shape.bbox),
+      status: isComingSoonLabel(pair.label) ? 'coming-soon' : 'open',
+      ...(podium ? { podium } : {}),
+    }
+  })
 
   report.unlabeledShapes = shapes
     .filter((shape) => !usedShapeIndexes.has(shape.index))

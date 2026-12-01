@@ -34,11 +34,14 @@ export interface SchemeTenantIndex {
 /**
  * Порядок разделов задаёт приоритет: карточка API идёт первой, мок дополняет
  * пустые поля, если в админке не завели категорию или адрес страницы.
+ * Подиум различает точки бренда на одном этаже — это разные помещения.
  */
 export function mergeTenantCatalog(
   sections: ReadonlyArray<readonly CatalogCardItem[]>,
 ): CatalogCardItem[] {
   const byKey = new Map<string, CatalogCardItem>()
+  /** Первая карточка бренда на этаже: карточки без подиума (моки) её дополняют. */
+  const firstBrandKey = new Map<string, string>()
 
   for (const section of sections) {
     for (const item of section) {
@@ -48,7 +51,13 @@ export function mergeTenantCatalog(
         continue
       }
 
-      const key = `${name}|${item.floor}`
+      const brand = `${name}|${item.floor}`
+      const key = item.podium ? `${brand}|${item.podium}` : (firstBrandKey.get(brand) ?? brand)
+
+      if (!firstBrandKey.has(brand)) {
+        firstBrandKey.set(brand, key)
+      }
+
       const existing = byKey.get(key)
 
       byKey.set(key, existing ? mergeCardFields(existing, item) : item)
@@ -105,12 +114,14 @@ export function buildSchemeTenantIndex(items: readonly CatalogCardItem[]): Schem
 
 /**
  * Арендатор для подписи помещения.
- * Одноимённые бренды бывают на разных этажах — сначала ищем совпадение по этажу.
+ * Одноимённые бренды бывают на разных этажах и на одном этаже в разных точках —
+ * сначала ищем совпадение по этажу и подиуму.
  */
 export function findTenantForUnit(
   name: string,
   floorLabel: string,
   index: SchemeTenantIndex,
+  podium?: string,
 ): CatalogCardItem | undefined {
   const normalized = normalizeTenantName(name)
   const matches = index.byName.get(aliases[normalized] ?? normalized)
@@ -119,7 +130,15 @@ export function findTenantForUnit(
     return undefined
   }
 
-  return matches.find((item) => item.floor === floorLabel) ?? matches[0]
+  const onFloor = matches.filter((item) => item.floor === floorLabel)
+
+  if (!onFloor.length) {
+    return matches[0]
+  }
+
+  const byPodium = podium ? onFloor.find((item) => item.podium === podium) : undefined
+
+  return byPodium ?? onFloor[0]
 }
 
 /** Данные попапа для помещения. */
@@ -128,7 +147,7 @@ export function getSchemeUnitInfo(
   floorLabel: string,
   index: SchemeTenantIndex,
 ): SchemeUnitInfo {
-  const tenant = findTenantForUnit(unit.name, floorLabel, index)
+  const tenant = findTenantForUnit(unit.name, floorLabel, index, unit.podium)
 
   return {
     id: unit.id,
@@ -177,6 +196,17 @@ export function findSchemeUnitByTenant(
   const ordered = tenantFloor
     ? [tenantFloor, ...floors.filter((floor) => floor !== tenantFloor)]
     : floors
+
+  /** Одноимённые помещения одного этажа различает номер подиума из каталога. */
+  const podium = tenant.podium?.trim()
+
+  if (podium && tenantFloor) {
+    const podiumUnit = tenantFloor.units.find((candidate) => candidate.podium === podium)
+
+    if (podiumUnit) {
+      return { floorId: tenantFloor.id, unit: podiumUnit }
+    }
+  }
 
   for (const floor of ordered) {
     const unit = floor.units.find((candidate) => unitMatchesTenant(candidate.name, tenant.title))
