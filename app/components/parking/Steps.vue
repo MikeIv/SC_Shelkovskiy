@@ -10,15 +10,17 @@ const { title, description, itemsTitle, items } = defineProps<PageStepsBlock>()
     :aria-labelledby="title ? 'parking-steps-title' : undefined"
   >
     <div :class="$style.inner">
-      <h2
-        v-if="title"
-        id="parking-steps-title"
-        :class="$style.title"
-      >
-        {{ title }}
-      </h2>
+      <div v-if="title || description" :class="$style.intro">
+        <h2
+          v-if="title"
+          id="parking-steps-title"
+          :class="$style.title"
+        >
+          {{ title }}
+        </h2>
 
-      <p v-if="description" :class="$style.desc">{{ description }}</p>
+        <p v-if="description" :class="$style.desc">{{ description }}</p>
+      </div>
 
       <div v-if="itemsTitle || items.length" :class="$style.listBlock">
         <h3 v-if="itemsTitle" :class="$style.listTitle">{{ itemsTitle }}</h3>
@@ -49,31 +51,59 @@ const { title, description, itemsTitle, items } = defineProps<PageStepsBlock>()
   min-width: 0;
 }
 
+/**
+ * Кадр 3346:40593 (desk): карточка 1560×403 — заголовок с описанием слева (717),
+ * «Условия» справа (540), зазор 98; на планшете и телефоне блоки идут в одну колонку
+ * (736×383 и 343×467).
+ */
 .inner {
   display: flex;
   flex-direction: column;
   gap: var(--fs-space-3);
+  min-width: 0;
   padding: var(--fs-space-2);
-  border-radius: rem(24);
+  border-radius: var(--fs-radius-2xl);
   background-color: var(--fs-color-light);
   overflow: clip;
 
+  @include from-tablet {
+    padding: var(--fs-space-3);
+  }
+
   @include from-desktop {
-    gap: rem(24);
-    padding: rem(40);
-    border-radius: rem(32);
+    display: grid;
+    grid-template-columns: 50.64% 38.14%;
+    column-gap: 6.92%;
+    align-items: start;
+    padding: rem(72);
+    border-radius: var(--fs-radius-3xl);
+  }
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: rem(12);
+  min-width: 0;
+
+  @include from-desktop {
+    gap: var(--fs-space-2);
   }
 }
 
 .title {
-  @include fs-h2;
+  @include fs-type(var(--fs-font-display), rem(28), 400, 1);
   margin: 0;
   overflow-wrap: break-word;
+
+  @include from-desktop {
+    @include fs-h2;
+  }
 }
 
 .desc {
   margin: 0;
-  @include fs-text;
+  @include fs-text-lg;
   overflow-wrap: break-word;
 }
 
@@ -89,7 +119,7 @@ const { title, description, itemsTitle, items } = defineProps<PageStepsBlock>()
 }
 
 .listTitle {
-  @include fs-h2;
+  @include fs-type(var(--fs-font-display), rem(28), 400, 1.25);
   margin: 0;
   overflow-wrap: break-word;
 }
@@ -112,6 +142,10 @@ const { title, description, itemsTitle, items } = defineProps<PageStepsBlock>()
   gap: var(--fs-space-2);
   align-items: flex-start;
   min-width: 0;
+
+  @include from-desktop {
+    align-items: center;
+  }
 }
 
 .badge {
@@ -120,9 +154,14 @@ const { title, description, itemsTitle, items } = defineProps<PageStepsBlock>()
   place-items: center;
   width: rem(60);
   height: rem(68);
-  border-radius: rem(999);
+  border-radius: var(--fs-radius-pill);
   background-color: var(--fs-color-white);
   @include fs-h3;
+
+  @include from-desktop {
+    width: rem(78);
+    height: rem(88);
+  }
 }
 
 .text {
