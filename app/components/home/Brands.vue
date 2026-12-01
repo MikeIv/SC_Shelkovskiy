@@ -75,6 +75,16 @@ function itemTag(item: HomeBrandItem) {
 function itemBind(item: HomeBrandItem) {
   return item.to ? { to: item.to } : {}
 }
+
+/**
+ * Лента рендерит ряд дважды. Если длина ряда нечётная, на стыке копий рядом
+ * оказываются одинаковые маски — во второй копии формы переворачиваем.
+ */
+function logoShape(items: HomeBrandItem[], item: HomeBrandItem, copy: number) {
+  const circle = item.shape === 'circle'
+  const flip = copy === 2 && items.length % 2 === 1
+  return (flip ? !circle : circle) ? 'circle' : 'squircle'
+}
 </script>
 
 <template>
@@ -126,7 +136,9 @@ function itemBind(item: HomeBrandItem) {
               <div
                 :class="[
                   $style.logo,
-                  item.shape === 'circle' ? $style.logoCircle : $style.logoSquircle,
+                  logoShape(row.items, item, copy) === 'circle'
+                    ? $style.logoCircle
+                    : $style.logoSquircle,
                 ]"
               >
                 <img
