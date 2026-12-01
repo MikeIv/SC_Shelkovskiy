@@ -13,6 +13,7 @@ export const ParkingProbe = defineComponent({
         'data-hero-title': page.value.hero.title,
         'data-hero-description': page.value.hero.description,
         'data-hero-tariffs': page.value.hero.tariffs.map((tariff) => tariff.label).join(','),
+        'data-rules-href': page.value.hero.rulesHref,
         'data-scheme-title': page.value.scheme?.title ?? '',
         'data-levels': page.value.scheme?.levels.map((level) => level.label).join(',') ?? '',
         'data-images': page.value.scheme?.levels.map((level) => level.image).join(',') ?? '',

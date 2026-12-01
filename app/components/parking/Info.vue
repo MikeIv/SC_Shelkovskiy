@@ -23,6 +23,9 @@ const {
   tariffs: ParkingTariff[]
   breadcrumbs: UiBreadcrumbItem[]
 }>()
+
+/** Документ правил открывается в новой вкладке; ссылка на страницу правил — в текущей. */
+const rulesIsDocument = computed(() => /^https?:\/\//i.test(rulesHref))
 </script>
 
 <template>
@@ -69,6 +72,8 @@ const {
               v-if="rulesHref && rulesLabel"
               :class="$style.rules"
               :href="rulesHref"
+              :target="rulesIsDocument ? '_blank' : undefined"
+              :rel="rulesIsDocument ? 'noopener noreferrer' : undefined"
             >
               <UIcon
                 name="local:file-dock"

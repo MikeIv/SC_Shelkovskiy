@@ -98,6 +98,17 @@ const envelope = {
 describe('useParkingPage', () => {
   it('берёт героя, схему, media_text, абонементы и льготы из ручки', async () => {
     registerEndpoint('/api/pages/parking', () => envelope)
+    registerEndpoint('/api/pages/rules', () => ({
+      data: {
+        slug: 'rules',
+        title: 'Правила',
+        seo: null,
+        documents: [
+          { title: 'Правила посещения ТРЦ «Щёлковский»', url: 'https://files.example/visit.pdf' },
+          { title: 'Правила парковки автомобилей', url: 'https://files.example/parking.pdf' },
+        ],
+      },
+    }))
 
     const wrapper = await mountSuspended(ParkingProbe)
 
@@ -108,6 +119,10 @@ describe('useParkingPage', () => {
     expect(wrapper.attributes('data-hero-title')).toBe('Парковка')
     expect(wrapper.attributes('data-hero-description')).toBe('Въезд по парковочным картам')
     expect(wrapper.attributes('data-hero-tariffs')).toBe('Первые 2 часа')
+    /** Ссылка из CMS ведёт на `/rules`, а кнопка открывает документ правил парковки. */
+    await vi.waitFor(() =>
+      expect(wrapper.attributes('data-rules-href')).toBe('https://files.example/parking.pdf'),
+    )
     expect(wrapper.attributes('data-scheme-title')).toBe('Схема парковки')
     expect(wrapper.attributes('data-levels')).toBe('-2,-3')
     expect(wrapper.attributes('data-images')).toBe(
@@ -124,6 +139,9 @@ describe('useParkingPage', () => {
     registerEndpoint('/api/pages/parking', () => {
       throw createError({ statusCode: 503, statusMessage: 'API upstream is not configured' })
     })
+    registerEndpoint('/api/pages/rules', () => ({
+      data: { slug: 'rules', title: 'Правила', seo: null, documents: [] },
+    }))
 
     const wrapper = await mountSuspended(ParkingProbe)
 
@@ -132,6 +150,8 @@ describe('useParkingPage', () => {
     expect(wrapper.attributes('data-hero-title')).toBe('Парковка')
     expect(wrapper.attributes('data-hero-description')).toContain('Въезд и выезд')
     expect(wrapper.attributes('data-hero-tariffs')).toBe('Первые 2 часа**,3-й и каждый последующий')
+    /** Документа правил нет — кнопка остаётся со ссылкой из мока. */
+    expect(wrapper.attributes('data-rules-href')).toBe('/rules')
     expect(wrapper.attributes('data-levels')).toBe('-2,-3,-4')
     expect(wrapper.attributes('data-images')).toBe(
       '/images/parking/map.webp,/images/parking/map.webp,/images/parking/map.webp',
