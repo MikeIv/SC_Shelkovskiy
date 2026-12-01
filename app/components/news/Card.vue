@@ -177,8 +177,6 @@ const sourceLogo = computed(() =>
 
   .root[data-layout='slider'] .media {
     @include fs-carousel-media-ratio(504, 380);
-    height: auto;
-    border-radius: rem(32);
   }
 
   .copy {

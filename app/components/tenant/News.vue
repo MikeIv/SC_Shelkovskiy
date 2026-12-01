@@ -50,7 +50,7 @@ const {
           :key="item.id"
           :class="$style.slide"
         >
-          <NewsCard layout="catalog" :item="item" />
+          <NewsCard layout="slider" :item="item" />
         </li>
       </ul>
     </div>

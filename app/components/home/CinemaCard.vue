@@ -143,7 +143,6 @@ async function onBuyTicket() {
   overflow: clip;
 
   @include from-desktop {
-    @include fs-carousel-media-ratio(372, 560);
     border-radius: var(--fs-radius-3xl);
   }
 }
