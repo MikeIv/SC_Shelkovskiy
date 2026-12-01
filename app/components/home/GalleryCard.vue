@@ -85,7 +85,10 @@ function onActivate(): void {
   gap: var(--fs-space-2);
   width: 100%;
   min-width: 0;
-  height: 100%;
+
+  @include from-desktop {
+    height: auto;
+  }
 }
 
 .hit {
@@ -121,7 +124,7 @@ function onActivate(): void {
   pointer-events: none;
 
   @include from-desktop {
-    aspect-ratio: 768 / 500;
+    @include fs-carousel-media-ratio(768, 500);
     border-radius: var(--fs-radius-3xl);
   }
 }

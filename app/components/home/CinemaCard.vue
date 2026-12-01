@@ -127,10 +127,10 @@ async function onBuyTicket() {
   flex-direction: column;
   gap: rem(12);
   width: 100%;
-  height: 100%;
 
   @include from-desktop {
     gap: var(--fs-space-2);
+    height: auto;
   }
 }
 
@@ -143,6 +143,7 @@ async function onBuyTicket() {
   overflow: clip;
 
   @include from-desktop {
+    @include fs-carousel-media-ratio(372, 560);
     border-radius: var(--fs-radius-3xl);
   }
 }

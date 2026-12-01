@@ -148,6 +148,7 @@ onUnmounted(() => {
 
 .viewport {
   @include fs-carousel-viewport;
+  @include fs-carousel-visible-count(2);
 }
 
 .track {
@@ -164,6 +165,7 @@ onUnmounted(() => {
 }
 
 .slide {
+  display: flex;
   flex: 0 0 min(100vw - var(--fs-grid-margin) * 2, rem(320));
   scroll-snap-align: start;
 
@@ -171,8 +173,6 @@ onUnmounted(() => {
     flex-basis: rem(420);
   }
 
-  @include from-desktop {
-    flex-basis: rem(768);
-  }
+  @include fs-carousel-slide-desktop;
 }
 </style>

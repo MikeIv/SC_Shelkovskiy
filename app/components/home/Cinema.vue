@@ -170,6 +170,7 @@ async function onShowAll() {
 
 .viewport {
   @include fs-carousel-viewport;
+  @include fs-carousel-visible-count(4);
 }
 
 .widget {
@@ -190,8 +191,6 @@ async function onShowAll() {
   flex: 0 0 rem(320);
   scroll-snap-align: start;
 
-  @include from-desktop {
-    flex: 0 0 rem(372);
-  }
+  @include fs-carousel-slide-desktop;
 }
 </style>

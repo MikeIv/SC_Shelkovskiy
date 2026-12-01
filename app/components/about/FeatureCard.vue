@@ -59,6 +59,7 @@ const { feature } = defineProps<{
     flex-direction: row;
     gap: var(--fs-space-3);
     align-items: stretch;
+    height: auto;
     min-height: 0;
     padding: var(--fs-space-3);
     border-radius: rem(60);

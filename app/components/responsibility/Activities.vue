@@ -156,6 +156,7 @@ const {
 
   @include from-desktop {
     @include fs-carousel-viewport;
+    @include fs-carousel-visible-count(2);
   }
 }
 
@@ -187,10 +188,10 @@ const {
   }
 
   @include from-desktop {
-    /* Две карточки в ряд, как в кадре: половина контента, но не шире 768. */
-    flex: 0 0 min(calc(50% - #{rem(12)}), #{rem(768)});
     scroll-snap-align: start;
   }
+
+  @include fs-carousel-slide-desktop;
 }
 
 .card {

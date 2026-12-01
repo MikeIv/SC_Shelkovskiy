@@ -103,6 +103,7 @@ const {
 
 .viewport {
   @include fs-carousel-viewport;
+  @include fs-carousel-visible-count(3);
 }
 
 .track {
@@ -123,8 +124,6 @@ const {
   flex: 0 0 rem(320);
   scroll-snap-align: start;
 
-  @include from-desktop {
-    flex: 0 0 rem(504);
-  }
+  @include fs-carousel-slide-desktop;
 }
 </style>

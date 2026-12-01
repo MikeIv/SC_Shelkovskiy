@@ -63,9 +63,9 @@
 }
 
 /**
- * Горизонтальная карусель: левый край карточек совпадает с сеткой,
- * правый упирается во вьюпорт. `padding-inline-end` держит последнюю
- * карточку на грид-марже в конце прокрутки и не клипает peek.
+ * Горизонтальная карусель: на mobile/tablet левый край в сетке,
+ * правый — peek во вьюпорт. На desktop полоса внутри контента, без
+ * обрезки справа; число карточек — `fs-carousel-visible-count`.
  * Скролл страницы гасится `overflow-x: clip` на секции-родителе.
  */
 @mixin fs-carousel-viewport {
@@ -81,6 +81,73 @@
 
   &::-webkit-scrollbar {
     display: none;
+  }
+
+  @include from-desktop {
+    align-self: stretch;
+    width: 100%;
+    max-width: 100%;
+    margin-inline: 0;
+    padding-inline-end: 0;
+    container-type: inline-size;
+    container-name: fs-carousel;
+  }
+}
+
+/** Минимальная ширина полосы для `$count` карточек при `$min-card` и `$gap` (px). */
+@function fs-carousel-band($count, $min-card, $gap) {
+  @if $count <= 1 {
+    @return rem($min-card);
+  }
+
+  @return rem($min-card * $count + $gap * ($count - 1));
+}
+
+/**
+ * Пороги видимых карточек на desktop (container `fs-carousel`).
+ * `$max-visible` — целое в макете (главная desk: 3 / 4 / 2, карточки 504 / 372 / 768).
+ * `$min-card` — пол ширины (px) только для сброса числа на очень узком desktop.
+ */
+@mixin fs-carousel-visible-count($max-visible, $min-card: 260, $gap: 24) {
+  /* Переменные задаём потомку: @container не стилизует сам контейнер. */
+  @include from-desktop {
+    .track {
+      --fs-carousel-gap: var(--fs-space-3);
+      --fs-carousel-visible: #{$max-visible};
+      align-items: flex-start;
+    }
+
+    @if $max-visible > 1 {
+      @for $n from 1 through $max-visible - 1 {
+        $upper: fs-carousel-band($n + 1, $min-card, $gap);
+
+        @container fs-carousel (max-width: calc(#{$upper} - #{rem(1)})) {
+          .track {
+            --fs-carousel-visible: #{$n};
+          }
+        }
+      }
+    }
+  }
+}
+
+/** Пропорции превью Figma: ширина карточки гибкая, высота кадра — по соотношению. */
+@mixin fs-carousel-media-ratio($width, $height) {
+  height: auto;
+  aspect-ratio: #{$width} / #{$height};
+}
+
+@mixin fs-carousel-slide-desktop {
+  @include from-desktop {
+    /* stylelint-disable scss/operator-no-newline-after -- длинный calc, перенос prettier */
+    flex: 0 0
+      calc(
+        (100cqw - (var(--fs-carousel-visible) - 1) * var(--fs-carousel-gap)) * 1 /
+          var(--fs-carousel-visible)
+      );
+    /* stylelint-enable scss/operator-no-newline-after */
+    align-self: flex-start;
+    min-width: 0;
   }
 }
 

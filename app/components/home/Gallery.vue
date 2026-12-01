@@ -179,6 +179,7 @@ function closeLightbox(): void {
 
 .viewport {
   @include fs-carousel-viewport;
+  @include fs-carousel-visible-count(2);
 }
 
 .track {
@@ -195,14 +196,11 @@ function closeLightbox(): void {
   flex: 0 0 calc(100vw - 2 * var(--fs-grid-margin));
   scroll-snap-align: start;
 
-  /* Tab 343 + peek; Desk 768 (Figma Gallery). */
   @include from-tablet {
     flex: 0 0 rem(343);
   }
 
-  @include from-desktop {
-    flex: 0 0 rem(768);
-  }
+  @include fs-carousel-slide-desktop;
 }
 
 .footNav {

@@ -75,6 +75,12 @@ const sourceLogo = computed(() =>
   color: inherit;
   text-decoration: none;
   overflow: clip;
+
+  &[data-layout='slider'] {
+    @include from-desktop {
+      height: auto;
+    }
+  }
 }
 
 .media {
@@ -166,6 +172,12 @@ const sourceLogo = computed(() =>
 @include from-desktop {
   .media {
     height: rem(380);
+    border-radius: rem(32);
+  }
+
+  .root[data-layout='slider'] .media {
+    @include fs-carousel-media-ratio(504, 380);
+    height: auto;
     border-radius: rem(32);
   }
 
