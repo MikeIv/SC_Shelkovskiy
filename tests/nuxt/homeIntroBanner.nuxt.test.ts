@@ -99,8 +99,14 @@ describe('home intro banner — шапка по теме баннера', () => 
 
     const wrapper = await mountLayoutWithBanner(toHome, 'dark')
 
-    expect(wrapper.find('header').attributes('data-overlay')).toBe('true')
-    expect(wrapper.find('header').attributes('data-variant')).toBe('white')
+    try {
+      expect(wrapper.find('header').attributes('data-overlay')).toBe('true')
+      expect(wrapper.find('header').attributes('data-variant')).toBe('white')
+    } finally {
+      // Шапка держит отложенный замер высоты: без размонтирования его таймаут
+      // переживает окружение теста и падает на снятом `document`.
+      wrapper.unmount()
+    }
   })
 
   it('без theme у шапки остаётся white', async () => {
@@ -108,7 +114,11 @@ describe('home intro banner — шапка по теме баннера', () => 
 
     const wrapper = await mountLayoutWithBanner(toHome)
 
-    expect(wrapper.find('header').attributes('data-variant')).toBe('white')
+    try {
+      expect(wrapper.find('header').attributes('data-variant')).toBe('white')
+    } finally {
+      wrapper.unmount()
+    }
   })
 
   it('смешанный баннер: шапка остаётся white', async () => {
@@ -116,7 +126,11 @@ describe('home intro banner — шапка по теме баннера', () => 
 
     const wrapper = await mountLayoutWithBanner(toHome, 'mix')
 
-    expect(wrapper.find('header').attributes('data-variant')).toBe('white')
+    try {
+      expect(wrapper.find('header').attributes('data-variant')).toBe('white')
+    } finally {
+      wrapper.unmount()
+    }
   })
 
   it('вне главной светлый баннер не меняет шапку', async () => {
@@ -124,6 +138,10 @@ describe('home intro banner — шапка по теме баннера', () => 
 
     const wrapper = await mountLayoutWithBanner((router) => router.replace('/about'), 'light')
 
-    expect(wrapper.find('header').attributes('data-variant')).toBe('white')
+    try {
+      expect(wrapper.find('header').attributes('data-variant')).toBe('white')
+    } finally {
+      wrapper.unmount()
+    }
   })
 })

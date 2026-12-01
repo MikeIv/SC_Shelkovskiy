@@ -65,7 +65,13 @@ describe('главная — вариант шапки на первом SSR-к�
 
     const wrapper = await mountSuspended(Probe)
 
-    expect(wrapper.find('header').attributes('data-overlay')).toBe('true')
-    expect(wrapper.find('header').attributes('data-variant')).toBe('black')
+    try {
+      expect(wrapper.find('header').attributes('data-overlay')).toBe('true')
+      expect(wrapper.find('header').attributes('data-variant')).toBe('black')
+    } finally {
+      // Шапка держит отложенный замер высоты: без размонтирования его таймаут
+      // переживает окружение теста и падает на снятом `document`.
+      wrapper.unmount()
+    }
   })
 })

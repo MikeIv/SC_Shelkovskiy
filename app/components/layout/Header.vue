@@ -40,6 +40,19 @@ const HEADER_HEIGHT_VAR = '--fs-header-height'
 const MENU_HEADER_OFFSET_VAR = '--fs-menu-header-offset'
 let measureTimer = 0
 
+/**
+ * Отложенный замер живёт дольше теста: `mountSuspended` не размонтирует компонент
+ * между файлами и окружение снимает DOM раньше, чем сработает таймаут. Поэтому
+ * перед обращением к `document`/`window` проверяем, что они ещё существуют.
+ */
+function canTouchDom(): boolean {
+  return (
+    import.meta.client &&
+    typeof document !== 'undefined' &&
+    typeof window !== 'undefined'
+  )
+}
+
 function measureHeaderHeight(): number {
   if (!headerRef.value) {
     return 80
@@ -49,7 +62,7 @@ function measureHeaderHeight(): number {
 }
 
 function syncHeaderCssVars(heightPx: number): void {
-  if (!import.meta.client) {
+  if (!canTouchDom()) {
     return
   }
 
@@ -67,7 +80,7 @@ function syncHeaderCssVars(heightPx: number): void {
 }
 
 function measureSpacer(): void {
-  if (!import.meta.client || !headerRef.value) {
+  if (!canTouchDom() || !headerRef.value) {
     return
   }
 
@@ -91,12 +104,16 @@ function measureSpacer(): void {
 }
 
 function scheduleMeasureSpacer(): void {
-  if (!import.meta.client) {
+  if (!canTouchDom()) {
     return
   }
 
   window.clearTimeout(measureTimer)
   void nextTick(() => {
+    if (!canTouchDom()) {
+      return
+    }
+
     measureSpacer()
     measureTimer = window.setTimeout(measureSpacer, 320)
   })
@@ -148,12 +165,14 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  if (!canTouchDom()) {
+    return
+  }
+
   window.removeEventListener('resize', measureSpacer)
   window.clearTimeout(measureTimer)
-  if (import.meta.client) {
-    document.documentElement.style.removeProperty(HEADER_HEIGHT_VAR)
-    document.documentElement.style.removeProperty(MENU_HEADER_OFFSET_VAR)
-  }
+  document.documentElement.style.removeProperty(HEADER_HEIGHT_VAR)
+  document.documentElement.style.removeProperty(MENU_HEADER_OFFSET_VAR)
 })
 </script>
 
