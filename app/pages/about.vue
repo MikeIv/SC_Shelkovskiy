@@ -1,13 +1,4 @@
 <script setup lang="ts">
-import {
-  aboutDesign,
-  aboutFeatures,
-  aboutFeaturesTitle,
-  aboutHero,
-  aboutLead,
-  aboutStats,
-} from '~/data/aboutPage'
-
 definePageMeta({
   headerOverlay: true,
 })
@@ -27,23 +18,13 @@ useSeoMeta({
 <template>
   <div>
     <AboutHero
-      v-bind="aboutHero"
+      v-bind="page.hero"
       :breadcrumbs="breadcrumbItems"
     />
-    <AboutLead
-      :title="page.lead.title"
-      :html="page.lead.html"
-      :watermark-src="aboutLead.watermarkSrc"
-    />
+    <AboutLead v-bind="page.lead" />
     <div :class="$style.sections">
-      <AboutDesign
-        v-bind="aboutDesign"
-        :stats="aboutStats"
-      />
-      <AboutFeatures
-        v-bind="aboutFeaturesTitle"
-        :items="aboutFeatures"
-      />
+      <AboutDesign v-bind="page.design" />
+      <AboutFeatures v-bind="page.features" />
       <HomeBrands :rows="page.brands" :is-demo="page.brandsDemo" flush />
       <HomeLoyalty :items="page.promo" :is-demo="page.promoDemo" flush />
     </div>

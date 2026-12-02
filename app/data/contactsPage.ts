@@ -47,6 +47,8 @@ export const contactsPageApi: PageData = {
   tabsPoints: null,
   brands: [],
   promoCards: [],
+  stats: null,
+  directions: null,
 }
 
 export const contactsFeedback = {

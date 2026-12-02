@@ -21,6 +21,8 @@ const envelope = {
     steps: null,
     benefits: [],
     features: null,
+    stats: null,
+    directions: null,
     tabsPoints: null,
     brands: [
       {
@@ -54,6 +56,71 @@ const envelope = {
 }
 
 describe('useAboutPage', () => {
+  it('передаёт url видео из блока stats', async () => {
+    registerEndpoint('/api/pages/about', () => ({
+      data: {
+        ...envelope.data,
+        stats: {
+          title: 'Цифры',
+          description: '',
+          image: 'https://cdn.example/poster.jpg',
+          video: 'https://cdn.example/about.mp4',
+          items: [],
+        },
+      },
+    }))
+
+    const wrapper = await mountSuspended(AboutProbe)
+
+    await vi.waitFor(() =>
+      expect(wrapper.attributes('data-video')).toBe('https://cdn.example/about.mp4'),
+    )
+  })
+
+  it('берёт героя, цифры и направления из ручки', async () => {
+    registerEndpoint('/api/pages/about', () => ({
+      data: {
+        ...envelope.data,
+        hero: {
+          title: 'Герой CMS',
+          description: 'Описание CMS',
+          image: 'https://cdn.example/hero.jpg',
+          buttons: [],
+          tariffs: [],
+          note: '',
+        },
+        stats: {
+          title: 'Цифры CMS',
+          description: 'Описание цифр',
+          image: 'https://cdn.example/poster.jpg',
+          video: '',
+          items: [{ value: '35 м', label: 'высота' }],
+        },
+        directions: {
+          title: 'Направления CMS',
+          description: 'Описание направлений',
+          items: [
+            {
+              title: 'Кинотеатр',
+              description: 'Мультиплекс',
+              image: 'https://cdn.example/cinema.jpg',
+              stats: [{ value: '8', label: 'залов' }],
+            },
+          ],
+        },
+      },
+    }))
+
+    const wrapper = await mountSuspended(AboutProbe)
+
+    await vi.waitFor(() =>
+      expect(wrapper.attributes('data-hero')).toBe('Герой CMS|https://cdn.example/hero.jpg'),
+    )
+    expect(wrapper.attributes('data-design')).toBe('Цифры CMS|35 м|https://cdn.example/poster.jpg')
+    expect(wrapper.attributes('data-video')).toBe('')
+    expect(wrapper.attributes('data-features')).toBe('Направления CMS|Кинотеатр')
+  })
+
   it('берёт лид из блока text', async () => {
     registerEndpoint('/api/pages/about', () => ({
       data: {
@@ -90,6 +157,9 @@ describe('useAboutPage', () => {
     const wrapper = await mountSuspended(AboutProbe)
 
     await vi.waitFor(() => expect(wrapper.attributes('data-error')).toBe('true'))
+    expect(wrapper.attributes('data-hero')).toContain('ТРЦ «Щёлковский»')
+    expect(wrapper.attributes('data-design')).toContain('Дизайн от мирового бюро')
+    expect(wrapper.attributes('data-features')).toContain('Кинотеатр')
     expect(wrapper.attributes('data-brands')).toContain('Acoola')
     expect(wrapper.attributes('data-brands-demo')).toBe('true')
     expect(wrapper.attributes('data-promo')).toBe(
@@ -106,6 +176,9 @@ describe('useAboutPage', () => {
     const wrapper = await mountSuspended(AboutProbe)
 
     await vi.waitFor(() => expect(wrapper.attributes('data-brands-demo')).toBe('true'))
+    expect(wrapper.attributes('data-hero')).toContain('ТРЦ «Щёлковский»')
+    expect(wrapper.attributes('data-design')).toContain('60 000 м²')
+    expect(wrapper.attributes('data-features')).toContain('Мы собрали лучшие бренды')
     expect(wrapper.attributes('data-brands')).toContain('Acoola')
     expect(wrapper.attributes('data-promo-demo')).toBe('true')
     expect(wrapper.attributes('data-promo-links')).toBe('Подробнее,Купить')

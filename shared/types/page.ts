@@ -162,6 +162,39 @@ export type PageFeaturesBlock = {
   items: PageFeatureItem[]
 }
 
+/** Строка блока `stats` и карточки `directions`: значение и подпись. */
+export type PageStatItem = {
+  value: string
+  label: string
+}
+
+/**
+ * Блок `stats`: заголовок, описание, постер (`image`), видео и цифры.
+ * Пустые `image` и `video` — файлов в CMS нет.
+ */
+export type PageStatsBlock = {
+  title: string
+  description: string
+  image: string
+  video: string
+  items: PageStatItem[]
+}
+
+/** Карточка блока `directions`. Пустой `image` маппер не отдаёт: без него карточка ломает кадр. */
+export type PageDirectionItem = {
+  title: string
+  description: string
+  image: string
+  stats: PageStatItem[]
+}
+
+/** Блок `directions`: заголовок секции и карточки направлений. */
+export type PageDirectionsBlock = {
+  title: string
+  description: string
+  items: PageDirectionItem[]
+}
+
 /** Вкладка блока `tabs_points`: `html` уже прошёл `sanitizeApiHtml`. */
 export type PageTabPointItem = {
   title: string
@@ -211,6 +244,10 @@ export type PageData = {
   steps: PageStepsBlock | null
   benefits: PageBenefitsBlock[]
   features: PageFeaturesBlock | null
+  /** Блок `stats`: цифры страницы (у «О нас» — секция дизайна). */
+  stats: PageStatsBlock | null
+  /** Блок `directions`: карточки направлений. */
+  directions: PageDirectionsBlock | null
   tabsPoints: PageTabsPointsBlock | null
   /** Блок `brands_marquee`: те же строки бегущей строки, что у главной. */
   brands: HomeBrandRow[]

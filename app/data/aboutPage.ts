@@ -136,4 +136,6 @@ export const aboutPageApi: PageData = {
   tabsPoints: null,
   brands: [],
   promoCards: [],
+  stats: null,
+  directions: null,
 }

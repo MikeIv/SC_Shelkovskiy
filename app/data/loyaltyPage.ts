@@ -48,6 +48,8 @@ export const loyaltyPageApi: PageData = {
   tabsPoints: null,
   brands: [],
   promoCards: [],
+  stats: null,
+  directions: null,
 }
 
 /** Временные данные до контракта API. */

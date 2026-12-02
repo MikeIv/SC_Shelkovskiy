@@ -32,6 +32,8 @@ describe('mapPage', () => {
       tabsPoints: null,
       brands: [],
       promoCards: [],
+      stats: null,
+      directions: null,
     })
   })
 
@@ -107,6 +109,8 @@ describe('mapPage', () => {
       tabsPoints: null,
       brands: [],
       promoCards: [],
+      stats: null,
+      directions: null,
     })
   })
 
@@ -379,6 +383,84 @@ describe('mapPage', () => {
       tariffs: [{ label: 'Первые 2 часа**', price: '100 руб.' }],
       note: 'Сноска 1\nСноска 2',
     })
+  })
+
+  it('читает stats и directions и пропускает пустые блоки и карточку без картинки', () => {
+    const page = mapPage({
+      data: {
+        ...baseDto.data,
+        slug: 'about',
+        blocks: [
+          {
+            id: 'stats-0',
+            type: 'stats',
+            data: {
+              title: ' Дизайн ',
+              description: ' Бюро ',
+              image: 'https://cdn.example/poster.jpg',
+              video: null,
+              items: [
+                { value: ' 60 000 м² ', label: ' торговая площадь ' },
+                { value: '', label: '' },
+              ],
+            },
+          },
+          { id: 'stats-1', type: 'stats', data: { title: 'Второй' } },
+          {
+            id: 'directions-0',
+            type: 'directions',
+            data: {
+              title: ' Направления ',
+              description: ' Для семьи ',
+              items: [
+                {
+                  title: ' Кинотеатр ',
+                  description: ' Мультиплекс ',
+                  image: 'https://cdn.example/cinema.jpg',
+                  stats: [{ value: ' 8 ', label: ' залов ' }],
+                },
+                { title: 'Без картинки', description: 'Пропуск', image: null, stats: [] },
+              ],
+            },
+          },
+        ],
+      },
+    })
+
+    expect(page.stats).toEqual({
+      title: 'Дизайн',
+      description: 'Бюро',
+      image: 'https://cdn.example/poster.jpg',
+      video: '',
+      items: [{ value: '60 000 м²', label: 'торговая площадь' }],
+    })
+    expect(page.directions).toEqual({
+      title: 'Направления',
+      description: 'Для семьи',
+      items: [
+        {
+          title: 'Кинотеатр',
+          description: 'Мультиплекс',
+          image: 'https://cdn.example/cinema.jpg',
+          stats: [{ value: '8', label: 'залов' }],
+        },
+      ],
+    })
+  })
+
+  it('не выводит пустые блоки stats и directions', () => {
+    const page = mapPage({
+      data: {
+        ...baseDto.data,
+        blocks: [
+          { id: 'stats-0', type: 'stats', data: { items: [] } },
+          { id: 'directions-0', type: 'directions', data: { items: [{ title: 'Без картинки' }] } },
+        ],
+      },
+    })
+
+    expect(page.stats).toBeNull()
+    expect(page.directions).toBeNull()
   })
 
   it('читает tariffs: карточки абонементов и примечание после очистки HTML', () => {

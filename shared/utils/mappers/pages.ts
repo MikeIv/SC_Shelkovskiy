@@ -7,6 +7,8 @@ import type {
   PageBenefitsBlock,
   PageData,
   PageDocument,
+  PageDirectionItem,
+  PageDirectionsBlock,
   PageFeatureItem,
   PageFeaturesBlock,
   PageFormBlock,
@@ -19,6 +21,7 @@ import type {
   PagePromoCard,
   PageSchemeBlock,
   PageSchemeLevel,
+  PageStatItem,
   PageStepItem,
   PageStepsBlock,
   PageTabPointItem,
@@ -54,6 +57,8 @@ export function mapPage(dto: PageResponseDto): PageData {
   let tariffs: PageTariffsBlock | null = null
   let steps: PageStepsBlock | null = null
   let features: PageFeaturesBlock | null = null
+  let stats: PageStatsBlock | null = null
+  let directions: PageDirectionsBlock | null = null
   let tabsPoints: PageTabsPointsBlock | null = null
   let textBlock: PageTextBlock | null = null
   const documents: PageDocument[] = []
@@ -92,6 +97,12 @@ export function mapPage(dto: PageResponseDto): PageData {
         break
       case 'features':
         features ??= mapFeaturesBlock(data)
+        break
+      case 'stats':
+        stats ??= mapStatsBlock(data)
+        break
+      case 'directions':
+        directions ??= mapDirectionsBlock(data)
         break
       case 'tabs_points':
         tabsPoints ??= mapTabsPointsBlock(data)
@@ -139,6 +150,8 @@ export function mapPage(dto: PageResponseDto): PageData {
     steps,
     benefits,
     features,
+    stats,
+    directions,
     tabsPoints,
     brands,
     promoCards,
@@ -472,6 +485,78 @@ function mapBenefitRates(value: unknown): PageBenefitRate[] {
   }
 
   return rates
+}
+
+/** Блок `stats`: цифры. Пустой блок (нет заголовка, текста, файлов и строк) не выводим. */
+function mapStatsBlock(data: BlockData): PageStatsBlock | null {
+  const block: PageStatsBlock = {
+    title: text(data.title),
+    description: text(data.description),
+    image: fileUrl(data.image),
+    video: fileUrl(data.video),
+    items: mapStatItems(data.items),
+  }
+
+  const empty =
+    !block.title && !block.description && !block.image && !block.video && !block.items.length
+
+  return empty ? null : block
+}
+
+/**
+ * Блок `directions`: секция карточек. Карточка без картинки пропускается —
+ * иллюстрация занимает половину плитки.
+ */
+function mapDirectionsBlock(data: BlockData): PageDirectionsBlock | null {
+  const block: PageDirectionsBlock = {
+    title: text(data.title),
+    description: text(data.description),
+    items: mapDirectionItems(data.items),
+  }
+
+  if (!block.title && !block.description && !block.items.length) return null
+
+  return block
+}
+
+function mapDirectionItems(value: unknown): PageDirectionItem[] {
+  const items: PageDirectionItem[] = []
+
+  for (const item of asItems(value)) {
+    const record = asRecord(item)
+    if (!record) continue
+
+    const title = text(record.title)
+    const description = text(record.description)
+    const image = fileUrl(record.image)
+    if ((!title && !description) || !image) continue
+
+    items.push({
+      title,
+      description,
+      image,
+      stats: mapStatItems(record.stats),
+    })
+  }
+
+  return items
+}
+
+function mapStatItems(value: unknown): PageStatItem[] {
+  const items: PageStatItem[] = []
+
+  for (const item of asItems(value)) {
+    const record = asRecord(item)
+    if (!record) continue
+
+    const valueText = text(record.value)
+    const label = text(record.label)
+    if (!valueText && !label) continue
+
+    items.push({ value: valueText, label })
+  }
+
+  return items
 }
 
 /** Блок `features`: карточки с иконкой; старая текстовая иконка остаётся в `icon`. */

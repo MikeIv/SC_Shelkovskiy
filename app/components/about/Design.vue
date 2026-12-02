@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import type { AboutStat } from '#shared/types/about'
 
-const { title, description, stats, videoPosterSrc, videoPosterAlt } =
+const { title, description, stats, videoPosterSrc, videoPosterAlt, videoSrc } =
   defineProps<{
     title: string
     description: string
     stats: AboutStat[]
     videoPosterSrc: string
     videoPosterAlt: string
+    /** Видео из CMS: кнопка play только при непустом значении. */
+    videoSrc: string
   }>()
 </script>
 
@@ -43,6 +45,7 @@ const { title, description, stats, videoPosterSrc, videoPosterAlt } =
           decoding="async"
         >
         <button
+          v-if="videoSrc"
           type="button"
           :class="$style.play"
           aria-label="Смотреть видео"

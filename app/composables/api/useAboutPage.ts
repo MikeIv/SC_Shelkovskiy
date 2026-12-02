@@ -1,8 +1,17 @@
+import type { AboutFeature, AboutStat } from '#shared/types/about'
 import type { ApiEnvelope } from '#shared/types/api'
 import type { HomeBrandRow, HomeLoyaltyCard } from '#shared/types/home'
-import type { PageData } from '#shared/types/page'
+import type { PageData, PageStatItem } from '#shared/types/page'
 import { toHomeLoyaltyCard } from '#shared/utils/mappers/promoCard'
-import { aboutLead, aboutPageApi } from '~/data/aboutPage'
+import {
+  aboutDesign,
+  aboutFeatures,
+  aboutFeaturesTitle,
+  aboutHero,
+  aboutLead,
+  aboutPageApi,
+  aboutStats,
+} from '~/data/aboutPage'
 import { homeBrandRows } from '~/data/homeBrandItems'
 import { homeLoyaltyItems } from '~/data/homeLoyaltyItems'
 
@@ -11,11 +20,41 @@ export type AboutLeadView = {
   title: string
   /** HTML из CMS после `sanitizeApiHtml`. */
   html: string
+  watermarkSrc: string
 }
 
-/** Что читает страница «О нас»: лид, бегущая строка брендов и карточки лояльности/подарочных карт. */
+/** Герой: блок `hero`. Подписи картинки в CMS нет — она остаётся локальной. */
+export type AboutHeroView = {
+  title: string
+  description: string
+  imageSrc: string
+  imageAlt: string
+}
+
+/** Секция «Цифры»: блок `stats`. Постер — `image`, проигрывание — только при непустом `video`. */
+export type AboutDesignView = {
+  title: string
+  description: string
+  videoPosterSrc: string
+  videoPosterAlt: string
+  /** Файл из CMS; пустая строка — секция без кнопки play. */
+  videoSrc: string
+  stats: AboutStat[]
+}
+
+/** Секция направлений: блок `directions`. */
+export type AboutFeaturesView = {
+  title: string
+  description: string
+  items: AboutFeature[]
+}
+
+/** Что читает страница «О нас». */
 export type AboutPageView = {
+  hero: AboutHeroView
   lead: AboutLeadView
+  design: AboutDesignView
+  features: AboutFeaturesView
   brands: HomeBrandRow[]
   /** Лента собрана из демо-данных: блока `brands_marquee` в CMS нет или он пуст. */
   brandsDemo: boolean
@@ -25,9 +64,10 @@ export type AboutPageView = {
 }
 
 /**
- * Страница «О нас»: из `GET /api/pages/about` читаются блок `text` (лид), `brands_marquee`
- * и `promo_cards`, остальные секции живут на контенте `~/data/aboutPage`.
- * Ошибочный ответ подменяется моком (`useApiData`), а пустой блок — демо-данными главной.
+ * Страница «О нас»: `GET /api/pages/about` — блоки `hero`, `text`, `stats`, `directions`,
+ * `brands_marquee` и `promo_cards`. Пустое поле и отсутствующий блок закрывает контент
+ * `~/data/aboutPage`; пустые бренды и промо — демо-данные главной.
+ * Ошибочный ответ целиком подменяется моком (`useApiData`).
  */
 export function useAboutPage() {
   const result = useApiData<ApiEnvelope<PageData>>('/api/pages/about', () => ({
@@ -47,10 +87,19 @@ export function useAboutPage() {
 
 function resolveAboutPage(api: PageData): AboutPageView {
   return {
+    hero: {
+      title: api.hero?.title || aboutHero.title,
+      description: api.hero?.description || aboutHero.description,
+      imageSrc: api.hero?.image || aboutHero.imageSrc,
+      imageAlt: aboutHero.imageAlt,
+    },
     lead: {
       title: api.text?.title || aboutLead.title,
       html: api.text?.html || aboutLead.html,
+      watermarkSrc: aboutLead.watermarkSrc,
     },
+    design: resolveDesign(api),
+    features: resolveFeatures(api),
     brands: api.brands.length ? api.brands : homeBrandRows,
     brandsDemo: !api.brands.length,
     /**
@@ -59,5 +108,45 @@ function resolveAboutPage(api: PageData): AboutPageView {
      */
     promo: api.promoCards.length ? api.promoCards.map(toHomeLoyaltyCard) : homeLoyaltyItems,
     promoDemo: !api.promoCards.length,
+  }
+}
+
+function resolveDesign(api: PageData): AboutDesignView {
+  const stats = api.stats
+
+  return {
+    title: stats?.title || aboutDesign.title,
+    description: stats?.description || aboutDesign.description,
+    videoPosterSrc: stats?.image || aboutDesign.videoPosterSrc,
+    videoPosterAlt: aboutDesign.videoPosterAlt,
+    videoSrc: stats?.video ?? '',
+    stats: stats?.items.length ? stats.items.map(toAboutStat) : aboutStats,
+  }
+}
+
+function resolveFeatures(api: PageData): AboutFeaturesView {
+  const block = api.directions
+
+  return {
+    title: block?.title || aboutFeaturesTitle.title,
+    description: block?.description || aboutFeaturesTitle.description,
+    items: block?.items.length
+      ? block.items.map((item, index) => ({
+          id: `direction-${index}`,
+          title: item.title,
+          description: item.description,
+          imageSrc: item.image,
+          imageAlt: item.title,
+          ...(item.stats.length ? { stats: item.stats } : {}),
+        }))
+      : aboutFeatures,
+  }
+}
+
+function toAboutStat(item: PageStatItem, index: number): AboutStat {
+  return {
+    id: `stat-${index}`,
+    value: item.value,
+    label: item.label,
   }
 }
