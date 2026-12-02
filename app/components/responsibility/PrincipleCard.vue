@@ -97,9 +97,7 @@ const { title, description, iconSrc, tone } = defineProps<{
 }
 
 .copy {
-  display: flex;
-  flex-direction: column;
-  gap: rem(12);
+  @include fs-stack(rem(12));
   min-width: 0;
 }
 

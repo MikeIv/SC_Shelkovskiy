@@ -76,9 +76,7 @@ useHead(() => ({
 @use 'tools' as *;
 
 .note {
-  margin: 0;
-  @include fs-text-lg;
-  color: var(--fs-color-gray);
+  @include fs-copy(var(--fs-color-gray));
 }
 
 .retry {
@@ -94,8 +92,7 @@ useHead(() => ({
   cursor: pointer;
 
   &:focus-visible {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 }
 </style>

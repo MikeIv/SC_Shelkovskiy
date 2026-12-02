@@ -50,16 +50,8 @@ const { title, description, itemsTitle, items } = defineProps<PageStepsBlock>()
 .root {
   min-width: 0;
 }
-
-/**
- * Кадр 3346:40593 (desk): карточка 1560×403 — заголовок с описанием слева (717),
- * «Условия» справа (540), зазор 98; на планшете и телефоне блоки идут в одну колонку
- * (736×383 и 343×467).
- */
 .inner {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
   min-width: 0;
   padding: var(--fs-space-2);
   border-radius: var(--fs-radius-2xl);
@@ -81,9 +73,7 @@ const { title, description, itemsTitle, items } = defineProps<PageStepsBlock>()
 }
 
 .intro {
-  display: flex;
-  flex-direction: column;
-  gap: rem(12);
+  @include fs-stack(rem(12));
   min-width: 0;
 
   @include from-desktop {
@@ -108,9 +98,7 @@ const { title, description, itemsTitle, items } = defineProps<PageStepsBlock>()
 }
 
 .listBlock {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   min-width: 0;
 
   @include from-desktop {
@@ -125,9 +113,7 @@ const { title, description, itemsTitle, items } = defineProps<PageStepsBlock>()
 }
 
 .steps {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   margin: 0;
   padding: 0;
   list-style: none;

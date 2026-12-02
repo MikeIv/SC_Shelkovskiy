@@ -56,9 +56,7 @@ const { title, items } = defineProps<{
 @use 'tools' as *;
 
 .root {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-4);
+  @include fs-stack(var(--fs-space-4));
   min-width: 0;
 
   @include from-desktop {
@@ -91,9 +89,7 @@ const { title, items } = defineProps<{
 }
 
 .card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
   min-width: 0;
   padding: var(--fs-space-4);
   border: rem(2) solid var(--fs-color-light);
@@ -101,9 +97,7 @@ const { title, items } = defineProps<{
 }
 
 .head {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   align-items: center;
   text-align: center;
 }
@@ -143,9 +137,7 @@ const { title, items } = defineProps<{
 }
 
 .perks {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   margin: 0;
   padding: 0;
   list-style: none;

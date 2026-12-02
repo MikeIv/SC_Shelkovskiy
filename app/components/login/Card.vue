@@ -43,9 +43,7 @@ withDefaults(
 .root {
   position: relative;
   z-index: z('default');
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-4);
+  @include fs-stack(var(--fs-space-4));
   width: min(100%, #{rem(600)});
   padding: var(--fs-space-4);
   border-radius: rem(32);
@@ -59,9 +57,7 @@ withDefaults(
 }
 
 .header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   align-items: center;
   text-align: center;
 }
@@ -89,20 +85,12 @@ withDefaults(
 
 .fields,
 .actions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   width: 100%;
 }
 
 .actions {
   align-items: center;
-
-  /*
-   * Кнопки приходят в слот из родителя, поэтому `[data-variant]` ищется потомком.
-   * Без `:deep()`: в `<style module>` этот псевдо-класс не обрабатывается
-   * (он из scoped-CSS), и браузер выбрасывал правило целиком — кнопка не растягивалась.
-   */
   [data-variant] {
     width: 100%;
   }

@@ -135,7 +135,6 @@ const actionBind = computed(() => {
   }
 
   &[data-variant='warning'] {
-    /* Затемнение orange для читаемого белого «!» */
     --fs-toast-icon: color-mix(in srgb, var(--fs-color-orange) 72%, var(--fs-color-black));
   }
 
@@ -204,9 +203,7 @@ const actionBind = computed(() => {
 }
 
 .copy {
-  display: flex;
-  flex-direction: column;
-  gap: rem(4);
+  @include fs-stack(rem(4));
   align-items: flex-start;
   width: 100%;
   min-width: 0;
@@ -238,8 +235,7 @@ const actionBind = computed(() => {
   appearance: none;
 
   &:focus-visible {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 
   @media (hover: hover) {
@@ -265,8 +261,7 @@ const actionBind = computed(() => {
   appearance: none;
 
   &:focus-visible {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 }
 

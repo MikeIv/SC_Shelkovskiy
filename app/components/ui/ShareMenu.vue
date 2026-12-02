@@ -184,8 +184,7 @@ onBeforeUnmount(() => {
   appearance: none;
 
   &:focus-visible {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 
   @media (hover: hover) {
@@ -204,9 +203,7 @@ onBeforeUnmount(() => {
 .panel {
   position: fixed;
   z-index: z('dropdown-panel');
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   width: rem(268);
   padding: var(--fs-space-3);
   border-radius: var(--fs-radius-xl);
@@ -233,8 +230,7 @@ onBeforeUnmount(() => {
   transition: color 0.15s ease;
 
   &:focus-visible {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 
   @media (hover: hover) {

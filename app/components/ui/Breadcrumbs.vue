@@ -124,8 +124,7 @@ const lastIndex = computed(() => items.length - 1)
 
   &:focus-visible {
     border-radius: rem(2);
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -136,8 +135,6 @@ const lastIndex = computed(() => items.length - 1)
 .current {
   color: var(--fs-color-black);
 }
-
-/* С tablet длинное текущее название уходит на следующую строку и переносится. */
 .item:last-child {
   @include from-tablet {
     flex: 0 1 auto;

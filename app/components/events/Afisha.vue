@@ -63,9 +63,7 @@ const cardImage = computed(() => mediaSrc(props.item.imageSrc, 960))
 @use 'tools' as *;
 
 .root {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   align-items: flex-start;
   width: 100%;
   color: inherit;
@@ -150,11 +148,7 @@ const cardImage = computed(() => mediaSrc(props.item.imageSrc, 960))
 }
 
 .image {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
+  @include fs-media-cover;
 }
 
 .imagePlaceholder {
@@ -176,9 +170,7 @@ const cardImage = computed(() => mediaSrc(props.item.imageSrc, 960))
 }
 
 .body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   align-items: flex-start;
   width: 100%;
   min-width: 0;
@@ -189,9 +181,7 @@ const cardImage = computed(() => mediaSrc(props.item.imageSrc, 960))
 }
 
 .copy {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-1);
+  @include fs-stack(var(--fs-space-1));
   width: 100%;
   min-width: 0;
 }
@@ -208,9 +198,7 @@ const cardImage = computed(() => mediaSrc(props.item.imageSrc, 960))
 }
 
 .description {
-  margin: 0;
-  @include fs-text-lg;
-  color: var(--fs-color-gray);
+  @include fs-copy(var(--fs-color-gray));
 }
 
 @include from-desktop {

@@ -644,9 +644,7 @@ onBeforeUnmount(() => {
 .headerBody {
   position: relative;
   z-index: z('default');
-  display: flex;
-  flex-direction: column;
-  gap: rem(8);
+  @include fs-stack(rem(8));
   align-items: center;
 }
 
@@ -716,8 +714,7 @@ onBeforeUnmount(() => {
 
   &:focus-visible {
     border-radius: rem(2);
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 }
 
@@ -732,9 +729,7 @@ onBeforeUnmount(() => {
 }
 
 .fields {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   min-width: 0;
 }
 
@@ -750,9 +745,7 @@ onBeforeUnmount(() => {
 
 .attach {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-1);
+  @include fs-stack(var(--fs-space-1));
   min-width: 0;
 }
 
@@ -769,17 +762,8 @@ onBeforeUnmount(() => {
   @include fs-text-sm;
   color: var(--fs-color-error);
 }
-
-/** Визуально скрытый input: нативный файл под кнопкой и хонейпот. */
 .hiddenInput {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  border: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  clip-path: inset(50%);
+  @include fs-visually-hidden;
 }
 
 .attachBtn {
@@ -801,8 +785,7 @@ onBeforeUnmount(() => {
 
   &:focus-visible {
     border-radius: rem(4);
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(4);
+    @include fs-focus-outline($offset: rem(4));
   }
 }
 
@@ -837,15 +820,12 @@ onBeforeUnmount(() => {
 
   &:focus-visible {
     border-radius: rem(2);
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 }
 
 .footer {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
 }
 
 .submit {

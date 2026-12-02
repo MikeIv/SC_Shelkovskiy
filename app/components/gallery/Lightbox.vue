@@ -265,8 +265,7 @@ onBeforeUnmount(() => {
 
   &:focus-visible {
     border-radius: rem(2);
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 
   @media (hover: hover) {
@@ -367,13 +366,6 @@ onBeforeUnmount(() => {
 }
 
 .srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  border: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  clip-path: inset(50%);
+  @include fs-visually-hidden;
 }
 </style>

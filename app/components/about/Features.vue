@@ -102,9 +102,7 @@ const {
 .inner {
   position: relative;
   z-index: z('default');
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
   max-width: var(--fs-grid-content-max);
   margin-inline: auto;
   padding-inline: var(--fs-grid-margin);
@@ -124,9 +122,7 @@ const {
 }
 
 .copy {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   max-width: rem(1105);
 
   @include from-desktop {

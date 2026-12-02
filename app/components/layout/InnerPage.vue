@@ -44,9 +44,7 @@ if (props.title) {
 @use 'tools' as *;
 
 .root {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-5);
+  @include fs-stack(var(--fs-space-5));
   padding-top: var(--fs-space-3);
   padding-inline: max(
     var(--fs-grid-margin),
@@ -82,9 +80,7 @@ if (props.title) {
 }
 
 .content {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-4);
+  @include fs-stack(var(--fs-space-4));
   min-width: 0;
 
   @include from-desktop {

@@ -121,14 +121,11 @@ function closeLightbox(): void {
 @use 'tools' as *;
 
 .root {
-  /* Гасит горизонтальный скролл fs-carousel-viewport. */
   overflow-x: clip;
 }
 
 .inner {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
   align-items: flex-start;
   max-width: var(--fs-grid-content-max);
   margin-inline: auto;
@@ -166,7 +163,6 @@ function closeLightbox(): void {
 }
 
 .nav {
-  /* Стрелки шапки — только desktop (Tab+ листается свайпом). */
   display: none;
   flex-shrink: 0;
   gap: var(--fs-space-4);
@@ -204,7 +200,6 @@ function closeLightbox(): void {
 }
 
 .footNav {
-  /* Только mobile: на Tab+ стрелок нет по макету — решает `showFootNav`. */
   display: flex;
   align-items: center;
   justify-content: space-between;

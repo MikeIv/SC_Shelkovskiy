@@ -126,9 +126,7 @@ const sides = ['left', 'right'] as const
 .content {
   position: relative;
   z-index: z('default');
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-5);
+  @include fs-stack(var(--fs-space-5));
   align-items: center;
   width: min(100%, rem(816));
 
@@ -138,9 +136,7 @@ const sides = ['left', 'right'] as const
 }
 
 .top {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
   align-items: center;
   text-align: center;
 }
@@ -152,9 +148,7 @@ const sides = ['left', 'right'] as const
 }
 
 .support {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
   align-items: center;
   text-align: center;
 }

@@ -43,9 +43,7 @@ withDefaults(
 @use 'tools' as *;
 
 .root {
-  display: flex;
-  flex-direction: column;
-  gap: rem(12);
+  @include fs-stack(rem(12));
   width: 100%;
 
   @include from-desktop {
@@ -82,9 +80,7 @@ withDefaults(
 }
 
 .copy {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-1);
+  @include fs-stack(var(--fs-space-1));
 }
 
 .title {

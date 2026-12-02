@@ -24,8 +24,6 @@ const sources = computed(() => pageNotes.value.join(', '))
 
 <style module lang="scss">
 @use 'tools' as *;
-
-/* Ниже шапки и слева: не перекрывает cookie-плашку и кнопки внизу экрана. */
 .root {
   position: fixed;
   top: rem(84);

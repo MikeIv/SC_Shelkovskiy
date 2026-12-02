@@ -74,9 +74,7 @@ const imageSrc = computed(() => mediaSrc(props.item.imageSrc, 1536))
 @use 'tools' as *;
 
 .root {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-5);
+  @include fs-stack(var(--fs-space-5));
   width: 100%;
 
   @include from-desktop {
@@ -85,9 +83,7 @@ const imageSrc = computed(() => mediaSrc(props.item.imageSrc, 1536))
 }
 
 .header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
 }
 
 .date {
@@ -103,9 +99,7 @@ const imageSrc = computed(() => mediaSrc(props.item.imageSrc, 1536))
 }
 
 .layout {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-5);
+  @include fs-stack(var(--fs-space-5));
 
   @include from-desktop {
     flex-direction: row;
@@ -135,34 +129,24 @@ const imageSrc = computed(() => mediaSrc(props.item.imageSrc, 1536))
 }
 
 .paragraphs {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
 
   p {
-    margin: 0;
-    @include fs-text-lg;
-    color: var(--fs-color-black);
+    @include fs-copy;
   }
 }
 
 .body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
 
   p,
   li {
-    margin: 0;
-    @include fs-text-lg;
-    color: var(--fs-color-black);
+    @include fs-copy;
   }
 
   ul,
   ol {
-    display: flex;
-    flex-direction: column;
-    gap: rem(12);
+    @include fs-stack(rem(12));
     margin: 0;
     padding-left: rem(20);
   }

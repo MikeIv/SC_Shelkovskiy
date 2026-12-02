@@ -79,9 +79,7 @@ const { title, watermarkSrc, steps } = defineProps<{
 .inner {
   position: relative;
   z-index: z('default');
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-4);
+  @include fs-stack(var(--fs-space-4));
   padding-inline: max(
     var(--fs-grid-margin),
     calc((100% - var(--fs-grid-content-max)) / 2)
@@ -100,9 +98,7 @@ const { title, watermarkSrc, steps } = defineProps<{
 }
 
 .steps {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-4);
+  @include fs-stack(var(--fs-space-4));
   margin: 0;
   padding: 0;
   list-style: none;

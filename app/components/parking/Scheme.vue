@@ -87,9 +87,7 @@ onMounted(centerMapScroll)
 @use 'tools' as *;
 
 .root {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
   min-width: 0;
 
   @include from-desktop {
@@ -98,9 +96,7 @@ onMounted(centerMapScroll)
 }
 
 .heading {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   align-items: center;
   min-width: 0;
   text-align: center;
@@ -171,9 +167,7 @@ onMounted(centerMapScroll)
   top: 50%;
   right: 0;
   z-index: z('default');
-  display: flex;
-  flex-direction: column;
-  gap: rem(4);
+  @include fs-stack(rem(4));
   transform: translateY(-50%);
 
   @include from-desktop {
@@ -212,8 +206,7 @@ onMounted(centerMapScroll)
   }
 
   &:focus-visible {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 
   @media (prefers-reduced-motion: reduce) {

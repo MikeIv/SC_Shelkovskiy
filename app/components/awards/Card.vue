@@ -75,8 +75,7 @@ const { item } = defineProps<{
   }
 
   &:focus-visible {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -118,9 +117,7 @@ const { item } = defineProps<{
 .body {
   position: relative;
   z-index: z('default');
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   width: 100%;
   min-width: 0;
 }

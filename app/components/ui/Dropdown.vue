@@ -296,9 +296,7 @@ onBeforeUnmount(() => {
   --fs-dropdown-list-max: #{rem(240)};
 
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-1);
+  @include fs-stack(var(--fs-space-1));
   width: 100%;
 
   &[data-variant='white'] {
@@ -332,8 +330,7 @@ onBeforeUnmount(() => {
   transition: background-color 0.2s ease;
 
   &:focus-visible:not(:disabled) {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 
   &:disabled {
@@ -394,9 +391,7 @@ onBeforeUnmount(() => {
   --scrollbar-thumb: var(--fs-color-beige);
   --scrollbar-track: transparent;
 
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   max-height: var(--fs-dropdown-list-max);
   margin: 0;
   padding: var(--fs-dropdown-pad-inline);
@@ -435,9 +430,7 @@ onBeforeUnmount(() => {
   align-items: baseline;
   justify-content: space-between;
   min-width: 0;
-  margin: 0;
-  @include fs-text-lg;
-  color: var(--fs-color-gray);
+  @include fs-copy(var(--fs-color-gray));
   overflow-wrap: break-word;
   cursor: pointer;
 
@@ -459,13 +452,6 @@ onBeforeUnmount(() => {
 }
 
 .srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  border: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  clip-path: inset(50%);
+  @include fs-visually-hidden;
 }
 </style>

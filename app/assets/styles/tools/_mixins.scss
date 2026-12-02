@@ -1,12 +1,6 @@
 @use 'functions' as *;
+@use 'type' as *;
 @use '../variables/resolutions' as bp;
-
-/** ≥ 576px. База для узкого телефона — стили без миксина. */
-@mixin from-mobile {
-  @media (min-width: #{bp.$mobile}) {
-    @content;
-  }
-}
 
 @mixin from-tablet {
   @media (min-width: #{bp.$tablet}) {
@@ -26,16 +20,31 @@
   }
 }
 
-/**
- * Первый блок-баннер: высота кадра из макета, но не выше видимой области — на окнах
- * ниже кадра секция ужимается под вьюпорт, а не срезает контент под собой. Шапка
- * наложена на баннер, поэтому `min-height`, а не `height`: длинный заголовок растит
- * блок. `vh` — фолбэк браузерам без `svh`.
- *
- * `$mobile` не задан — на узких экранах высоту держит контент (так у героев
- * с декоративной подложкой). `$offset` — что вычесть из вьюпорта: баннер под обычной
- * (не наложенной) шапкой обязан влезть в оставшуюся высоту.
- */
+@mixin fs-stack($gap: var(--fs-space-2)) {
+  display: flex;
+  flex-direction: column;
+  gap: $gap;
+}
+
+@mixin fs-media-cover {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+@mixin fs-focus-outline($color: var(--fs-color-black), $offset: rem(2)) {
+  outline: rem(2) solid $color;
+  outline-offset: $offset;
+}
+
+@mixin fs-copy($color: var(--fs-color-black)) {
+  margin: 0;
+  @include fs-text-lg;
+  color: $color;
+}
+
 @mixin fs-banner-height($desktop, $mobile: null, $offset: null) {
   $fallback-viewport: 100vh;
   $viewport: 100svh;
@@ -62,12 +71,6 @@
   column-gap: var(--fs-grid-gutter);
 }
 
-/**
- * Горизонтальная карусель: на mobile/tablet левый край в сетке,
- * правый — peek во вьюпорт. На desktop полоса внутри контента, без
- * обрезки справа; число карточек — `fs-carousel-visible-count`.
- * Скролл страницы гасится `overflow-x: clip` на секции-родителе.
- */
 @mixin fs-carousel-viewport {
   align-self: flex-start;
   width: calc(100% + (50vw - 50%));
@@ -93,62 +96,20 @@
   }
 }
 
-/** Минимальная ширина полосы для `$count` карточек при `$min-card` и `$gap` (px). */
-@function fs-carousel-band($count, $min-card, $gap) {
-  @if $count <= 1 {
-    @return rem($min-card);
-  }
-
-  @return rem($min-card * $count + $gap * ($count - 1));
-}
-
-/**
- * Пороги видимых карточек на desktop (container `fs-carousel`).
- * `$max-visible` — целое в макете (главная desk: 3 / 4 / 2, карточки 504 / 372 / 768).
- * `$min-card` — пол ширины (px) только для сброса числа на очень узком desktop.
- * `$gap` — тот же гап в px, что `$gap-token` (оба считаются от базы 16): если
- * реальный gap трека другой, пороги и ширина слайда разойдутся с раскладкой.
- */
-@mixin fs-carousel-visible-count(
-  $max-visible,
-  $min-card: 260,
-  $gap: 24,
-  $gap-token: var(--fs-space-3)
-) {
-  /* Переменные задаём потомку: @container не стилизует сам контейнер. */
+@mixin fs-carousel-visible-count($max-visible, $gap-token: var(--fs-space-3)) {
   @include from-desktop {
     .track {
       --fs-carousel-gap: #{$gap-token};
       --fs-carousel-visible: #{$max-visible};
     }
-
-    @if $max-visible > 1 {
-      @for $n from 1 through $max-visible - 1 {
-        $upper: fs-carousel-band($n + 1, $min-card, $gap);
-
-        @container fs-carousel (max-width: calc(#{$upper} - #{rem(1)})) {
-          .track {
-            --fs-carousel-visible: #{$n};
-          }
-        }
-      }
-    }
   }
 }
 
-/** Пропорции превью Figma: ширина карточки гибкая, высота кадра — по соотношению. */
 @mixin fs-carousel-media-ratio($width, $height) {
   height: auto;
   aspect-ratio: #{$width} / #{$height};
 }
 
-/**
- * Ширина слайда на desktop: полоса минус гапы, делённая на `--fs-carousel-visible`.
- * Работает только парой с `fs-carousel-visible-count` (она задаёт переменные) и
- * `fs-carousel-viewport` (она делает из вьюпорта контейнер) — без них объявление
- * `flex` невалидно и слайд молча вернётся к мобильной ширине. Высоту слайда не
- * фиксируем: карточки тянутся по самой высокой в ряду (stretch) — как в кадрах.
- */
 @mixin fs-carousel-slide-desktop {
   @include from-desktop {
     /* stylelint-disable scss/operator-no-newline-after -- длинный calc, перенос prettier */
@@ -162,10 +123,6 @@
   }
 }
 
-/**
- * Обрезка по строкам. `$reserve-height` держит высоту в N строк — для ровных карточек;
- * если высота идёт по контенту (карточка кино), передаётся `false`.
- */
 @mixin fs-line-clamp($lines, $reserve-height: true) {
   display: -webkit-box;
   @if $reserve-height {
@@ -177,7 +134,6 @@
   line-clamp: $lines;
 }
 
-/** Хит-зона 24×24 для чекбокса и радио. */
 @mixin fs-choice-control {
   position: relative;
   display: inline-block;
@@ -193,8 +149,7 @@
   vertical-align: middle;
 
   &:focus-visible:not(:disabled) {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 
   &:disabled {
@@ -211,7 +166,6 @@
   transform: translate(-50%, -50%);
 }
 
-/** Скрытый от глаз, но доступный скринридеру текст (h1 страницы, подписи). */
 @mixin fs-visually-hidden {
   position: absolute;
   width: 1px;

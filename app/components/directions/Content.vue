@@ -53,16 +53,12 @@ const routeHref = computed(() => {
 @use 'tools' as *;
 
 .root {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-5);
+  @include fs-stack(var(--fs-space-5));
   min-width: 0;
 }
 
 .lead {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
   min-width: 0;
 }
 

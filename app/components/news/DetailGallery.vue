@@ -65,9 +65,7 @@ function goNext() {
   --fs-gallery-height: #{rem(228)};
   --fs-gallery-radius: #{rem(24)};
 
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   width: 100%;
 
   @include from-tablet {
@@ -90,11 +88,7 @@ function goNext() {
 }
 
 .image {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
+  @include fs-media-cover;
 }
 
 .placeholder {

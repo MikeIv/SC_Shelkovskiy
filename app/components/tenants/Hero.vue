@@ -71,11 +71,7 @@ defineProps<{
 }
 
 .image {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
+  @include fs-media-cover;
 }
 
 .dim {
@@ -107,9 +103,7 @@ defineProps<{
 }
 
 .copy {
-  display: flex;
-  flex-direction: column;
-  gap: rem(12);
+  @include fs-stack(rem(12));
   align-items: flex-start;
   max-width: rem(1335);
 }

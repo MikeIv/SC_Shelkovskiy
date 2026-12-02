@@ -106,9 +106,7 @@ const {
 }
 
 .inner {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
   align-items: flex-start;
   padding-inline: max(
     var(--fs-grid-margin),
@@ -161,9 +159,7 @@ const {
 }
 
 .track {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
   width: 100%;
   margin: 0;
   padding: 0;
@@ -177,8 +173,6 @@ const {
 .slide {
   display: flex;
   min-width: 0;
-
-  /* Ниже desktop секция — превью из трёх карточек, полный список на /awards. */
   &:nth-child(n + 4) {
     display: none;
 
@@ -213,8 +207,7 @@ const {
   }
 
   &:focus-visible {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 }
 
@@ -250,8 +243,6 @@ const {
     var(--fs-color-light) 15%,
     rgb(243 242 237 / 0%) 87%
   );
-
-  /** На desktop орнамент крупнее — затемнение на всю карточку, как на /awards. */
   @include from-desktop {
     inset: 0;
     width: auto;
@@ -267,9 +258,7 @@ const {
 .body {
   position: relative;
   z-index: z('default');
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-1);
+  @include fs-stack(var(--fs-space-1));
   width: 100%;
   min-width: 0;
 
@@ -288,8 +277,6 @@ const {
   @include fs-h4;
   margin: 0;
   overflow-wrap: break-word;
-
-  /** Карточка фиксированной высоты: длинный заголовок обрезаем многоточием. */
   @include from-desktop {
     display: -webkit-box;
     overflow: hidden;

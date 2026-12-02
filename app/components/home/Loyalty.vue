@@ -65,8 +65,6 @@ const { items, flush = false, isDemo = false } = defineProps<{
   margin: 0;
   padding: 0;
   list-style: none;
-
-  /* Tab+: 2 колонки (Figma Card and loyalty). */
   @include from-tablet {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

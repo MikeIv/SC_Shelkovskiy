@@ -295,8 +295,7 @@ onBeforeUnmount(() => {
   appearance: none;
 
   &:focus-visible {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 }
 
@@ -316,9 +315,7 @@ onBeforeUnmount(() => {
 }
 
 .section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
 }
 
 .sectionTitle {
@@ -328,9 +325,7 @@ onBeforeUnmount(() => {
 }
 
 .categoryList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   margin: 0;
   padding: 0;
   list-style: none;
@@ -357,15 +352,12 @@ onBeforeUnmount(() => {
   }
 
   &:focus-visible {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 }
 
 .floorBlock {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   width: 100%;
 }
 
@@ -398,8 +390,7 @@ onBeforeUnmount(() => {
   }
 
   &:focus-visible {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 }
 
@@ -412,9 +403,7 @@ onBeforeUnmount(() => {
 }
 
 .checks {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
 }
 
 .checkbox {
@@ -452,8 +441,7 @@ onBeforeUnmount(() => {
   appearance: none;
 
   &:focus-visible {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 }
 </style>

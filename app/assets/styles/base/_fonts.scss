@@ -12,17 +12,7 @@
 
 @include font-face('Actay', 'Actay-Regular', 400);
 @include font-face('Actay', 'Actay-RegularItalic', 400, italic);
-@include font-face('Actay Wide', 'ActayWide-Bold', 700);
-@include font-face('Actay Wide', 'ActayWide-BoldItalic', 700, italic);
-@include font-face('Actay Condensed', 'ActayCondensed-Thin', 100);
-@include font-face('Actay Condensed', 'ActayCondensed-ThinItalic', 100, italic);
 
-/*
- * Метрики fallback под Actay: он на ~10.7% шире Arial, поэтому до загрузки webfont
- * (`font-display: swap`) заголовки переносились на строку иначе и мобильная страница
- * прыгала вниз на высоту строки. `size-adjust` выравнивает advance widths, и перенос
- * до подмены шрифта совпадает с макетным.
- */
 @font-face {
   font-family: 'Actay Fallback';
   src: local('Arial');

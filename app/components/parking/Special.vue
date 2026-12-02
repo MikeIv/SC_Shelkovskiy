@@ -62,9 +62,7 @@ const { blocks } = defineProps<{
 @use 'tools' as *;
 
 .root {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-section);
+  @include fs-stack(var(--fs-space-section));
   min-width: 0;
 
   @include from-desktop {
@@ -98,9 +96,7 @@ const { blocks } = defineProps<{
 }
 
 .group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   min-width: 0;
 }
 
@@ -116,9 +112,7 @@ const { blocks } = defineProps<{
 }
 
 .rates {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
 
   @include from-tablet {
     flex-direction: row;
@@ -131,9 +125,7 @@ const { blocks } = defineProps<{
 }
 
 .rate {
-  display: flex;
-  flex-direction: column;
-  gap: rem(4);
+  @include fs-stack(rem(4));
   min-width: 0;
 }
 
@@ -148,15 +140,11 @@ const { blocks } = defineProps<{
 }
 
 .notes {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
 }
 
 .note {
-  margin: 0;
-  @include fs-text-lg;
-  color: var(--fs-color-gray);
+  @include fs-copy(var(--fs-color-gray));
   overflow-wrap: break-word;
 }
 </style>

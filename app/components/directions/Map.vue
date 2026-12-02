@@ -33,9 +33,7 @@ defineProps<{
 @use 'tools' as *;
 
 .root {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
+  @include fs-stack(0);
   min-width: 0;
 
   @include from-desktop {
@@ -68,8 +66,7 @@ defineProps<{
   }
 
   &:focus-visible {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 }
 </style>

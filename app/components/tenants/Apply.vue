@@ -950,9 +950,7 @@ async function onSubmit(): Promise<void> {
 @use 'tools' as *;
 
 .root {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-4);
+  @include fs-stack(var(--fs-space-4));
 
   @include from-desktop {
     gap: rem(40);
@@ -973,9 +971,7 @@ async function onSubmit(): Promise<void> {
 }
 
 .layout {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-4);
+  @include fs-stack(var(--fs-space-4));
 
   @include from-desktop {
     flex-direction: row;
@@ -1000,9 +996,7 @@ async function onSubmit(): Promise<void> {
 .fields {
   --tenants-field-gap: #{rem(12)};
 
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
 
   @include from-desktop {
     --tenants-field-gap: var(--fs-space-2);
@@ -1010,9 +1004,7 @@ async function onSubmit(): Promise<void> {
 }
 
 .contactRows {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
 }
 
 .row {
@@ -1067,8 +1059,6 @@ async function onSubmit(): Promise<void> {
   margin: 0;
   padding: 0;
   border: 0;
-
-  /* legend не участвует в gap, поэтому отступ задаётся снаружи блока чекбоксов */
   > .fieldLabel {
     margin-bottom: var(--tenants-field-gap);
   }
@@ -1094,9 +1084,7 @@ async function onSubmit(): Promise<void> {
 
 .attach {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-1);
+  @include fs-stack(var(--fs-space-1));
   min-width: 0;
 }
 
@@ -1115,14 +1103,7 @@ async function onSubmit(): Promise<void> {
 }
 
 .fileInput {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  border: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  clip-path: inset(50%);
+  @include fs-visually-hidden;
 }
 
 .attachBtn {
@@ -1141,8 +1122,7 @@ async function onSubmit(): Promise<void> {
 
   &:focus-visible {
     border-radius: rem(4);
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(4);
+    @include fs-focus-outline($offset: rem(4));
   }
 }
 
@@ -1177,23 +1157,18 @@ async function onSubmit(): Promise<void> {
 
   &:focus-visible {
     border-radius: rem(2);
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 }
 
 .footer {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   align-items: flex-start;
 }
 
 .contacts {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
   width: 100%;
   padding: var(--fs-space-2);
   border-radius: rem(24);
@@ -1239,9 +1214,7 @@ async function onSubmit(): Promise<void> {
 .presentation {
   position: relative;
   z-index: z('default');
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   width: 100%;
 
   @include from-desktop {
@@ -1255,9 +1228,7 @@ async function onSubmit(): Promise<void> {
 }
 
 .contactsList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1268,9 +1239,7 @@ async function onSubmit(): Promise<void> {
 }
 
 .contactsItem {
-  display: flex;
-  flex-direction: column;
-  gap: rem(8);
+  @include fs-stack(rem(8));
   align-items: flex-start;
 
   @include from-desktop {

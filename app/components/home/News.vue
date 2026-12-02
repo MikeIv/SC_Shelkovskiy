@@ -72,13 +72,10 @@ const {
 @use 'tools' as *;
 
 .root {
-  /* Контекст для z-index:-1; clip гасит скролл карусели. */
   position: relative;
   z-index: 0;
   overflow-x: clip;
 }
-
-/* Figma 687:49135 — слева; desk: центр на левом крае (−674 / 1348×1344). */
 .pattern {
   position: absolute;
   top: rem(-80);
@@ -106,9 +103,7 @@ const {
 }
 
 .inner {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
   align-items: flex-start;
   max-width: var(--fs-grid-content-max);
   margin-inline: auto;

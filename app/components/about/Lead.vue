@@ -60,9 +60,7 @@ const { title, html, watermarkSrc } = defineProps<{
 .inner {
   position: relative;
   z-index: z('default');
-  display: flex;
-  flex-direction: column;
-  gap: rem(12);
+  @include fs-stack(rem(12));
   align-items: flex-start;
   max-width: rem(1296);
   margin-inline: auto;

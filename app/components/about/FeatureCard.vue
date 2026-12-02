@@ -44,9 +44,7 @@ const { feature } = defineProps<{
 @use 'tools' as *;
 
 .root {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-1);
+  @include fs-stack(var(--fs-space-1));
   width: 100%;
   height: 100%;
   min-height: rem(560);
@@ -105,9 +103,7 @@ const { feature } = defineProps<{
 }
 
 .copy {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
 }
 
 .title {

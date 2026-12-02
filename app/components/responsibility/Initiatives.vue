@@ -108,9 +108,7 @@ function tabId(index: number): string {
 @use 'tools' as *;
 
 .root {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-4);
+  @include fs-stack(var(--fs-space-4));
   min-width: 0;
   padding-inline: max(
     var(--fs-grid-margin),
@@ -148,9 +146,7 @@ function tabId(index: number): string {
 }
 
 .card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-1);
+  @include fs-stack(var(--fs-space-1));
   min-width: 0;
   padding: var(--fs-space-2);
   border-radius: var(--fs-radius-2xl);
@@ -167,9 +163,7 @@ function tabId(index: number): string {
 }
 
 .copy {
-  display: flex;
-  flex-direction: column;
-  gap: rem(12);
+  @include fs-stack(rem(12));
   min-width: 0;
   padding: var(--fs-space-1);
 
@@ -205,9 +199,7 @@ function tabId(index: number): string {
 }
 
 .points {
-  display: flex;
-  flex-direction: column;
-  gap: rem(12);
+  @include fs-stack(rem(12));
   width: 100%;
   margin: 0;
   padding: 0;
@@ -259,10 +251,6 @@ function tabId(index: number): string {
 .image {
   position: absolute;
   inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
+  @include fs-media-cover;
 }
 </style>

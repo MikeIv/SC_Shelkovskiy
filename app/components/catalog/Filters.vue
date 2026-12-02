@@ -161,9 +161,7 @@ function closeFilters(): void {
 @use 'tools' as *;
 
 .toolbar {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   width: 100%;
 
   @include from-desktop {
@@ -184,8 +182,6 @@ function closeFilters(): void {
     gap: var(--fs-space-1);
     justify-content: flex-end;
     width: auto;
-
-    /* Выше специфичности, чем `UiTab` module `.root { display: inline-flex }`. */
     .filterBtn {
       display: none;
     }
@@ -222,8 +218,6 @@ function closeFilters(): void {
     gap: var(--fs-space-3);
     align-items: center;
     min-width: 0;
-
-    /* Вложенность > `UiDropdown` `.root { width: 100% }` (иначе скачок ширины при гидрации). */
     .category {
       width: rem(320);
     }

@@ -71,9 +71,7 @@ const inputAttrs = computed(() => {
   --fs-input-pad-inline: #{rem(20)};
 
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-1);
+  @include fs-stack(var(--fs-space-1));
   width: 100%;
 
   &:has(.error) .field {
@@ -112,8 +110,7 @@ const inputAttrs = computed(() => {
   }
 
   &:focus-visible:not(:disabled) {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 
   &:disabled {
@@ -140,13 +137,6 @@ const inputAttrs = computed(() => {
 }
 
 .srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  border: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  clip-path: inset(50%);
+  @include fs-visually-hidden;
 }
 </style>

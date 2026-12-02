@@ -113,14 +113,11 @@ async function onShowAll() {
 @use 'tools' as *;
 
 .root {
-  /* Гасит горизонтальный скролл fs-carousel-viewport. */
   overflow-x: clip;
 }
 
 .inner {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
   align-items: flex-start;
   max-width: var(--fs-grid-content-max);
   margin-inline: auto;

@@ -1,10 +1,4 @@
 @use 'sass:map';
-
-/*
- * Слои (снизу вверх).
- * Teleport to body (меню/backdrop) сравнивается на уровне viewport —
- * header при открытом tablet-меню должен быть выше panel (fixed + header-elevated).
- */
 $z-layers: (
   'default': 1,
   'header': 100,

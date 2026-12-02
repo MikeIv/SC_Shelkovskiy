@@ -116,9 +116,7 @@ const rulesIsDocument = computed(() => /^https?:\/\//i.test(rulesHref))
 @use 'tools' as *;
 
 .root {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-5);
+  @include fs-stack(var(--fs-space-5));
   min-width: 0;
 
   @include from-desktop {
@@ -146,11 +144,7 @@ const rulesIsDocument = computed(() => /^https?:\/\//i.test(rulesHref))
 .image {
   position: absolute;
   inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
+  @include fs-media-cover;
 }
 
 .dim {
@@ -186,9 +180,7 @@ const rulesIsDocument = computed(() => /^https?:\/\//i.test(rulesHref))
 }
 
 .lower {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   min-width: 0;
 
   @include from-desktop {
@@ -199,9 +191,7 @@ const rulesIsDocument = computed(() => /^https?:\/\//i.test(rulesHref))
 }
 
 .intro {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   min-width: 0;
 
   @include from-desktop {
@@ -227,9 +217,7 @@ const rulesIsDocument = computed(() => /^https?:\/\//i.test(rulesHref))
 }
 
 .foot {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   align-items: flex-start;
   min-width: 0;
 
@@ -299,9 +287,7 @@ const rulesIsDocument = computed(() => /^https?:\/\//i.test(rulesHref))
 }
 
 .body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-5);
+  @include fs-stack(var(--fs-space-5));
   min-width: 0;
   padding-inline: max(
     var(--fs-grid-margin),
@@ -321,9 +307,7 @@ const rulesIsDocument = computed(() => /^https?:\/\//i.test(rulesHref))
 }
 
 .tariffsBelow {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
 
   @include from-tablet {
     flex-direction: row;
@@ -391,9 +375,7 @@ const rulesIsDocument = computed(() => /^https?:\/\//i.test(rulesHref))
 }
 
 .notes {
-  margin: 0;
-  @include fs-text-lg;
-  color: var(--fs-color-black);
+  @include fs-copy;
   white-space: pre-line;
   overflow-wrap: break-word;
 }

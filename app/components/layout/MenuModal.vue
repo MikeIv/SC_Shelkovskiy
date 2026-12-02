@@ -431,8 +431,6 @@ onBeforeUnmount(() => {
 
 $menu-media-ease: cubic-bezier(0.33, 1, 0.18, 1);
 $menu-media-duration: 0.55s;
-
-/* Слагаемые `calc()` в переменных: перенос строки рядом с оператором запрещён правилами SCSS. */
 $menu-panel-top: var(--fs-menu-panel-top, var(--fs-menu-header-offset, #{rem(80)}));
 $menu-panel-bottom-gap: rem(24);
 
@@ -440,7 +438,6 @@ $menu-panel-bottom-gap: rem(24);
   display: none;
 
   @include from-tablet {
-    /* Строго ниже header — не перекрываем схему/крестик. */
     top: var(--fs-menu-header-offset, #{rem(80)});
     display: block;
     background-color: color-mix(in srgb, var(--fs-color-black) 55%, transparent);
@@ -455,9 +452,7 @@ $menu-panel-bottom-gap: rem(24);
   position: fixed;
   inset: 0;
   z-index: z('dropdown-panel');
-  display: flex;
-  flex-direction: column;
-  gap: 0;
+  @include fs-stack(0);
   max-height: none;
   padding: 0;
   border-radius: 0;
@@ -465,11 +460,6 @@ $menu-panel-bottom-gap: rem(24);
   background-color: var(--fs-color-white);
   box-shadow: none;
   overflow: auto;
-
-  /*
-   * Tablet: drawer справа НИЖЕ header (не top:0).
-   * Иначе панель перекрывает «Схему» и крестик независимо от z-index.
-   */
   @include from-tablet {
     inset: auto;
     top: var(--fs-menu-header-offset, #{rem(80)});
@@ -490,7 +480,7 @@ $menu-panel-bottom-gap: rem(24);
       var(--fs-grid-margin),
       calc((100% - var(--fs-grid-content-max)) / 2)
     );
-    /* Figma: lead(gap 70) + secondary + contacts; воздух — space-between */
+
     display: flex;
     flex-direction: row;
     flex-wrap: nowrap;
@@ -507,11 +497,9 @@ $menu-panel-bottom-gap: rem(24);
 }
 
 .panelHoursOpen {
-  /* Не скроллим всё меню: beige chrome по контенту, низ затемнён overlay. */
   overflow: hidden;
 
   .chrome {
-    /* Иначе flex сжимает chrome под nav → внутренний скролл и «обрезанный» popup. */
     flex-shrink: 0;
     max-height: 100%;
     overflow-x: hidden;
@@ -532,16 +520,12 @@ $menu-panel-bottom-gap: rem(24);
 .chrome {
   position: relative;
   z-index: 2;
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   padding-top: rem(20);
   padding-bottom: var(--fs-space-4);
   background-color: var(--fs-color-light);
   border-end-start-radius: rem(32);
   border-end-end-radius: rem(32);
-
-  /* Без внутреннего хедера — он в LayoutHeader (tablet). */
   @include from-tablet {
     padding-top: var(--fs-space-4);
   }
@@ -599,8 +583,7 @@ $menu-panel-bottom-gap: rem(24);
   appearance: none;
 
   &:focus-visible {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 }
 
@@ -618,8 +601,7 @@ $menu-panel-bottom-gap: rem(24);
   text-decoration: none;
 
   &:focus-visible {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 }
 
@@ -628,9 +610,7 @@ $menu-panel-bottom-gap: rem(24);
 }
 
 .chromeBody {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   padding-inline: var(--fs-grid-margin);
 }
 
@@ -650,8 +630,7 @@ $menu-panel-bottom-gap: rem(24);
   text-decoration: none;
 
   &:focus-visible {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 }
 
@@ -671,8 +650,7 @@ $menu-panel-bottom-gap: rem(24);
   appearance: none;
 
   &:focus-visible {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 
   &[aria-expanded='true'] .hoursIcon {
@@ -745,9 +723,7 @@ $menu-panel-bottom-gap: rem(24);
 }
 
 .linkList {
-  display: flex;
-  flex-direction: column;
-  gap: rem(4);
+  @include fs-stack(rem(4));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -781,8 +757,7 @@ $menu-panel-bottom-gap: rem(24);
   transition: border-color 0.2s ease;
 
   &:focus-visible {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -863,9 +838,7 @@ $menu-panel-bottom-gap: rem(24);
 }
 
 .contacts {
-  display: flex;
-  flex-direction: column;
-  gap: rem(4);
+  @include fs-stack(rem(4));
   padding: var(--fs-space-4) var(--fs-grid-margin) var(--fs-space-5);
 
   @include from-desktop {
@@ -889,9 +862,7 @@ $menu-panel-bottom-gap: rem(24);
 }
 
 .contactsBody {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
 
   @include from-desktop {
     gap: var(--fs-space-3);

@@ -63,9 +63,7 @@ const { title, description, stats, videoPosterSrc, videoPosterAlt, videoSrc } =
 .panel {
   position: relative;
   z-index: z('default');
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-4);
+  @include fs-stack(var(--fs-space-4));
   padding-top: rem(100);
   border-radius: rem(32);
   background-color: var(--fs-color-light);
@@ -79,9 +77,7 @@ const { title, description, stats, videoPosterSrc, videoPosterAlt, videoSrc } =
 }
 
 .top {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-4);
+  @include fs-stack(var(--fs-space-4));
   padding: 0 var(--fs-grid-margin);
 
   @include from-desktop {
@@ -95,9 +91,7 @@ const { title, description, stats, videoPosterSrc, videoPosterAlt, videoSrc } =
 }
 
 .copy {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   min-width: 0;
 
   @include from-desktop {
@@ -132,9 +126,7 @@ const { title, description, stats, videoPosterSrc, videoPosterAlt, videoSrc } =
 }
 
 .stat {
-  display: flex;
-  flex-direction: column;
-  gap: rem(8);
+  @include fs-stack(rem(8));
   min-width: 0;
 }
 
@@ -165,11 +157,7 @@ const { title, description, stats, videoPosterSrc, videoPosterAlt, videoSrc } =
 }
 
 .poster {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
+  @include fs-media-cover;
 }
 
 .play {

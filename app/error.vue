@@ -38,9 +38,7 @@ const handleHome = async () => {
 @use 'tools' as *;
 
 .fallback {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
   align-items: flex-start;
   padding-block: var(--fs-space-5);
   padding-inline: max(
@@ -60,8 +58,6 @@ const handleHome = async () => {
 }
 
 .fallbackText {
-  margin: 0;
-  @include fs-text-lg;
-  color: var(--fs-color-gray);
+  @include fs-copy(var(--fs-color-gray));
 }
 </style>

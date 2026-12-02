@@ -78,9 +78,7 @@ const initial = computed(() => props.unit.name.trim().charAt(0).toUpperCase() ||
   position: fixed;
   inset: auto 0 0;
   z-index: z('dropdown');
-  display: flex;
-  flex-direction: column;
-  gap: rem(16);
+  @include fs-stack(rem(16));
   padding: rem(16);
   padding-bottom: max(rem(16), env(safe-area-inset-bottom));
   border-radius: rem(32) rem(32) 0 0;
@@ -204,8 +202,7 @@ const initial = computed(() => props.unit.name.trim().charAt(0).toUpperCase() ||
   }
 
   &:focus-visible {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 }
 
@@ -241,8 +238,7 @@ const initial = computed(() => props.unit.name.trim().charAt(0).toUpperCase() ||
   }
 
   &:focus-visible {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 }
 

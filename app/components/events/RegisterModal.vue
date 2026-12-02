@@ -190,9 +190,7 @@ onBeforeUnmount(() => {
 }
 
 .panel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
   align-items: center;
   padding: var(--fs-space-4);
 
@@ -206,9 +204,7 @@ onBeforeUnmount(() => {
 }
 
 .copy {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   align-items: center;
   width: 100%;
 }
@@ -255,8 +251,7 @@ onBeforeUnmount(() => {
 
   &:focus-visible {
     border-radius: rem(2);
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 }
 

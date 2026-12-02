@@ -61,11 +61,7 @@ const { title, description, imageSrc, imageAlt, breadcrumbs } = defineProps<{
 }
 
 .image {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
+  @include fs-media-cover;
 }
 
 .dim {
@@ -97,9 +93,7 @@ const { title, description, imageSrc, imageAlt, breadcrumbs } = defineProps<{
 }
 
 .copy {
-  display: flex;
-  flex-direction: column;
-  gap: rem(12);
+  @include fs-stack(rem(12));
   max-width: rem(1335);
 }
 

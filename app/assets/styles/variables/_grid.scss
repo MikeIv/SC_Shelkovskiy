@@ -1,7 +1,5 @@
 @use '../tools/functions' as *;
 @use '../tools/mixins' as *;
-
-/* Сетка Figma Grid (759:31540). Колонки — minmax(0, 1fr). */
 :root {
   --fs-grid-columns: 2;
   --fs-grid-gutter: var(--fs-space-1);

@@ -85,7 +85,6 @@ const patternSideDesktop = computed<'left' | 'right' | null>(() => {
 }
 
 .main {
-  /* Свой контекст: орнамент с z-index -1 остаётся под контентом и над фоном. */
   position: relative;
   z-index: 0;
   flex: 1 1 auto;
@@ -159,7 +158,6 @@ const patternSideDesktop = computed<'left' | 'right' | null>(() => {
 }
 
 .main:focus-visible {
-  outline: rem(2) solid var(--fs-color-black);
-  outline-offset: rem(2);
+  @include fs-focus-outline;
 }
 </style>

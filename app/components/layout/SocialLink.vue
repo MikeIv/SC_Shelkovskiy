@@ -50,8 +50,7 @@ defineProps<{
 
   &:focus-visible {
     color: var(--social-hover, var(--fs-color-beige));
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 
   @media (hover: hover) {

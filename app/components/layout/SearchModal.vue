@@ -242,8 +242,7 @@ onBeforeUnmount(() => {
   }
 
   &:focus-within {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 }
 
@@ -299,8 +298,7 @@ onBeforeUnmount(() => {
   appearance: none;
 
   &:focus-visible {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 }
 
@@ -331,8 +329,7 @@ onBeforeUnmount(() => {
   }
 
   &:focus-visible {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 }
 
@@ -379,9 +376,7 @@ onBeforeUnmount(() => {
 }
 
 .results {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-4);
+  @include fs-stack(var(--fs-space-4));
   min-width: 0;
 
   @include from-desktop {
@@ -390,9 +385,7 @@ onBeforeUnmount(() => {
 }
 
 .group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
   min-width: 0;
 
   @include from-desktop {
@@ -407,9 +400,7 @@ onBeforeUnmount(() => {
 }
 
 .list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   margin: 0;
   padding: 0;
   list-style: none;
@@ -425,8 +416,7 @@ onBeforeUnmount(() => {
   text-decoration: none;
 
   &:focus-visible {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 
   @media (hover: hover) {
@@ -467,13 +457,6 @@ onBeforeUnmount(() => {
 }
 
 .srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  border: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  clip-path: inset(50%);
+  @include fs-visually-hidden;
 }
 </style>

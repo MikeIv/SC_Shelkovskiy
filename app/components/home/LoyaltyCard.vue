@@ -58,7 +58,6 @@ $loyalty-hover-duration: 0.65s;
   transition: border-radius $loyalty-hover-duration $loyalty-hover-ease;
 
   &[data-variant='gift'] {
-    /* Mob Figma 343×414: текст ниже и уже. */
     .content {
       top: rem(124);
       width: min(calc(100% - rem(60)), rem(284));
@@ -73,8 +72,6 @@ $loyalty-hover-duration: 0.65s;
       width: min(calc(100% - rem(48)), rem(632));
     }
   }
-
-  /* Раскрытие CTA только на устройствах с hover; на touch кнопка всегда видна. */
   @media (hover: hover) {
     &:hover,
     &:focus-within {
@@ -108,9 +105,7 @@ $loyalty-hover-duration: 0.65s;
   top: rem(48);
   left: 50%;
   z-index: z('default');
-  display: flex;
-  flex-direction: column;
-  gap: rem(12);
+  @include fs-stack(rem(12));
   align-items: center;
   width: min(calc(100% - rem(32)), rem(311));
   text-align: center;
@@ -137,9 +132,7 @@ $loyalty-hover-duration: 0.65s;
 }
 
 .description {
-  margin: 0;
-  @include fs-text-lg;
-  color: var(--fs-color-black);
+  @include fs-copy;
 }
 
 .action {
@@ -177,8 +170,6 @@ $loyalty-hover-duration: 0.65s;
     transition: none;
   }
 }
-
-/* Mob: фиксированная сцена 343px — размер иллюстрации не плывёт на широкой карточке. */
 .stage {
   position: absolute;
   inset-block: 0;
@@ -194,11 +185,6 @@ $loyalty-hover-duration: 0.65s;
     transform: none;
   }
 }
-
-/**
- * Позиции — проценты от карточки из Figma (Card and loyalty): у карточек блока
- * разные композиции, поэтому изображение одно, а раскладка задаётся вариантом.
- */
 .image {
   position: absolute;
   height: auto;

@@ -25,9 +25,7 @@ useSeoMeta({
 @use 'tools' as *;
 
 .page {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-5);
+  @include fs-stack(var(--fs-space-5));
   padding-top: var(--fs-space-3);
   padding-inline: max(
     var(--fs-grid-margin),

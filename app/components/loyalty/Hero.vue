@@ -122,9 +122,7 @@ const {
 .chrome {
   position: relative;
   z-index: z('default');
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-4);
+  @include fs-stack(var(--fs-space-4));
   padding-block: var(--fs-space-4);
   padding-inline: max(
     var(--fs-grid-margin),
@@ -155,9 +153,7 @@ const {
 }
 
 .copy {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   min-width: 0;
   max-width: rem(720);
 }

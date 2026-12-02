@@ -77,16 +77,12 @@ const todayIndex = computed(() => layoutTodayIndex(layout.hours))
 @use 'tools' as *;
 
 .root {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   min-width: 0;
 }
 
 .mall {
-  display: flex;
-  flex-direction: column;
-  gap: rem(10);
+  @include fs-stack(rem(10));
 }
 
 .carded {
@@ -161,9 +157,7 @@ const todayIndex = computed(() => layoutTodayIndex(layout.hours))
 }
 
 .day {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-1);
+  @include fs-stack(var(--fs-space-1));
   padding: var(--fs-space-1);
   color: var(--fs-color-black);
 }
@@ -174,9 +168,7 @@ const todayIndex = computed(() => layoutTodayIndex(layout.hours))
 
 .dayTimes,
 .rangeTimes {
-  display: flex;
-  flex-direction: column;
-  gap: rem(4);
+  @include fs-stack(rem(4));
   color: var(--fs-color-black);
   white-space: nowrap;
 }
@@ -201,9 +193,7 @@ const todayIndex = computed(() => layoutTodayIndex(layout.hours))
 }
 
 .tenant {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-1);
+  @include fs-stack(var(--fs-space-1));
   min-width: 0;
 }
 
@@ -214,9 +204,7 @@ const todayIndex = computed(() => layoutTodayIndex(layout.hours))
 }
 
 .range {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-1);
+  @include fs-stack(var(--fs-space-1));
   color: var(--fs-color-black);
 }
 

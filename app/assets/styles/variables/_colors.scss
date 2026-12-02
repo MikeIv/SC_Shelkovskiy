@@ -1,25 +1,20 @@
-/* Палитра Figma Colors (759:31466) */
 :root {
   --fs-color-black: #010101;
   --fs-color-beige: #d3c59f;
-  /* #767676 ≈ 4.54:1 на белом (AA для текста); на тёмном фоне остаётся >4.5 */
+
   --fs-color-gray: #767676;
   --fs-color-light-hover: #e9e8e3;
   --fs-color-light: #f3f2ed;
-  /* Орнамент фона (Figma pattern fill) */
+
   --fs-color-ornament: #fbfaf9;
   --fs-color-white: #ffffff;
   --fs-color-error: #e9363a;
-
-  /* Цвета тегов (260:7930); red затемнён для AA белого текста (~4.6:1) */
   --fs-color-red: #d92b30;
   --fs-color-blue: #5e9bdc;
   --fs-color-green: #00b576;
   --fs-color-sand: #e7d9b2;
   --fs-color-cream: #fff4e9;
   --fs-color-peach: #f8d9ba;
-
-  /* Accent полосок nav (Figma 3149:37767, 3149:37937) */
   --fs-color-pink: #ff71db;
   --fs-color-orange: #fea95a;
   --fs-color-cyan: #00bcd1;

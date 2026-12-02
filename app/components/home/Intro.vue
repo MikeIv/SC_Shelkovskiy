@@ -258,9 +258,6 @@ onUnmounted(() => {
   &[data-banner-theme='light'] {
     color: var(--fs-color-black);
     background-color: var(--fs-color-white);
-
-    /* Скрим снимаем только потому, что «Светлый фон» в админке ставят на реально светлый кадр:
-       чёрный текст и элементы ложатся на фото без подложки. */
     .dim {
       display: none;
     }
@@ -305,8 +302,6 @@ onUnmounted(() => {
     }
   }
 }
-
-/* Ниже шапки, чтобы не перекрывать логотип и меню. */
 .demo {
   position: absolute;
   top: rem(84);
@@ -342,11 +337,7 @@ onUnmounted(() => {
 }
 
 .image {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
+  @include fs-media-cover;
 }
 
 .dim {
@@ -356,8 +347,6 @@ onUnmounted(() => {
   background-color: rgb(0 0 0 / 40%);
   pointer-events: none;
 }
-
-/* Смешанный баннер: нижний скрим затеняет только низ — у шапки свой, на её высоту. */
 .headerDim {
   position: absolute;
   top: 0;
@@ -376,9 +365,7 @@ onUnmounted(() => {
 .chrome {
   position: relative;
   z-index: z('default');
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   margin-top: auto;
   padding: 0 var(--fs-grid-margin) var(--fs-space-4);
 
@@ -399,9 +386,7 @@ onUnmounted(() => {
 }
 
 .copy {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   min-width: 0;
 
   @include from-desktop {
@@ -419,8 +404,6 @@ onUnmounted(() => {
     max-width: rem(1335);
   }
 }
-
-/* Ховер без подчёркивания: заголовок лишь чуть темнеет, оставаясь частью кадра. */
 .titleLink {
   color: inherit;
   text-decoration: none;
@@ -503,7 +486,6 @@ onUnmounted(() => {
 }
 
 .pause {
-  /* Absolute и при фокусе — иначе прыгает flex .nav (space-between). */
   position: absolute;
   inset-block: 0;
   left: 50%;

@@ -61,13 +61,10 @@ const {
 @use 'tools' as *;
 
 .root {
-  /* Гасит горизонтальный скролл fs-carousel-viewport. */
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
   width: 100%;
   min-width: 0;
-  /* + gap .content (space-4 / desk space-5) → --fs-space-section до блока */
+
   padding-top: calc(var(--fs-space-section) - var(--fs-space-4));
   overflow-x: clip;
 

@@ -80,9 +80,7 @@ function onActivate(): void {
 
 .root {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   width: 100%;
   min-width: 0;
 
@@ -109,8 +107,7 @@ function onActivate(): void {
   }
 
   &:focus-visible {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 }
 
@@ -144,9 +141,7 @@ function onActivate(): void {
 }
 
 .copy {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-1);
+  @include fs-stack(var(--fs-space-1));
   pointer-events: none;
 }
 

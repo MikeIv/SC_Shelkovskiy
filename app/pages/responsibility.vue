@@ -57,9 +57,8 @@ useSeoMeta({
 </template>
 
 <style module lang="scss">
+@use 'tools' as *;
 .page {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-section);
+  @include fs-stack(var(--fs-space-section));
 }
 </style>

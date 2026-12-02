@@ -169,9 +169,7 @@ onMounted(() => {
 @use 'tools' as *;
 
 .root {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-5);
+  @include fs-stack(var(--fs-space-5));
 
   @include from-desktop {
     gap: rem(64);
@@ -185,9 +183,7 @@ onMounted(() => {
 }
 
 .accordion {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-4);
+  @include fs-stack(var(--fs-space-4));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -198,9 +194,7 @@ onMounted(() => {
 }
 
 .accordionItem {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   min-width: 0;
 }
 
@@ -221,8 +215,7 @@ onMounted(() => {
 
   &:focus-visible {
     border-radius: rem(4);
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(4);
+    @include fs-focus-outline($offset: rem(4));
   }
 }
 
@@ -257,9 +250,7 @@ onMounted(() => {
 }
 
 .accordionPanel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   align-items: center;
   min-width: 0;
 }
@@ -276,9 +267,7 @@ onMounted(() => {
 }
 
 .nav {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-4);
+  @include fs-stack(var(--fs-space-4));
   align-items: stretch;
 }
 
@@ -300,8 +289,7 @@ onMounted(() => {
 
   &:focus-visible {
     border-radius: rem(4);
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(4);
+    @include fs-focus-outline($offset: rem(4));
   }
 
   @media (hover: hover) {
@@ -336,11 +324,7 @@ onMounted(() => {
 .image {
   position: absolute;
   inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
+  @include fs-media-cover;
 }
 
 .panelSlot {
@@ -354,9 +338,7 @@ onMounted(() => {
 }
 
 .points {
-  display: flex;
-  flex-direction: column;
-  gap: rem(12);
+  @include fs-stack(rem(12));
   width: 100%;
   margin: 0;
   padding: 0;

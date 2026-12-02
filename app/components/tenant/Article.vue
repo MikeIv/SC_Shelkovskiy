@@ -100,12 +100,8 @@ const galleryImages = computed(() =>
 
 <style module lang="scss">
 @use 'tools' as *;
-
-/* Mob: title → gallery → info → about (order). Desk: primary | sticky gallery. */
 .root {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
   width: 100%;
 
   @include from-desktop {
@@ -125,9 +121,7 @@ const galleryImages = computed(() =>
   display: contents;
 
   @include from-desktop {
-    display: flex;
-    flex-direction: column;
-    gap: var(--fs-space-6);
+    @include fs-stack(var(--fs-space-6));
     min-width: 0;
   }
 }
@@ -136,17 +130,13 @@ const galleryImages = computed(() =>
   display: contents;
 
   @include from-desktop {
-    display: flex;
-    flex-direction: column;
-    gap: var(--fs-space-3);
+    @include fs-stack(var(--fs-space-3));
     min-width: 0;
   }
 }
 
 .header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-1);
+  @include fs-stack(var(--fs-space-1));
   order: 1;
   min-width: 0;
 }
@@ -158,9 +148,7 @@ const galleryImages = computed(() =>
 }
 
 .category {
-  margin: 0;
-  @include fs-text-lg;
-  color: var(--fs-color-gray);
+  @include fs-copy(var(--fs-color-gray));
 }
 
 .gallery {
@@ -174,9 +162,7 @@ const galleryImages = computed(() =>
 }
 
 .info {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
   align-items: flex-start;
   order: 3;
   min-width: 0;
@@ -206,8 +192,7 @@ const galleryImages = computed(() =>
   }
 
   &:focus-visible {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 }
 
@@ -247,16 +232,12 @@ const galleryImages = computed(() =>
 }
 
 .mapInfo {
-  display: flex;
-  flex-direction: column;
-  gap: rem(12);
+  @include fs-stack(rem(12));
   align-items: flex-start;
 }
 
 .contacts {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
   align-items: flex-start;
   justify-content: center;
 }
@@ -294,20 +275,15 @@ const galleryImages = computed(() =>
   }
 
   &[href]:focus-visible {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 }
 
 .about {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
   order: 4;
   min-width: 0;
 }
-
-/* Desk: DOM-порядок primary→gallery; order только для mob (contents). */
 @include from-desktop {
   .header,
   .gallery,
@@ -324,14 +300,10 @@ const galleryImages = computed(() =>
 }
 
 .aboutText {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
 
   p {
-    margin: 0;
-    @include fs-text-lg;
-    color: var(--fs-color-black);
+    @include fs-copy;
   }
 }
 </style>

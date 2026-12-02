@@ -1,18 +1,14 @@
 @use '../tools/functions' as *;
 @use '../tools/mixins' as *;
 
-/* Шкала отступов, шаг 8px */
 :root {
-  --fs-space-0: 0;
   --fs-space-1: #{rem(8)};
   --fs-space-2: #{rem(16)};
   --fs-space-3: #{rem(24)};
   --fs-space-4: #{rem(32)};
   --fs-space-5: #{rem(40)};
   --fs-space-6: #{rem(48)};
-  /* Runtime: LayoutHeader; intro padding-top = height + --fs-space-3 */
   --fs-header-height: #{rem(80)};
-  /* Gap секций и main → footer: Mob/Tab 100, Desk 160 (Figma) */
   --fs-space-section: #{rem(100)};
 
   @include from-desktop {

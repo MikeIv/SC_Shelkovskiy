@@ -248,7 +248,7 @@ $shop-category-mob-left-width: 138;
 $shop-category-mob-right-width: 175;
 $shop-category-mob-right-height: 187;
 $shop-category-mob-flow-gap: 28;
-/* Центры фото в кадре 1560×618: левое на 586.5px левее середины, правое на 583px правее. */
+
 $shop-category-left-inset: rem(586.5 + $shop-category-left-width * 0.5);
 $shop-category-right-inset: rem(583 + $shop-category-right-width * 0.5);
 $shop-category-right-bottom: 47;
@@ -263,8 +263,6 @@ $shop-category-pattern-bottom: $shop-category-right-bottom + ($shop-category-rig
   display: flex;
   flex-direction: column;
   align-items: center;
-
-  /* Tab: 600 по центру; Desk: 618 (Figma Shop category). */
   @include from-tablet {
     justify-content: center;
     min-height: rem(600);
@@ -394,9 +392,7 @@ $shop-category-pattern-bottom: $shop-category-right-bottom + ($shop-category-rig
 .nav {
   position: relative;
   z-index: z('default');
-  display: flex;
-  flex-direction: column;
-  gap: rem(28);
+  @include fs-stack(rem(28));
   align-items: center;
   order: 2;
   width: 100%;
@@ -412,9 +408,7 @@ $shop-category-pattern-bottom: $shop-category-right-bottom + ($shop-category-rig
 }
 
 .list {
-  display: flex;
-  flex-direction: column;
-  gap: rem(28);
+  @include fs-stack(rem(28));
   align-items: center;
   margin: 0;
   padding: 0;
@@ -446,8 +440,7 @@ $shop-category-pattern-bottom: $shop-category-right-bottom + ($shop-category-rig
   }
 
   &:focus-visible {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(4);
+    @include fs-focus-outline($offset: rem(4));
   }
 }
 

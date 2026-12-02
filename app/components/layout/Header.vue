@@ -313,14 +313,7 @@ onBeforeUnmount(() => {
 @use 'tools' as *;
 
 @mixin visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  border: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  clip-path: inset(50%);
+  @include fs-visually-hidden;
 }
 
 @mixin hover-underline {
@@ -341,13 +334,6 @@ onBeforeUnmount(() => {
 .shell {
   position: relative;
   z-index: z('header');
-
-  /*
-   * Важно: Teleport (меню/overlay) — sibling на body.
-   * z-index на .root внутри shell не конкурирует с панелью —
-   * поднимаем весь shell, иначе hoursOverlay/drawer перекрывают
-   * «Схему» и крестик.
-   */
   &[data-menu-open] {
     @include from-tablet {
       z-index: z('header-elevated');
@@ -415,8 +401,6 @@ onBeforeUnmount(() => {
     pointer-events: none;
     transform: translateY(-100%);
   }
-
-  /* Tablet menu: fixed бар без полосы, единый блок с drawer. */
   &[data-menu-open] {
     @include from-tablet {
       position: fixed;
@@ -567,8 +551,7 @@ onBeforeUnmount(() => {
   }
 
   &:focus-visible {
-    outline: rem(2) solid currentColor;
-    outline-offset: rem(2);
+    @include fs-focus-outline(currentColor);
   }
 }
 
@@ -591,8 +574,7 @@ onBeforeUnmount(() => {
   appearance: none;
 
   &:focus-visible {
-    outline: rem(2) solid currentColor;
-    outline-offset: rem(2);
+    @include fs-focus-outline(currentColor);
   }
 }
 
@@ -758,8 +740,7 @@ onBeforeUnmount(() => {
   white-space: nowrap;
 
   &:focus-visible {
-    outline: rem(2) solid currentColor;
-    outline-offset: rem(2);
+    @include fs-focus-outline(currentColor);
   }
 }
 

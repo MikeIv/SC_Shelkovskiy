@@ -73,9 +73,7 @@ function scrollToLetter(letter: string): void {
 @use 'tools' as *;
 
 .root {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   width: 100%;
   min-width: 0;
 }

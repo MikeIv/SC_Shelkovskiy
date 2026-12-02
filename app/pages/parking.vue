@@ -54,16 +54,12 @@ useSeoMeta({
 @use 'tools' as *;
 
 .page {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-section);
+  @include fs-stack(var(--fs-space-section));
   min-width: 0;
 }
 
 .sections {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-section);
+  @include fs-stack(var(--fs-space-section));
   min-width: 0;
   padding-inline: max(
     var(--fs-grid-margin),

@@ -148,9 +148,7 @@ const registerPopup = computed<EventRegisterPopup>(() => {
 @use 'tools' as *;
 
 .root {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-5);
+  @include fs-stack(var(--fs-space-5));
   width: 100%;
 
   @include from-desktop {
@@ -159,9 +157,7 @@ const registerPopup = computed<EventRegisterPopup>(() => {
 }
 
 .header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
 }
 
 .meta {
@@ -184,9 +180,7 @@ const registerPopup = computed<EventRegisterPopup>(() => {
 }
 
 .layout {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-5);
+  @include fs-stack(var(--fs-space-5));
 
   @include from-desktop {
     flex-direction: row;
@@ -211,9 +205,7 @@ const registerPopup = computed<EventRegisterPopup>(() => {
 }
 
 .metaCard {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
   align-items: flex-start;
   width: 100%;
   padding: var(--fs-space-3);
@@ -229,9 +221,7 @@ const registerPopup = computed<EventRegisterPopup>(() => {
 }
 
 .metaFields {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
 
   @include from-desktop {
     flex-direction: row;
@@ -241,9 +231,7 @@ const registerPopup = computed<EventRegisterPopup>(() => {
 }
 
 .metaField {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-1);
+  @include fs-stack(var(--fs-space-1));
   align-items: flex-start;
 }
 
@@ -264,35 +252,23 @@ const registerPopup = computed<EventRegisterPopup>(() => {
 }
 
 .paragraphs {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
 
   p {
-    margin: 0;
-    @include fs-text-lg;
-    color: var(--fs-color-black);
+    @include fs-copy;
   }
 }
-
-/* Текст из CMS: теги приходят оттуда, поэтому типографику задаём здесь. */
 .body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
 
   p,
   li {
-    margin: 0;
-    @include fs-text-lg;
-    color: var(--fs-color-black);
+    @include fs-copy;
   }
 
   ul,
   ol {
-    display: flex;
-    flex-direction: column;
-    gap: rem(12);
+    @include fs-stack(rem(12));
     margin: 0;
     padding-left: rem(20);
   }
@@ -311,9 +287,7 @@ const registerPopup = computed<EventRegisterPopup>(() => {
 }
 
 .program {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
   width: 100%;
 }
 
@@ -324,18 +298,14 @@ const registerPopup = computed<EventRegisterPopup>(() => {
 }
 
 .programList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .programRow {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-1);
+  @include fs-stack(var(--fs-space-1));
   padding-bottom: var(--fs-space-2);
   border-bottom: rem(2) solid var(--fs-color-light);
 
@@ -363,14 +333,12 @@ const registerPopup = computed<EventRegisterPopup>(() => {
 }
 
 .programName {
-  margin: 0;
-  @include fs-text-lg;
-  color: var(--fs-color-black);
+  @include fs-copy;
 }
 
 .media {
   flex: 1 1 auto;
-  /* Mob/Tab: фото сразу после заголовка */
+
   order: -1;
   width: 100%;
   min-width: 0;

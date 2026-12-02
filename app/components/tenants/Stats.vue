@@ -40,9 +40,7 @@ const { title, description, items } = defineProps<{
 @use 'tools' as *;
 
 .root {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-4);
+  @include fs-stack(var(--fs-space-4));
   align-items: flex-start;
 
   @include from-desktop {
@@ -52,9 +50,7 @@ const { title, description, items } = defineProps<{
 }
 
 .head {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   align-items: flex-start;
   max-width: rem(882);
   text-align: left;
@@ -100,9 +96,7 @@ const { title, description, items } = defineProps<{
 }
 
 .item {
-  display: flex;
-  flex-direction: column;
-  gap: rem(8);
+  @include fs-stack(rem(8));
   min-width: 0;
 }
 

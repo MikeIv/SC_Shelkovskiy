@@ -37,9 +37,7 @@ const { title, description, items } = defineProps<{
 @use 'tools' as *;
 
 .root {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-4);
+  @include fs-stack(var(--fs-space-4));
   min-width: 0;
 
   @include from-desktop {
@@ -51,9 +49,7 @@ const { title, description, items } = defineProps<{
 }
 
 .copy {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
   min-width: 0;
   max-width: rem(700);
 
@@ -76,9 +72,7 @@ const { title, description, items } = defineProps<{
 }
 
 .list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
   margin: 0;
   padding: 0;
   list-style: none;

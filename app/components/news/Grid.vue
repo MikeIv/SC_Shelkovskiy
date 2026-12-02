@@ -55,8 +55,6 @@ defineProps<{
 }
 
 .empty {
-  margin: 0;
-  @include fs-text-lg;
-  color: var(--fs-color-gray);
+  @include fs-copy(var(--fs-color-gray));
 }
 </style>

@@ -118,20 +118,15 @@ useHead(() => ({
 @use 'tools' as *;
 
 .stack {
-  /* Секции через --fs-space-section; desk: padding-top героя 140. */
   position: relative;
   z-index: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-section);
+  @include fs-stack(var(--fs-space-section));
   padding-top: var(--fs-space-section);
 
   @include from-desktop {
     padding-top: rem(140);
   }
 }
-
-/* Единственный h1 страницы: заголовки слайдов — h2, поэтому главная не остаётся без h1. */
 .hiddenTitle {
   @include fs-visually-hidden;
 }

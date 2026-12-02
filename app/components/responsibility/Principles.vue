@@ -113,9 +113,7 @@ function tone(index: number): 'light' | 'beige' {
 .inner {
   position: relative;
   z-index: z('default');
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
   padding-top: rem(100);
   padding-inline: max(
     var(--fs-grid-margin),
@@ -133,9 +131,7 @@ function tone(index: number): 'light' | 'beige' {
 }
 
 .head {
-  display: flex;
-  flex-direction: column;
-  gap: rem(12);
+  @include fs-stack(rem(12));
 
   @include from-desktop {
     gap: var(--fs-space-2);
@@ -161,8 +157,6 @@ function tone(index: number): 'light' | 'beige' {
 
 .scroller {
   @include fs-carousel-viewport;
-
-  /* Колонки листаются вместе, отдельных snap-точек нет. */
   overscroll-behavior-x: contain;
   scroll-snap-type: none;
 
@@ -176,9 +170,7 @@ function tone(index: number): 'light' | 'beige' {
 }
 
 .board {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   width: max-content;
 
   @include from-tablet {

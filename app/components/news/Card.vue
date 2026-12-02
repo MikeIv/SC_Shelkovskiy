@@ -92,11 +92,7 @@ const sourceLogo = computed(() =>
 }
 
 .image {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
+  @include fs-media-cover;
 }
 
 .imagePlaceholder {
@@ -118,9 +114,7 @@ const sourceLogo = computed(() =>
 }
 
 .body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   padding-top: var(--fs-space-2);
 }
 
@@ -139,9 +133,7 @@ const sourceLogo = computed(() =>
 }
 
 .copy {
-  display: flex;
-  flex-direction: column;
-  gap: rem(4);
+  @include fs-stack(rem(4));
   min-width: 0;
 }
 
@@ -151,8 +143,6 @@ const sourceLogo = computed(() =>
   color: var(--fs-color-gray);
   text-transform: uppercase;
 }
-
-/* Логотип издания в строке источника: высота соразмерна тексту `category`. */
 .categoryLogo {
   display: block;
   width: auto;

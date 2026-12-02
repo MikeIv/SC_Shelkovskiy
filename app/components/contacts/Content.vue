@@ -153,14 +153,10 @@ const labels = {
 
 <style module lang="scss">
 @use 'tools' as *;
-
-/* Цвет линии метро «Щёлковская» (Figma). */
 $metro-blue: #007ac6;
 
 .root {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
   min-width: 0;
 
   @include from-desktop {
@@ -188,16 +184,12 @@ $metro-blue: #007ac6;
 }
 
 .head {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
   min-width: 0;
 }
 
 .intro {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
 }
 
 .title {
@@ -206,9 +198,7 @@ $metro-blue: #007ac6;
 }
 
 .location {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   align-items: flex-start;
 
   @include from-desktop {
@@ -259,9 +249,7 @@ $metro-blue: #007ac6;
 }
 
 .general {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   min-width: 0;
 
   @include from-desktop {
@@ -306,9 +294,7 @@ $metro-blue: #007ac6;
 }
 
 .block {
-  display: flex;
-  flex-direction: column;
-  gap: rem(8);
+  @include fs-stack(rem(8));
 }
 
 .label {
@@ -322,8 +308,7 @@ $metro-blue: #007ac6;
   text-decoration: none;
 
   &:focus-visible {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 }
 
@@ -361,18 +346,14 @@ $metro-blue: #007ac6;
 }
 
 .departments {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .department {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   min-width: 0;
 
   &:not(:last-child) {
@@ -382,9 +363,7 @@ $metro-blue: #007ac6;
 }
 
 .departmentBody {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   min-width: 0;
 
   @include from-tablet {
@@ -405,9 +384,7 @@ $metro-blue: #007ac6;
 }
 
 .aside {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
   width: 100%;
   min-width: 0;
 
@@ -433,9 +410,7 @@ $metro-blue: #007ac6;
 }
 
 .help {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   align-items: flex-start;
   padding: var(--fs-space-3);
   border-radius: rem(24);
@@ -452,9 +427,7 @@ $metro-blue: #007ac6;
 }
 
 .helpCopy {
-  display: flex;
-  flex-direction: column;
-  gap: rem(8);
+  @include fs-stack(rem(8));
 }
 
 .helpTitle {

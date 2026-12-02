@@ -44,9 +44,7 @@ const { title, imageSrc, imageAlt, items } = defineProps<{
 @use 'tools' as *;
 
 .root {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-4);
+  @include fs-stack(var(--fs-space-4));
   min-width: 0;
 
   @include from-desktop {
@@ -61,9 +59,7 @@ const { title, imageSrc, imageAlt, items } = defineProps<{
 }
 
 .body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-4);
+  @include fs-stack(var(--fs-space-4));
   min-width: 0;
 
   @include from-desktop {
@@ -88,9 +84,7 @@ const { title, imageSrc, imageAlt, items } = defineProps<{
 }
 
 .item {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   padding-block: var(--fs-space-3);
   border-bottom: rem(2) solid var(--fs-color-light);
 

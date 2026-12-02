@@ -55,9 +55,7 @@ const { title, steps, storeLinks } = defineProps<{
 @use 'tools' as *;
 
 .root {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-4);
+  @include fs-stack(var(--fs-space-4));
   min-width: 0;
 
   @include from-desktop {
@@ -110,9 +108,7 @@ const { title, steps, storeLinks } = defineProps<{
 }
 
 .head {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
   align-items: center;
   padding: var(--fs-space-4) var(--fs-space-2) 0;
   text-align: center;

@@ -334,9 +334,7 @@ onBeforeUnmount(() => {
   --fs-search-list-max: #{rem(240)};
 
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-1);
+  @include fs-stack(var(--fs-space-1));
   width: 100%;
 
   &[data-variant='white'] {
@@ -364,8 +362,7 @@ onBeforeUnmount(() => {
   transition: background-color 0.2s ease;
 
   &:has(.field:focus-visible) {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 
   &:has(:disabled) {
@@ -440,8 +437,7 @@ onBeforeUnmount(() => {
   appearance: none;
 
   &:focus-visible {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 }
 
@@ -453,9 +449,7 @@ onBeforeUnmount(() => {
   top: calc(100% + var(--fs-space-1));
   left: 0;
   z-index: z('dropdown');
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   width: 100%;
   max-height: var(--fs-search-list-max);
   margin: 0;
@@ -493,9 +487,7 @@ onBeforeUnmount(() => {
 
 .option {
   min-width: 0;
-  margin: 0;
-  @include fs-text-lg;
-  color: var(--fs-color-gray);
+  @include fs-copy(var(--fs-color-gray));
   overflow-wrap: break-word;
   cursor: pointer;
 
@@ -512,13 +504,6 @@ onBeforeUnmount(() => {
 }
 
 .srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  border: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  clip-path: inset(50%);
+  @include fs-visually-hidden;
 }
 </style>

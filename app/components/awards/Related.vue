@@ -113,9 +113,7 @@ onUnmounted(() => {
 @use 'tools' as *;
 
 .root {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-5);
+  @include fs-stack(var(--fs-space-5));
   width: 100%;
   min-width: 0;
 }

@@ -96,9 +96,7 @@ function vehicleImage(item: PageTariffItem): string {
 @use 'tools' as *;
 
 .root {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
   min-width: 0;
 
   @include from-desktop {
@@ -107,9 +105,7 @@ function vehicleImage(item: PageTariffItem): string {
 }
 
 .heading {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   min-width: 0;
 }
 
@@ -136,9 +132,7 @@ function vehicleImage(item: PageTariffItem): string {
 }
 
 .banners {
-  display: flex;
-  flex-direction: column;
-  gap: rem(8);
+  @include fs-stack(rem(8));
   min-width: 0;
 
   @include from-desktop {
@@ -170,8 +164,6 @@ function vehicleImage(item: PageTariffItem): string {
     border-radius: rem(32);
   }
 }
-
-/** Картинка CMS — готовая карточка 768×306: текст ложится поверх неё. */
 .cover {
   position: absolute;
   inset: 0;
@@ -202,9 +194,7 @@ function vehicleImage(item: PageTariffItem): string {
 
 .copy {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: rem(4);
+  @include fs-stack(rem(4));
   justify-content: center;
   max-width: 60%;
   height: 100%;

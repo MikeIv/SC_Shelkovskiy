@@ -177,10 +177,8 @@ function isOpen(id: string) {
 }
 
 .item {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
-  /* Cards: gap вокруг линии (mob 32 / desk 40). */
+  @include fs-stack(var(--fs-space-3));
+
   padding-block: var(--fs-space-4);
   border-bottom: rem(2) solid var(--fs-color-light);
 
@@ -252,9 +250,7 @@ function isOpen(id: string) {
 }
 
 .content {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
 
   @include from-desktop {
     flex-direction: row;
@@ -266,9 +262,7 @@ function isOpen(id: string) {
 
 .contacts {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   width: 100%;
   padding: var(--fs-space-2);
   border-radius: rem(24);
@@ -277,7 +271,7 @@ function isOpen(id: string) {
 
   @include from-desktop {
     flex: 0 0 rem(370);
-    /* Desk: контакты слева от текста. */
+
     order: -1;
     width: rem(370);
     padding: var(--fs-space-3);
@@ -314,9 +308,7 @@ function isOpen(id: string) {
 .contactsBody {
   position: relative;
   z-index: z('default');
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   min-width: 0;
 }
 
@@ -331,9 +323,7 @@ function isOpen(id: string) {
 }
 
 .contactsRows {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
 }
 
 .contactsRow {
@@ -355,7 +345,7 @@ function isOpen(id: string) {
 .contactsIcon {
   width: rem(24);
   height: rem(24);
-  /* Иконка в тон подписи: чёрной она перетягивает внимание с текста строки. */
+
   color: var(--fs-color-gray);
 }
 
@@ -370,8 +360,7 @@ function isOpen(id: string) {
   }
 
   &:focus-visible {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 }
 
@@ -388,9 +377,7 @@ function isOpen(id: string) {
 }
 
 .section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   min-width: 0;
 
   @include from-desktop {
@@ -404,9 +391,7 @@ function isOpen(id: string) {
 }
 
 .sectionList {
-  display: flex;
-  flex-direction: column;
-  gap: rem(12);
+  @include fs-stack(rem(12));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -431,9 +416,7 @@ function isOpen(id: string) {
 }
 
 .footnotes {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
 }
 
 .footnote {

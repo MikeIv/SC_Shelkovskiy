@@ -107,7 +107,7 @@ onBeforeUnmount(() => {
 .root {
   position: relative;
   width: 100%;
-  /* Место под iframe Афиши: высота её inline-виджета. */
+
   min-height: rem(680);
 }
 
@@ -119,9 +119,7 @@ onBeforeUnmount(() => {
 .skeleton {
   position: absolute;
   inset: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   padding: var(--fs-space-3);
   border-radius: var(--fs-radius-2xl);
   background-color: var(--fs-color-light);

@@ -151,12 +151,8 @@ const infoLogoAlt = computed(() => {
 
 <style module lang="scss">
 @use 'tools' as *;
-
-/* Mob Figma 971:55022: Top gap 24 (title/photo/info), Section→Article 40, Article 32. */
 .root {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
   width: 100%;
 
   @include from-desktop {
@@ -165,9 +161,7 @@ const infoLogoAlt = computed(() => {
 }
 
 .header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
 }
 
 .meta {
@@ -193,9 +187,7 @@ const infoLogoAlt = computed(() => {
 }
 
 .layout {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
 
   @include from-desktop {
     flex-direction: row;
@@ -226,7 +218,7 @@ const infoLogoAlt = computed(() => {
     position: sticky;
     top: var(--fs-space-5);
     flex-basis: rem(768);
-    /* DOM: gallery → content; order ставит галерею справа */
+
     order: 1;
     max-width: rem(768);
   }
@@ -296,16 +288,12 @@ const infoLogoAlt = computed(() => {
 }
 
 .infoBody {
-  display: flex;
-  flex-direction: column;
-  gap: rem(12);
+  @include fs-stack(rem(12));
   align-items: flex-start;
 }
 
 .article {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-4);
+  @include fs-stack(var(--fs-space-4));
   width: 100%;
   min-width: 0;
 
@@ -316,35 +304,23 @@ const infoLogoAlt = computed(() => {
 
 .intro,
 .paragraphs {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
 
   p {
-    margin: 0;
-    @include fs-text-lg;
-    color: var(--fs-color-black);
+    @include fs-copy;
   }
 }
-
-/* Текст из CMS: теги приходят оттуда, поэтому типографику задаём здесь. */
 .body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
 
   p,
   li {
-    margin: 0;
-    @include fs-text-lg;
-    color: var(--fs-color-black);
+    @include fs-copy;
   }
 
   ul,
   ol {
-    display: flex;
-    flex-direction: column;
-    gap: rem(12);
+    @include fs-stack(rem(12));
     margin: 0;
     padding-left: rem(20);
   }
@@ -363,9 +339,7 @@ const infoLogoAlt = computed(() => {
 }
 
 .section {
-  display: flex;
-  flex-direction: column;
-  gap: rem(12);
+  @include fs-stack(rem(12));
 }
 
 .sectionTitle {
@@ -375,9 +349,7 @@ const infoLogoAlt = computed(() => {
 }
 
 .list {
-  display: flex;
-  flex-direction: column;
-  gap: rem(12);
+  @include fs-stack(rem(12));
   margin: 0;
   padding: 0;
   list-style: none;

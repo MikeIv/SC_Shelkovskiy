@@ -171,9 +171,7 @@ function logoShape(items: HomeBrandItem[], item: HomeBrandItem, copy: number) {
   --marquee-duration: 60s;
 
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   width: 100%;
   padding-block: var(--fs-space-6) rem(100);
   overflow: hidden;
@@ -240,8 +238,6 @@ function logoShape(items: HomeBrandItem[], item: HomeBrandItem, copy: number) {
   &[data-paused] {
     animation-play-state: paused;
   }
-
-  /* Ссылка в движущейся ленте не должна уезжать от фокуса клавиатуры. */
   &:focus-within {
     animation-play-state: paused;
   }
@@ -321,11 +317,7 @@ function logoShape(items: HomeBrandItem[], item: HomeBrandItem, copy: number) {
 }
 
 .logoImage {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
+  @include fs-media-cover;
 }
 
 .logoImageWide {
@@ -344,8 +336,6 @@ function logoShape(items: HomeBrandItem[], item: HomeBrandItem, copy: number) {
   @include fs-h2;
   color: var(--fs-color-black);
   white-space: nowrap;
-
-  /* Figma brand: Tab 30; Desk — токен H2. */
   @include from-tablet {
     font-size: rem(30);
   }

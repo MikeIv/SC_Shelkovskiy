@@ -36,8 +36,6 @@ const { items, isDemo = false } = defineProps<{
 .inner {
   max-width: var(--fs-grid-content-max);
   margin-inline: auto;
-
-  /* Tab+: inset сетки; Mob — edge-to-edge. */
   @include from-tablet {
     padding-inline: var(--fs-grid-margin);
   }

@@ -61,9 +61,7 @@ function toggle(id: string) {
 @use 'tools' as *;
 
 .root {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-4);
+  @include fs-stack(var(--fs-space-4));
   min-width: 0;
 
   @include from-desktop {
@@ -78,9 +76,7 @@ function toggle(id: string) {
 }
 
 .list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -91,9 +87,7 @@ function toggle(id: string) {
 }
 
 .item {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   padding-bottom: var(--fs-space-3);
   border-bottom: rem(2) solid var(--fs-color-light);
 

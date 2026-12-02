@@ -343,7 +343,6 @@ async function onNewsletterSubmit(): Promise<void> {
   }
 
   @include from-desktop {
-    /* Сетка 12 кол.: 3 + 3 + 2 + 4 (Figma 306 / 297 / 101 / 504 при gutter 24). */
     @include fs-grid;
     grid-template-areas:
       'brand brand brand nav-a nav-a nav-a nav-b nav-b newsletter newsletter newsletter newsletter'
@@ -366,8 +365,7 @@ async function onNewsletterSubmit(): Promise<void> {
   width: fit-content;
 
   &:focus-visible {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 }
 
@@ -395,9 +393,7 @@ async function onNewsletterSubmit(): Promise<void> {
 }
 
 .navList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-3);
+  @include fs-stack(var(--fs-space-3));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -416,8 +412,7 @@ async function onNewsletterSubmit(): Promise<void> {
   }
 
   &:focus-visible {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 }
 
@@ -447,8 +442,7 @@ async function onNewsletterSubmit(): Promise<void> {
   }
 
   &:focus-visible {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 }
 
@@ -521,7 +515,7 @@ async function onNewsletterSubmit(): Promise<void> {
 .consent {
   display: flex;
   grid-area: consent;
-  gap: rem(12); /* Figma: 12px между чекбоксом и текстом */
+  gap: rem(12);
   align-items: flex-start;
 }
 
@@ -530,9 +524,7 @@ async function onNewsletterSubmit(): Promise<void> {
 }
 
 .consentText {
-  margin: 0;
-  @include fs-text-lg;
-  color: var(--fs-color-gray);
+  @include fs-copy(var(--fs-color-gray));
 
   label {
     cursor: pointer;
@@ -545,17 +537,16 @@ async function onNewsletterSubmit(): Promise<void> {
   text-underline-offset: rem(2);
 
   &:focus-visible {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 }
 
 .divider {
   margin-block: var(--fs-space-5);
-  /* Mobile/tablet: край в край (Figma). Desktop: по контенту 1560. */
+
   margin-inline: calc(-1 * var(--footer-pad-inline));
   border: 0;
-  /* Figma: белая 2px на --fs-color-light, не чёрная. */
+
   border-top: rem(2) solid var(--fs-color-white);
 
   @include from-tablet {
@@ -603,8 +594,7 @@ async function onNewsletterSubmit(): Promise<void> {
   }
 
   &:focus-visible {
-    outline: rem(2) solid var(--fs-color-black);
-    outline-offset: rem(2);
+    @include fs-focus-outline;
   }
 }
 </style>

@@ -1,6 +1,4 @@
 @use '../tools/functions' as *;
-
-/* Радиусы — шкала под карточки и пилюли */
 :root {
   --fs-radius-sm: #{rem(4)};
   --fs-radius-md: #{rem(8)};

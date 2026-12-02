@@ -49,7 +49,6 @@ withDefaults(
   background-color: var(--fs-tag-bg);
 
   &[data-variant='afisha'] {
-    /* Белый текст: затемнение синего для AA */
     --fs-tag-bg: color-mix(in srgb, var(--fs-color-blue) 72%, var(--fs-color-black));
   }
 

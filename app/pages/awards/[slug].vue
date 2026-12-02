@@ -89,7 +89,6 @@ useHead(() => {
   pointer-events: none;
 
   @include from-desktop {
-    /* 29px от верха кадра минус высота header (151px). */
     top: calc(#{rem(29)} - #{rem(151)});
     right: auto;
     left: calc(75% - #{rem(25)});
@@ -98,12 +97,9 @@ useHead(() => {
 }
 
 .sections {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-section);
+  @include fs-stack(var(--fs-space-section));
 
   @include from-desktop {
-    /* Gap InnerPage 40px, в кадре до даты 56px. */
     margin-top: calc(#{rem(56)} - var(--fs-space-5));
   }
 }

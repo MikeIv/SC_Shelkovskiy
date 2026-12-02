@@ -118,9 +118,7 @@ function onCtaClick(): void {
 }
 
 .copy {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   align-items: flex-start;
   max-width: rem(1259);
 }
@@ -137,8 +135,6 @@ function onCtaClick(): void {
   overflow-wrap: break-word;
   @include fs-text;
 }
-
-/** На бежевом фото кнопка того же цвета растворяется: у CTA заглушки своя подложка. */
 .copy .cta {
   background-color: var(--fs-color-white);
 }

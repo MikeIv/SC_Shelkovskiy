@@ -56,9 +56,7 @@ const availableLetters = computed(
 @use 'tools' as *;
 
 .root {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-4);
+  @include fs-stack(var(--fs-space-4));
   width: 100%;
 
   @include from-desktop {
@@ -67,15 +65,11 @@ const availableLetters = computed(
 }
 
 .groups {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-5);
+  @include fs-stack(var(--fs-space-5));
 }
 
 .group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-5);
+  @include fs-stack(var(--fs-space-5));
   scroll-margin-top: var(--fs-space-6);
 
   @include from-desktop {

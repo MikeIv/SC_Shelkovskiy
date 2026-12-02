@@ -106,9 +106,7 @@ useSeoMeta({
 @use 'tools' as *;
 
 .root {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-section);
+  @include fs-stack(var(--fs-space-section));
 }
 
 .page {
@@ -119,9 +117,7 @@ useSeoMeta({
 }
 
 .stack {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-section);
+  @include fs-stack(var(--fs-space-section));
   min-width: 0;
 }
 </style>

@@ -32,9 +32,7 @@ defineProps<{
 }
 
 .list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-5);
+  @include fs-stack(var(--fs-space-5));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -45,8 +43,6 @@ defineProps<{
 }
 
 .empty {
-  margin: 0;
-  @include fs-text-lg;
-  color: var(--fs-color-gray);
+  @include fs-copy(var(--fs-color-gray));
 }
 </style>

@@ -30,9 +30,7 @@ const { items, dismiss } = useUiToast()
   inset-inline: var(--fs-space-2);
   bottom: var(--fs-space-2);
   z-index: z('toast');
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-2);
+  @include fs-stack();
   align-items: stretch;
   pointer-events: none;
 

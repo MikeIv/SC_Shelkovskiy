@@ -63,9 +63,7 @@ useSeoMeta({
 
 .root {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-section);
+  @include fs-stack(var(--fs-space-section));
   overflow: clip;
 }
 
@@ -97,9 +95,7 @@ useSeoMeta({
 .stack {
   position: relative;
   z-index: z('default');
-  display: flex;
-  flex-direction: column;
-  gap: var(--fs-space-section);
+  @include fs-stack(var(--fs-space-section));
 }
 
 .page {
