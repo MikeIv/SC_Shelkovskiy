@@ -79,6 +79,10 @@ function navBind(item: FooterNavItem) {
   return item.to ? { to: item.to } : {}
 }
 
+function navBindTo(to?: string) {
+  return to ? { to } : {}
+}
+
 /**
  * Статус по ответу API: 429 — лимит запросов, 422 — поле формы (почта или согласие),
  * остальные сбои для подписчика неразличимы.
@@ -216,7 +220,7 @@ async function onNewsletterSubmit(): Promise<void> {
                 <component
                   :is="footerContacts.privacyHref ? NuxtLink : 'span'"
                   :class="$style.consentLink"
-                  v-bind="navBind(footerContacts.privacyHref)"
+                  v-bind="navBindTo(footerContacts.privacyHref)"
                 >
                   политикой конфиденциальности
                 </component>
@@ -224,7 +228,7 @@ async function onNewsletterSubmit(): Promise<void> {
                 <component
                   :is="footerContacts.privacyHref ? NuxtLink : 'span'"
                   :class="$style.consentLink"
-                  v-bind="navBind(footerContacts.privacyHref)"
+                  v-bind="navBindTo(footerContacts.privacyHref)"
                 >
                   обработки персональных данных
                 </component>
@@ -272,7 +276,7 @@ async function onNewsletterSubmit(): Promise<void> {
         <component
           :is="footerContacts.privacyHref ? NuxtLink : 'span'"
           :class="$style.privacyLink"
-          v-bind="navBind(footerContacts.privacyHref)"
+          v-bind="navBindTo(footerContacts.privacyHref)"
         >
           {{ footerContacts.privacyLabel }}
         </component>
