@@ -9,6 +9,7 @@ import {
   feedEndpoint,
   feedItemEndpoint,
   galleryAlbumEndpoint,
+  galleryEndpoint,
   homeEndpoint,
   layoutEndpoint,
   pageEndpoint,
@@ -24,6 +25,7 @@ import eventsIndexRoute from '../../server/api/events/index.get'
 import eventRoute from '../../server/api/events/[slug].get'
 import feedIndexRoute from '../../server/api/feed/index.get'
 import feedItemRoute from '../../server/api/feed/[slug].get'
+import galleryIndexRoute from '../../server/api/gallery/index.get'
 import galleryRoute from '../../server/api/gallery/[slug].get'
 import homeRoute from '../../server/api/home.get'
 import layoutRoute from '../../server/api/layout.get'
@@ -84,6 +86,12 @@ const routes = [
     module: feedItemRoute,
     endpoint: feedItemEndpoint,
     readers: { slug: readApiSlug },
+  },
+  {
+    file: 'gallery/index.get.ts',
+    module: galleryIndexRoute,
+    endpoint: galleryEndpoint,
+    readers: { query: readApiQuery },
   },
   {
     file: 'gallery/[slug].get.ts',

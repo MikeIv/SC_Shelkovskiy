@@ -22,7 +22,7 @@ export function useGalleryAlbum() {
     requestedId = id
     photos.value = cover
     /**
-     * Обложка уже покрывает альбом (мок или альбом с одним фото) — догружать нечего,
+     * Обложка уже покрывает альбом с одним фото — догружать нечего,
      * и счётчик не ждёт ответа.
      */
     pending.value = cover.length < album.photoCount

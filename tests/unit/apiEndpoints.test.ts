@@ -9,6 +9,7 @@ import {
   feedEndpoint,
   feedItemEndpoint,
   galleryAlbumEndpoint,
+  galleryEndpoint,
   homeEndpoint,
   layoutEndpoint,
   pageEndpoint,
@@ -68,6 +69,13 @@ const cacheCases = [
     endpoint: eventEndpoint,
     route: '/api/events/:slug',
     cache: 'api-event',
+    ttl: 300,
+  },
+  {
+    name: 'галерея',
+    endpoint: galleryEndpoint,
+    route: '/api/gallery',
+    cache: 'api-gallery',
     ttl: 300,
   },
   {
@@ -268,7 +276,15 @@ describe('контракты ручек: параметры и путь у Larav
     expect(tenantEndpoint.params({ query: {}, slug: 'test-shop' })).toEqual({ slug: 'test-shop' })
   })
 
-  it('альбом галереи: slug обязателен, путь у Laravel без query', () => {
+  it('галерея: пагинация, путь у Laravel и ключ кэша', () => {
+    const params = galleryEndpoint.params({ query: { page: '2', per_page: '24' } })
+
+    expect(params).toEqual({ page: 2, perPage: 24 })
+    expect(galleryEndpoint.path(params)).toBe('/gallery?page=2&per_page=24')
+    expect(galleryEndpoint.key(params)).toBe('gallery:2:24')
+  })
+
+  it('альбом галереи: slug, путь у Laravel и ключ кэша', () => {
     expect(() => galleryAlbumEndpoint.params({ query: {} })).toThrow(ApiContractError)
 
     const params = galleryAlbumEndpoint.params({ query: {}, slug: 'stars-time-party-2026' })

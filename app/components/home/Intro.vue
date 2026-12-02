@@ -450,13 +450,12 @@ onUnmounted(() => {
 }
 
 .desc {
-  display: none;
+  display: block;
   margin: 0;
   @include fs-text;
   overflow-wrap: break-word;
 
   @include from-desktop {
-    display: block;
     max-width: rem(1097);
   }
 }

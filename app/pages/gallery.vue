@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { galleryAlbums } from '~/data/galleryPage'
-
 const pageTitle = 'Галерея'
+
+const { items } = useGallery()
 
 const breadcrumbItems = [
   { label: 'Главная', to: '/' },
@@ -27,7 +27,7 @@ const breadcrumbItems = [
           <UiBreadcrumbs :items="breadcrumbItems" />
         </template>
 
-        <GalleryGrid :items="galleryAlbums" />
+        <GalleryGrid :items="items" />
       </LayoutInnerPage>
     </div>
   </div>

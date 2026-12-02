@@ -1,7 +1,15 @@
+import type { GalleryListResponseDto } from '#shared/types/dto/gallery'
 import type { GalleryAlbum } from '#shared/types/gallery'
+import type { HomeGalleryAlbum } from '#shared/types/home'
+import { mapHomeGallery } from '#shared/utils/mappers/home'
 import { asRecord, text } from '#shared/utils/apiRecord'
 import { formatApiDate } from '#shared/utils/formatApiDate'
 import { resolveAlt } from '#shared/utils/resolveAlt'
+
+/** Страница галереи: список карточек из `GET /gallery`. */
+export function mapGalleryList(dto: GalleryListResponseDto): HomeGalleryAlbum[] {
+  return mapHomeGallery(dto.data)
+}
 
 /**
  * Детальная альбома `GET /gallery/{slug}`: обложка карточки плюс фото для просмотрщика.

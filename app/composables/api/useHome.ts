@@ -46,7 +46,7 @@ function withMocks(
     feed: forceAll || isEmpty(payload?.feed),
     brands: forceAll || isEmpty(payload?.brands),
     categories: forceAll || isEmpty(payload?.categories),
-    gallery: forceAll || isEmpty(payload?.gallery),
+    gallery: forceAll,
     promoCards: forceAll || isEmpty(payload?.promoCards),
   }
 
@@ -58,7 +58,7 @@ function withMocks(
       categories: demo.categories
         ? homeShopCategories
         : (payload!.categories as HomePageData['categories']),
-      gallery: demo.gallery ? homeGalleryItems : (payload!.gallery as HomePageData['gallery']),
+      gallery: demo.gallery ? homeGalleryItems : (payload?.gallery ?? []),
       promoCards: demo.promoCards
         ? homeLoyaltyItems
         : (payload!.promoCards as HomePageData['promoCards']),

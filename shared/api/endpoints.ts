@@ -4,7 +4,7 @@ import type { CinemaListData } from '#shared/types/cinema'
 import type { AwardItemResponseDto, AwardsListResponseDto } from '#shared/types/dto/awards'
 import type { EventItemResponseDto, EventsListResponseDto } from '#shared/types/dto/events'
 import type { FeedListResponseDto } from '#shared/types/dto/feed'
-import type { GalleryAlbumResponseDto } from '#shared/types/dto/gallery'
+import type { GalleryAlbumResponseDto, GalleryListResponseDto } from '#shared/types/dto/gallery'
 import type { HomeResponseDto } from '#shared/types/dto/home'
 import type { LayoutResponseDto } from '#shared/types/dto/layout'
 import type { PageResponseDto } from '#shared/types/dto/pages'
@@ -12,7 +12,7 @@ import type { TenantsListResponseDto } from '#shared/types/dto/tenants'
 import type { VacanciesResponseDto } from '#shared/types/dto/vacancies'
 import type { EventDetailItem, EventsListData } from '#shared/types/events'
 import type { GalleryAlbum } from '#shared/types/gallery'
-import type { HomePageData } from '#shared/types/home'
+import type { HomeGalleryAlbum, HomePageData } from '#shared/types/home'
 import type { LayoutData } from '#shared/types/layout'
 import type { PageData } from '#shared/types/page'
 import type {
@@ -28,7 +28,7 @@ import { isNewsFilterTab, newsRelatedKind } from '#shared/utils/newsTag'
 import { mapAwardCards, mapAwardDetail } from '#shared/utils/mappers/awards'
 import { parseCinemaResponse } from '#shared/utils/mappers/cinema'
 import { mapEventDetail, mapEventsList } from '#shared/utils/mappers/events'
-import { mapGalleryAlbumDetail } from '#shared/utils/mappers/gallery'
+import { mapGalleryAlbumDetail, mapGalleryList } from '#shared/utils/mappers/gallery'
 import { mapHome, mapHomeFeed } from '#shared/utils/mappers/home'
 import { mapLayout } from '#shared/utils/mappers/layout'
 import { mapFeedList, mapNewsDetail } from '#shared/utils/mappers/news'
@@ -248,6 +248,32 @@ export const eventEndpoint: ApiEndpoint<SlugParams, EventDetailItem> = {
     if (!item) throw invalidPayload('Events')
 
     return item
+  },
+}
+
+/** Альбомы галереи: `page`/`per_page`, набор фото — в `GET /gallery/{slug}`. */
+export const galleryEndpoint: ApiEndpoint<PageParams, HomeGalleryAlbum[]> = {
+  route: '/api/gallery',
+  cache: { name: 'api-gallery', ttl: 300 },
+  label: 'Gallery',
+  params: ({ query }) => ({
+    page: readNumberParam(query.page, 1, 1, Number.MAX_SAFE_INTEGER, 'Gallery page is invalid'),
+    perPage: readNumberParam(
+      query.per_page,
+      DEFAULT_PER_PAGE,
+      1,
+      MAX_PER_PAGE,
+      'Gallery per_page is invalid',
+    ),
+  }),
+  key: ({ page, perPage }) => `gallery:${page}:${perPage}`,
+  path: ({ page, perPage }) => `/gallery?${pageQuery(page, perPage)}`,
+  load: async (request, params) => {
+    const dto = await request<GalleryListResponseDto>(galleryEndpoint.path(params))
+
+    if (!isListPayload(dto)) throw invalidPayload('Gallery')
+
+    return mapGalleryList(dto)
   },
 }
 

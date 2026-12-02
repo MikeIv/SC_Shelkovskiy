@@ -1,14 +1,25 @@
 <script setup lang="ts">
-import type { GalleryAlbum } from '#shared/types/gallery'
+import type { HomeGalleryAlbum } from '#shared/types/home'
 
 defineProps<{
-  items: GalleryAlbum[]
+  items: HomeGalleryAlbum[]
 }>()
 
-const activeAlbum = ref<GalleryAlbum | null>(null)
+const activeAlbum = ref<HomeGalleryAlbum | null>(null)
+const mediaSrc = useMediaSrc()
+const { photos: albumPhotos, pending: albumPending, loadPhotos } = useGalleryAlbum()
 
-function openAlbum(album: GalleryAlbum): void {
+const lightboxImages = computed(() =>
+  albumPhotos.value.map((photo) => mediaSrc(photo, 1600)),
+)
+
+function openAlbum(album: HomeGalleryAlbum): void {
+  if (album.photoCount <= 0) {
+    return
+  }
+
   activeAlbum.value = album
+  void loadPhotos(album)
 }
 
 function closeLightbox(): void {
@@ -41,7 +52,8 @@ function closeLightbox(): void {
 
     <GalleryLightbox
       :open="activeAlbum !== null"
-      :images="activeAlbum?.photos ?? []"
+      :images="lightboxImages"
+      :pending="albumPending"
       :alt="activeAlbum?.imageAlt ?? ''"
       @close="closeLightbox"
     />

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { GalleryAlbumResponseDto } from '#shared/types/dto/gallery'
-import { mapGalleryAlbumDetail } from '#shared/utils/mappers/gallery'
+import { mapGalleryAlbumDetail, mapGalleryList } from '#shared/utils/mappers/gallery'
 
 /**
  * Ответ `/gallery/{slug}`: фото-элементы плюс видео, у которого `src` — ссылка на плеер.
@@ -23,6 +23,35 @@ function albumData(
     ...overrides,
   }
 }
+
+describe('mapGalleryList', () => {
+  it('собирает карточки так же, как превью на главной', () => {
+    const items = mapGalleryList({
+      data: [
+        {
+          slug: 'party',
+          title: 'Вечеринка',
+          date: '2026-05-30',
+          cover: '/storage/cover.jpg',
+          photos_count: 3,
+          has_video: false,
+        },
+      ],
+    })
+
+    expect(items).toEqual([
+      {
+        id: 'party',
+        title: 'Вечеринка',
+        date: '30.05.2026',
+        imageSrc: '/storage/cover.jpg',
+        imageAlt: 'Вечеринка',
+        photoCount: 3,
+        photos: ['/storage/cover.jpg'],
+      },
+    ])
+  })
+})
 
 describe('mapGalleryAlbumDetail', () => {
   it('собирает фото из items и считает их число по набору', () => {

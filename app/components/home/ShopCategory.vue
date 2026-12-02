@@ -244,6 +244,10 @@ $shop-category-left-width: 267;
 $shop-category-left-height: 321;
 $shop-category-right-width: 322;
 $shop-category-right-height: 344;
+$shop-category-mob-left-width: 138;
+$shop-category-mob-right-width: 175;
+$shop-category-mob-right-height: 187;
+$shop-category-mob-flow-gap: 28;
 /* Центры фото в кадре 1560×618: левое на 586.5px левее середины, правое на 583px правее. */
 $shop-category-left-inset: rem(586.5 + $shop-category-left-width * 0.5);
 $shop-category-right-inset: rem(583 + $shop-category-right-width * 0.5);
@@ -259,14 +263,11 @@ $shop-category-pattern-bottom: $shop-category-right-bottom + ($shop-category-rig
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-height: rem(720);
-  padding-top: rem(203);
 
   /* Tab: 600 по центру; Desk: 618 (Figma Shop category). */
   @include from-tablet {
     justify-content: center;
     min-height: rem(600);
-    padding-top: 0;
   }
 
   @include from-desktop {
@@ -294,10 +295,15 @@ $shop-category-pattern-bottom: $shop-category-right-bottom + ($shop-category-rig
 }
 
 .images {
-  position: absolute;
-  inset: 0;
-  z-index: z('default');
-  pointer-events: none;
+  display: contents;
+
+  @include from-tablet {
+    position: absolute;
+    inset: 0;
+    z-index: z('default');
+    display: block;
+    pointer-events: none;
+  }
 }
 
 .frame {
@@ -306,16 +312,22 @@ $shop-category-pattern-bottom: $shop-category-right-bottom + ($shop-category-rig
 }
 
 .frameLeft {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: rem(138);
+  position: relative;
+  flex-shrink: 0;
+  order: 1;
+  width: rem($shop-category-mob-left-width);
   height: rem(166);
   border-radius: var(--fs-radius-2xl);
+  margin-block-end: rem($shop-category-mob-flow-gap);
 
   @include from-tablet {
+    position: absolute;
+    top: 0;
+    left: 0;
+    order: unset;
     width: rem(190);
     height: rem(229);
+    margin: 0;
   }
 
   @include from-desktop {
@@ -327,16 +339,22 @@ $shop-category-pattern-bottom: $shop-category-right-bottom + ($shop-category-rig
 }
 
 .frameRight {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: rem(175);
-  height: rem(187);
+  position: relative;
+  flex-shrink: 0;
+  order: 3;
+  width: rem($shop-category-mob-right-width);
+  height: rem($shop-category-mob-right-height);
   border-radius: 50%;
+  margin-block-start: rem($shop-category-mob-flow-gap);
 
   @include from-tablet {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    order: unset;
     width: rem(223);
     height: rem(238);
+    margin: 0;
   }
 
   @include from-desktop {
@@ -380,7 +398,12 @@ $shop-category-pattern-bottom: $shop-category-right-bottom + ($shop-category-rig
   flex-direction: column;
   gap: rem(28);
   align-items: center;
+  order: 2;
   width: 100%;
+
+  @include from-tablet {
+    order: unset;
+  }
 
   @include from-desktop {
     gap: rem(40);

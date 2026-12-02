@@ -85,6 +85,7 @@ describe('resolveApiRoute', () => {
     expect(resolveApiRoute('/api/events/concert')?.route).toBe('/api/events/:slug')
     expect(resolveApiRoute('/api/feed?type=smi')?.route).toBe('/api/feed')
     expect(resolveApiRoute('/api/feed/winter')?.route).toBe('/api/feed/:slug')
+    expect(resolveApiRoute('/api/gallery?page=1&per_page=50')?.route).toBe('/api/gallery')
     expect(resolveApiRoute('/api/gallery/stars-time-party-2026')?.route).toBe('/api/gallery/:slug')
     expect(resolveApiRoute('/api/tenants?type=shops')?.route).toBe('/api/tenants')
     expect(resolveApiRoute('/api/tenants/test-shop')?.route).toBe('/api/tenants/:slug')
