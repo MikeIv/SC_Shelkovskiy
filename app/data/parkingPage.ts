@@ -186,6 +186,7 @@ export const parkingPageApi: PageData = {
   benefits: parkingBenefits,
   features: null,
   tabsPoints: null,
+  faq: null,
   brands: [],
   promoCards: [],
   stats: null,

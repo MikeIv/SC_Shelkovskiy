@@ -172,10 +172,12 @@ export type PageFeatureItem = {
   icon: string
 }
 
-/** Блок `features`: заголовок, описание и карточки. */
+/** Блок `features`: заголовок, описание, постер секции и карточки. */
 export type PageFeaturesBlock = {
   title: string
   description: string
+  /** Постер секции; пустая строка — картинки в CMS нет, страница берёт свою. */
+  image: string
   items: PageFeatureItem[]
 }
 
@@ -226,6 +228,18 @@ export type PageTabsPointsBlock = {
   items: PageTabPointItem[]
 }
 
+/** Пункт блока `faq`. `answer` — HTML после `sanitizeApiHtml`. */
+export type PageFaqItem = {
+  question: string
+  answer: string
+}
+
+/** Блок `faq`: заголовок и вопросы с ответами. */
+export type PageFaqBlock = {
+  title: string
+  items: PageFaqItem[]
+}
+
 /**
  * Карточка блока `promo_cards` («Программа лояльности» и «Подарочные карты»).
  * В админке: `title`, `description`, `image`, `link` и необязательный «Текст кнопки».
@@ -268,6 +282,8 @@ export type PageData = {
   /** Блок `directions`: карточки направлений. */
   directions: PageDirectionsBlock | null
   tabsPoints: PageTabsPointsBlock | null
+  /** Блок `faq`: вопросы и ответы. */
+  faq: PageFaqBlock | null
   /** Блок `brands_marquee`: те же строки бегущей строки, что у главной. */
   brands: HomeBrandRow[]
   /** Блоки `promo_cards`: карточки лояльности и подарочных карт. */

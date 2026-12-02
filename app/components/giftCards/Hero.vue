@@ -5,15 +5,14 @@ const {
   title,
   description,
   shapesSrc,
-  cardFrontSrc,
-  cardBackSrc,
+  imageSrc,
   breadcrumbs,
 } = defineProps<{
   title: string
   description: string
   shapesSrc: string
-  cardFrontSrc: string
-  cardBackSrc: string
+  /** Композиция подарочных карт: одно изображение, углы карт уже в самом файле. */
+  imageSrc: string
   breadcrumbs: UiBreadcrumbItem[]
 }>()
 </script>
@@ -39,24 +38,16 @@ const {
           <h1 id="gift-cards-hero-title" :class="$style.title">
             {{ title }}
           </h1>
-          <p :class="$style.desc">{{ description }}</p>
+          <p v-if="description" :class="$style.desc">{{ description }}</p>
         </div>
 
         <div :class="$style.media" aria-hidden="true">
           <img
-            :class="$style.cardBack"
-            :src="cardBackSrc"
+            :class="$style.image"
+            :src="imageSrc"
             alt=""
-            width="573"
-            height="373"
-            decoding="async"
-          >
-          <img
-            :class="$style.cardFront"
-            :src="cardFrontSrc"
-            alt=""
-            width="573"
-            height="373"
+            width="1200"
+            height="720"
             decoding="async"
             fetchpriority="high"
           >
@@ -138,12 +129,12 @@ const {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: var(--fs-space-4);
+  gap: var(--fs-space-5);
+  justify-content: flex-end;
   min-width: 0;
 
   @include from-desktop {
     flex-direction: row;
-    gap: var(--fs-space-5);
     align-items: flex-end;
     justify-content: space-between;
   }
@@ -166,43 +157,37 @@ const {
   @include fs-text;
 }
 
+/**
+ * Карты — композиция из CMS. На мобильном и планшете кадры макета ставят их
+ * над текстом и прижимают к правому краю с выходом за вьюпорт (кадр режет
+ * внешнюю карту), на десктопе — в одну строку с текстом и крупнее.
+ */
 .media {
   position: relative;
-  align-self: center;
-  width: min(100%, rem(340));
-  aspect-ratio: 1.15;
+  align-self: flex-end;
+  order: -1;
+  width: 113%;
+  margin-right: -29%;
   pointer-events: none;
+
+  @include from-tablet {
+    width: 86%;
+    margin-right: -18%;
+  }
 
   @include from-desktop {
     flex: 0 0 auto;
     align-self: flex-end;
-    width: rem(560);
-    margin-right: rem(-24);
-  }
-
-  @include from-wide {
-    width: rem(680);
+    order: 0;
+    width: clamp(rem(600), 46vw, rem(820));
     margin-right: rem(-40);
+    margin-bottom: rem(-100);
   }
 }
 
-.cardBack {
-  position: absolute;
-  top: 38%;
-  left: 28%;
-  width: 72%;
+.image {
+  display: block;
+  width: 100%;
   height: auto;
-  object-fit: contain;
-  transform: rotate(-19.83deg);
-}
-
-.cardFront {
-  position: absolute;
-  top: 8%;
-  left: 0;
-  width: 72%;
-  height: auto;
-  object-fit: contain;
-  transform: rotate(7.29deg);
 }
 </style>

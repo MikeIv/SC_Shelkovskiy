@@ -1,50 +1,36 @@
 <script setup lang="ts">
-import {
-  giftCardsFaq,
-  giftCardsFaqItems,
-  giftCardsFeatureItems,
-  giftCardsFeatures,
-  giftCardsHero,
-  giftCardsHow,
-  giftCardsHowSteps,
-} from '~/data/giftCardsPage'
+const { page } = await useGiftCardsPage()
 
-const pageTitle = giftCardsHero.title
-
-const breadcrumbItems = [
+const breadcrumbItems = computed(() => [
   { label: 'Главная', to: '/' },
-  { label: pageTitle },
-]
+  { label: page.value.title },
+])
 
 useSeoMeta({
-  title: pageTitle,
+  title: () => page.value.seoTitle,
+  description: () => page.value.seoDescription,
+  ogImage: () => page.value.seoOgImage,
 })
 </script>
 
 <template>
   <div :class="$style.root">
     <GiftCardsHero
-      v-bind="giftCardsHero"
+      v-bind="page.hero"
       :breadcrumbs="breadcrumbItems"
     />
 
-    <div :class="$style.page">
-      <GiftCardsFeatures
-        v-bind="giftCardsFeatures"
-        :items="giftCardsFeatureItems"
-      />
+    <div v-if="page.features" :class="$style.page">
+      <GiftCardsFeatures v-bind="page.features" />
     </div>
 
     <GiftCardsHow
-      v-bind="giftCardsHow"
-      :steps="giftCardsHowSteps"
+      v-if="page.how"
+      v-bind="page.how"
     />
 
-    <div :class="$style.page">
-      <GiftCardsFaq
-        v-bind="giftCardsFaq"
-        :items="giftCardsFaqItems"
-      />
+    <div v-if="page.faq" :class="$style.page">
+      <GiftCardsFaq v-bind="page.faq" />
     </div>
   </div>
 </template>

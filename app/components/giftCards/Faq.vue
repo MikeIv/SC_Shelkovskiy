@@ -33,7 +33,7 @@ function toggle(id: string) {
           type="button"
           :class="$style.trigger"
           :aria-expanded="openId === item.id"
-          :aria-controls="`gift-faq-${item.id}`"
+          :aria-controls="item.id"
           @click="toggle(item.id)"
         >
           <span :class="$style.question">{{ item.question }}</span>
@@ -46,11 +46,12 @@ function toggle(id: string) {
         </button>
 
         <div
-          :id="`gift-faq-${item.id}`"
+          :id="item.id"
           :class="$style.panel"
           :hidden="openId !== item.id"
         >
-          <p :class="$style.answer">{{ item.answer }}</p>
+          <!-- eslint-disable-next-line vue/no-v-html -- HTML из CMS прошёл sanitizeApiHtml: script/style сняты, из атрибутов остаётся только безопасный href -->
+          <div :class="$style.answer" v-html="item.answer" />
         </div>
       </li>
     </ul>
@@ -157,8 +158,15 @@ function toggle(id: string) {
 }
 
 .answer {
-  margin: 0;
   @include fs-text-lg;
   overflow-wrap: break-word;
+
+  p {
+    margin: 0;
+
+    & + p {
+      margin-top: var(--fs-space-2);
+    }
+  }
 }
 </style>

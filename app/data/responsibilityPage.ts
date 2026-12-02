@@ -38,6 +38,7 @@ export const responsibilityPageApi: PageData = {
     title: 'Комфорт для всех и забота о будущем',
     description:
       'ТРЦ «Щёлковский» поддерживает экологические и социальные инициативы, создавая комфортную и доступную среду для всех.',
+    image: '',
     items: [
       {
         title: 'Доступная среда для маломобильных граждан',
@@ -82,6 +83,7 @@ export const responsibilityPageApi: PageData = {
       },
     ],
   },
+  faq: null,
   brands: [],
   promoCards: [],
   stats: null,

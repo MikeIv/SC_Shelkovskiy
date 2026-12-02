@@ -145,6 +145,6 @@ pnpm approve-builds --all
 ## Документация
 
 - Документация продукта — в **`docs/`** (по мере появления).
-- Макет: [Щёлковский сайт — в разработку (Copy)](https://www.figma.com/design/KeUxbFvpJkqDdRgAdztQXe/%D0%A9%D1%91%D0%BB%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B9-%D1%81%D0%B0%D0%B9%D1%82---%D0%B2-%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%BA%D1%83--Copy-?node-id=148-15227) (проверено 16.10.2026; у файла есть копия-двойник `MUScp7tVggGUWenPq4EXFf` — не использовать)
+- Макет: [Щёлковский сайт — в разработку (Copy)](https://www.figma.com/design/SG7UBsO7751oCxEx2U3QKo/%D0%A9%D1%91%D0%BB%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B9-%D1%81%D0%B0%D0%B9%D1%82---%D0%B2-%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%BA%D1%83--Copy-?node-id=148-15227) (проверено 02.12.2026; старые копии `oMydJbzzjUHl2wmVQHJ4yJ` и `MUScp7tVggGUWenPq4EXFf` — не использовать)
 - [Nuxt 4](https://nuxt.com/docs/4.x/getting-started/introduction)
 - [Деплой](https://nuxt.com/docs/getting-started/deployment)

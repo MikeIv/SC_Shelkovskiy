@@ -31,6 +31,7 @@ describe('mapPage', () => {
       benefits: [],
       features: null,
       tabsPoints: null,
+      faq: null,
       brands: [],
       promoCards: [],
       stats: null,
@@ -109,6 +110,7 @@ describe('mapPage', () => {
       benefits: [],
       features: null,
       tabsPoints: null,
+      faq: null,
       brands: [],
       promoCards: [],
       stats: null,
@@ -696,7 +698,7 @@ describe('mapPage', () => {
     ])
   })
 
-  it('читает features: описание и иконку из загрузки, сохраняя старый icon', () => {
+  it('читает features: постер, описание и иконку из загрузки, сохраняя старый icon', () => {
     const page = mapPage({
       data: {
         ...baseDto.data,
@@ -707,6 +709,7 @@ describe('mapPage', () => {
             data: {
               title: ' Комфорт для всех ',
               description: ' Доступная среда ',
+              image: ' https://cdn.example/promo.webp ',
               items: [
                 {
                   title: ' Доступная среда ',
@@ -725,6 +728,7 @@ describe('mapPage', () => {
     expect(page.features).toEqual({
       title: 'Комфорт для всех',
       description: 'Доступная среда',
+      image: 'https://cdn.example/promo.webp',
       items: [
         {
           title: 'Доступная среда',
@@ -923,5 +927,59 @@ describe('mapPage', () => {
         button: '',
       },
     ])
+  })
+
+  it('читает блок faq: чистит HTML ответа и пропускает пункты без вопроса или ответа', () => {
+    const page = mapPage({
+      data: {
+        ...baseDto.data,
+        slug: 'gift-cards',
+        blocks: [
+          {
+            id: 'faq-0',
+            type: 'faq',
+            data: {
+              title: ' Ответы на вопросы ',
+              items: [
+                {
+                  question: ' Срок действия карты? ',
+                  answer: '<p>Указан на лицевой стороне<script>bad()</script></p>',
+                },
+                { question: 'Без ответа', answer: '   ' },
+                { question: '', answer: '<p>Без вопроса</p>' },
+                { question: 'Как узнать баланс?', answer: '<p>В онлайн-кабинете банка</p>' },
+              ],
+            },
+          },
+          {
+            id: 'faq-1',
+            type: 'faq',
+            data: {
+              title: 'Второй блок',
+              items: [{ question: 'Кто может использовать карту?', answer: '<p>Любой</p>' }],
+            },
+          },
+        ],
+      },
+    })
+
+    expect(page.faq).toEqual({
+      title: 'Ответы на вопросы',
+      items: [
+        { question: 'Срок действия карты?', answer: '<p>Указан на лицевой стороне</p>' },
+        { question: 'Как узнать баланс?', answer: '<p>В онлайн-кабинете банка</p>' },
+      ],
+    })
+  })
+
+  it('не выводит faq без валидных пунктов', () => {
+    const page = mapPage({
+      data: {
+        ...baseDto.data,
+        blocks: [{ id: 'faq-0', type: 'faq', data: { title: 'Вопросы', items: [{ answer: '' }] } }],
+      },
+    })
+
+    expect(page.faq).toBeNull()
   })
 })

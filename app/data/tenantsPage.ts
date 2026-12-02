@@ -140,6 +140,7 @@ export const tenantsPageApi: PageData = {
   benefits: [],
   features: null,
   tabsPoints: tenantsAdvantages,
+  faq: null,
   brands: [],
   promoCards: [],
   stats: tenantsStats,

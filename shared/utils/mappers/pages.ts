@@ -10,6 +10,8 @@ import type {
   PageDocument,
   PageDirectionItem,
   PageDirectionsBlock,
+  PageFaqBlock,
+  PageFaqItem,
   PageFeatureItem,
   PageFeaturesBlock,
   PageFormBlock,
@@ -63,6 +65,7 @@ export function mapPage(dto: PageResponseDto): PageData {
   let stats: PageStatsBlock | null = null
   let directions: PageDirectionsBlock | null = null
   let tabsPoints: PageTabsPointsBlock | null = null
+  let faq: PageFaqBlock | null = null
   let textBlock: PageTextBlock | null = null
   const documents: PageDocument[] = []
   const mediaTexts: PageMediaTextBlock[] = []
@@ -113,6 +116,9 @@ export function mapPage(dto: PageResponseDto): PageData {
       case 'tabs_points':
         tabsPoints ??= mapTabsPointsBlock(data)
         break
+      case 'faq':
+        faq ??= mapFaqBlock(data)
+        break
       case 'text':
         textBlock ??= mapTextBlock(data)
         break
@@ -160,6 +166,7 @@ export function mapPage(dto: PageResponseDto): PageData {
     stats,
     directions,
     tabsPoints,
+    faq,
     brands,
     promoCards,
   }
@@ -598,7 +605,7 @@ function mapStatItems(value: unknown): PageStatItem[] {
   return items
 }
 
-/** Блок `features`: карточки с иконкой; старая текстовая иконка остаётся в `icon`. */
+/** Блок `features`: постер секции и карточки с иконкой; старая текстовая иконка остаётся в `icon`. */
 function mapFeaturesBlock(data: BlockData): PageFeaturesBlock | null {
   const items = mapFeatureItems(data.items)
   if (!items.length) return null
@@ -606,6 +613,7 @@ function mapFeaturesBlock(data: BlockData): PageFeaturesBlock | null {
   return {
     title: text(data.title),
     description: text(data.description),
+    image: fileUrl(data.image),
     items,
   }
 }
@@ -658,6 +666,31 @@ function mapTabPointItems(value: unknown): PageTabPointItem[] {
       image: fileUrl(record.image),
       points: mapTextList(record.points),
     })
+  }
+
+  return items
+}
+
+/** Блок `faq`: вопрос без ответа даёт нераскрывающуюся строку аккордеона, поэтому пропускается. */
+function mapFaqBlock(data: BlockData): PageFaqBlock | null {
+  const items = mapFaqItems(data.items)
+  if (!items.length) return null
+
+  return { title: text(data.title), items }
+}
+
+function mapFaqItems(value: unknown): PageFaqItem[] {
+  const items: PageFaqItem[] = []
+
+  for (const item of asItems(value)) {
+    const record = asRecord(item)
+    if (!record) continue
+
+    const question = text(record.question)
+    const answer = sanitizeApiHtml(text(record.answer))
+    if (!question || !answer) continue
+
+    items.push({ question, answer })
   }
 
   return items
