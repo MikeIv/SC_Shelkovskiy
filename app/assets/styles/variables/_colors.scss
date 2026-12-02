@@ -1,14 +1,16 @@
 :root {
   --fs-color-black: #010101;
   --fs-color-beige: #d3c59f;
-
+  /* #767676 ≈ 4.54:1 на белом (AA для текста); на тёмном фоне остаётся >4.5 */
   --fs-color-gray: #767676;
   --fs-color-light-hover: #e9e8e3;
   --fs-color-light: #f3f2ed;
-
+  /* Орнамент фона (pattern fill) */
   --fs-color-ornament: #fbfaf9;
   --fs-color-white: #ffffff;
   --fs-color-error: #e9363a;
+
+  /* red затемнён для AA белого текста (~4.6:1) */
   --fs-color-red: #d92b30;
   --fs-color-blue: #5e9bdc;
   --fs-color-green: #00b576;

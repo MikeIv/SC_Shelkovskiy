@@ -6,6 +6,12 @@ html {
   min-height: 100dvh;
   font-size: size.$base-font-size;
 }
+
+/**
+ * Каталог: два инпута поиска (у h1 / в тулбаре). Видимость только здесь,
+ * в одном файле с main.css — иначе module CSS фильтров грузится позже и
+ * на desktop оба инпута мелькают.
+ */
 .fs-catalog-search-aside {
   display: none;
   min-width: 0;

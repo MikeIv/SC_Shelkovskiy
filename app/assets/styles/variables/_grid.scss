@@ -1,5 +1,6 @@
 @use '../tools/functions' as *;
 @use '../tools/mixins' as *;
+
 :root {
   --fs-grid-columns: 2;
   --fs-grid-gutter: var(--fs-space-1);

@@ -55,6 +55,8 @@ const { title, imageSrc, imageAlt, breadcrumbs } = defineProps<{
   position: absolute;
   inset: 0;
   @include fs-media-cover;
+
+  /* Кадр макета отражает фото по горизонтали. */
   transform: scaleX(-1);
 }
 
