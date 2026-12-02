@@ -4,6 +4,7 @@ import { apiErrorStatus } from '#shared/api/errors'
 import { firstFieldError, readFormError } from '#shared/api/formErrors'
 import { isEmail } from '#shared/utils/isEmail'
 import { useSubscribeNewsletter } from '~/composables/api/useSubscribeNewsletter'
+import { footerNewsletterId } from '~/utils/siteFooter'
 import type { FooterNavItem } from '~/utils/siteFooter'
 
 /**
@@ -183,7 +184,11 @@ async function onNewsletterSubmit(): Promise<void> {
           </ul>
         </nav>
 
-        <section :class="$style.newsletter" aria-labelledby="footer-newsletter-title">
+        <section
+          :id="footerNewsletterId"
+          :class="$style.newsletter"
+          aria-labelledby="footer-newsletter-title"
+        >
           <h2 id="footer-newsletter-title" :class="$style.newsletterTitle">
             Подписаться на рассылку
           </h2>

@@ -15,7 +15,6 @@ export const LoyaltyProbe = defineComponent({
         'data-hero-image': page.value.hero.imageSrc,
         'data-hero-image-mobile': page.value.hero.imageSrcMobile,
         'data-cta-label': page.value.hero.ctaLabel,
-        'data-cta-to': page.value.hero.ctaTo,
         'data-seo-title': page.value.seoTitle,
         'data-error': String(error.value != null),
       })

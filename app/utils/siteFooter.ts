@@ -15,6 +15,12 @@ export interface FooterSocialLink {
   readonly hoverColor?: string
 }
 
+/**
+ * Якорь секции подписки: на неё ссылаются CTA «Подписаться на рассылку» со страниц,
+ * где отдельной формы нет (например заглушка «Программы лояльности»).
+ */
+export const footerNewsletterId = 'footer-newsletter'
+
 export const footerNavPrimary: readonly FooterNavItem[] = [
   { label: 'О нас', to: '/about' },
   { label: 'Новости и акции', to: '/news' },

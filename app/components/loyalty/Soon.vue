@@ -1,23 +1,34 @@
 <script setup lang="ts">
+import { footerNewsletterId } from '~/utils/siteFooter'
 import type { UiBreadcrumbItem } from '~/components/ui/Breadcrumbs.vue'
 
-const {
-  title,
-  description,
-  imageSrc,
-  imageSrcMobile,
-  ctaLabel,
-  ctaTo,
-  breadcrumbs,
-} = defineProps<{
+const { title, description, imageSrc, imageSrcMobile, ctaLabel, breadcrumbs } = defineProps<{
   title: string
   description: string
   imageSrc: string
   imageSrcMobile: string
   ctaLabel: string
-  ctaTo: string
   breadcrumbs: UiBreadcrumbItem[]
 }>()
+
+/**
+ * Ссылку кнопки админка отдаёт на `/`, а форма подписки одна на сайт и живёт в футере
+ * layout — поэтому CTA не ведёт по адресу из CMS, а прокручивает к ней.
+ */
+function onCtaClick(): void {
+  const newsletter = document.getElementById(footerNewsletterId)
+
+  if (!newsletter) {
+    return
+  }
+
+  const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ? 'auto'
+    : 'smooth'
+
+  newsletter.scrollIntoView({ behavior, block: 'center' })
+  newsletter.querySelector<HTMLInputElement>('input[type="email"]')?.focus({ preventScroll: true })
+}
 </script>
 
 <template>
@@ -44,7 +55,7 @@ const {
           {{ title }}
         </h1>
         <p v-if="description" :class="$style.note">{{ description }}</p>
-        <UiButton v-if="ctaLabel && ctaTo" :class="$style.cta" :to="ctaTo">
+        <UiButton v-if="ctaLabel" :class="$style.cta" @click="onCtaClick">
           {{ ctaLabel }}
         </UiButton>
       </div>

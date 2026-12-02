@@ -54,7 +54,6 @@ describe('useLoyaltyPage', () => {
       '/images/loyalty/soon-hero-mobile.jpg',
     )
     expect(wrapper.attributes('data-cta-label')).toBe('Подписаться на рассылку')
-    expect(wrapper.attributes('data-cta-to')).toBe('/')
     expect(wrapper.attributes('data-seo-title')).toBe('Программа лояльности ТРЦ «Щёлковский»')
   })
 

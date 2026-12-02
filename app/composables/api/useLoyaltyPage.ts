@@ -17,7 +17,6 @@ export type LoyaltyHeroView = {
   imageSrc: string
   imageSrcMobile: string
   ctaLabel: string
-  ctaTo: string
 }
 
 /** Что читает страница «Программа лояльности»: заголовок, первый блок и SEO. */
@@ -67,6 +66,8 @@ function resolveLoyaltyPage(api: PageData): LoyaltyPageView {
 /**
  * Текст, картинка и кнопка — из CMS: пустые поля не подменяются старым моком.
  * Мобильный кадр берётся из макета, пока в админке нет отдельного поля под него.
+ * `url` кнопки не маппится: форма подписки одна на сайт и она в футере, а адрес из
+ * админки ведёт на главную.
  */
 function resolveHero(hero: PageHeroBlock | null, pageTitle: string): LoyaltyHeroView {
   const button = hero?.buttons[0]
@@ -77,6 +78,5 @@ function resolveHero(hero: PageHeroBlock | null, pageTitle: string): LoyaltyHero
     imageSrc: hero?.image || loyaltySoonHero.image,
     imageSrcMobile: loyaltySoonImageMobile,
     ctaLabel: button?.label ?? '',
-    ctaTo: button?.url ?? '',
   }
 }
