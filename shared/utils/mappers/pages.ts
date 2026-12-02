@@ -5,6 +5,7 @@ import type {
   PageBenefitGroup,
   PageBenefitRate,
   PageBenefitsBlock,
+  PageContactCardBlock,
   PageData,
   PageDocument,
   PageDirectionItem,
@@ -31,6 +32,7 @@ import type {
   PageTextBlock,
 } from '#shared/types/page'
 import { asRecord, fileUrl, sitePath, text } from '#shared/utils/apiRecord'
+import { isEmail } from '#shared/utils/isEmail'
 import { mapApiSeo } from '#shared/utils/mapApiSeo'
 import { mapAwardCards } from '#shared/utils/mappers/awards'
 import { mapHomeBrands } from '#shared/utils/mappers/home'
@@ -50,6 +52,7 @@ export function mapPage(dto: PageResponseDto): PageData {
   const { slug, title, blocks, seo } = dto.data
 
   let form: PageFormBlock | null = null
+  let contactCard: PageContactCardBlock | null = null
   let mapRoute: PageMapRoute | null = null
   let scheme: PageSchemeBlock | null = null
   let awards: PageAwardsBlock | null = null
@@ -76,6 +79,9 @@ export function mapPage(dto: PageResponseDto): PageData {
     switch (text(record.type)) {
       case 'form':
         form ??= mapFormBlock(data)
+        break
+      case 'contact_card':
+        contactCard ??= mapContactCardBlock(data)
         break
       case 'map_route':
         mapRoute ??= mapMapRoute(data)
@@ -139,6 +145,7 @@ export function mapPage(dto: PageResponseDto): PageData {
     title: text(title),
     seo: mapApiSeo(seo),
     form,
+    contactCard,
     mapRoute,
     scheme,
     awards,
@@ -202,6 +209,38 @@ function mapFormBlock(data: BlockData): PageFormBlock | null {
     title: text(data.title),
     description: text(data.description),
   }
+}
+
+/**
+ * Блок `contact_card`: телефон и почта отдела плюс файл презентации. Без контактов карточка
+ * не выводится: заголовок без данных — пустая плитка. Ссылки собираются здесь, чтобы экран
+ * не разбирал номер и адрес заново; невалидный email остаётся текстом без `mailto`.
+ */
+function mapContactCardBlock(data: BlockData): PageContactCardBlock | null {
+  const phone = text(data.phone)
+  const email = text(data.email)
+  if (!phone && !email) return null
+
+  return {
+    title: text(data.title),
+    phone,
+    phoneHref: phoneHref(phone),
+    phoneExt: text(data.phone_ext),
+    email,
+    emailHref: isEmail(email) ? `mailto:${email}` : '',
+    file: fileUrl(data.file),
+    fileLabel: text(data.file_label),
+    fileNote: text(data.file_note),
+  }
+}
+
+/** Телефон в `tel:`: только цифры и ведущий `+`; список номеров через запятую ссылкой не делаем. */
+function phoneHref(phone: string): string {
+  if (!phone || /[,;/]/.test(phone)) return ''
+
+  const compact = phone.replace(/[^\d+]/g, '')
+
+  return compact.replace(/\D/g, '').length >= 5 ? `tel:${compact}` : ''
 }
 
 function mapMapRoute(data: BlockData): PageMapRoute | null {

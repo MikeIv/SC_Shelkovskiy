@@ -122,6 +122,7 @@ export const aboutPageApi: PageData = {
   title: 'О нас',
   seo: null,
   form: null,
+  contactCard: null,
   mapRoute: null,
   documents: [],
   scheme: null,

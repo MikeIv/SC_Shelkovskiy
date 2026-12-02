@@ -18,6 +18,7 @@ describe('mapPage', () => {
       title: 'Контакты',
       seo: null,
       form: null,
+      contactCard: null,
       mapRoute: null,
       scheme: null,
       awards: null,
@@ -92,6 +93,7 @@ describe('mapPage', () => {
         title: 'Написать нам',
         description: 'Описание',
       },
+      contactCard: null,
       mapRoute: {
         address: 'Москва, Щёлковское шоссе, 75',
         coordinates: [37.80108, 55.810966],
@@ -112,6 +114,88 @@ describe('mapPage', () => {
       stats: null,
       directions: null,
     })
+  })
+
+  it('читает contact_card: телефон, почту, презентацию и собирает ссылки', () => {
+    const page = mapPage({
+      data: {
+        ...baseDto.data,
+        slug: 'tenants',
+        blocks: [
+          {
+            id: 'contact-0',
+            type: 'contact_card',
+            data: {
+              title: ' Контакты для связи ',
+              phone: ' +7 (499) 677-88-88 ',
+              phone_ext: ' 5151, 4779 ',
+              email: ' arenda@schelkovsky-trc.ru ',
+              file: 'https://cdn.example/presentation.pdf',
+              file_label: ' Скачать презентацию ',
+              file_note: ' Презентация ТРЦ ',
+            },
+          },
+          {
+            id: 'contact-1',
+            type: 'contact_card',
+            data: { title: 'Второй', phone: '', email: '' },
+          },
+        ],
+      },
+    })
+
+    expect(page.contactCard).toEqual({
+      title: 'Контакты для связи',
+      phone: '+7 (499) 677-88-88',
+      phoneHref: 'tel:+74996778888',
+      phoneExt: '5151, 4779',
+      email: 'arenda@schelkovsky-trc.ru',
+      emailHref: 'mailto:arenda@schelkovsky-trc.ru',
+      file: 'https://cdn.example/presentation.pdf',
+      fileLabel: 'Скачать презентацию',
+      fileNote: 'Презентация ТРЦ',
+    })
+  })
+
+  it('не ссылается на кривой email и список номеров, а без контактов блок пропускает', () => {
+    const page = mapPage({
+      data: {
+        ...baseDto.data,
+        slug: 'tenants',
+        blocks: [
+          {
+            id: 'contact-0',
+            type: 'contact_card',
+            data: {
+              phone: '+7 (499) 677-88-88, +7 (499) 677-88-89',
+              email: 'not-an-email',
+              file: '#',
+            },
+          },
+        ],
+      },
+    })
+
+    expect(page.contactCard).toEqual({
+      title: '',
+      phone: '+7 (499) 677-88-88, +7 (499) 677-88-89',
+      phoneHref: '',
+      phoneExt: '',
+      email: 'not-an-email',
+      emailHref: '',
+      file: '',
+      fileLabel: '',
+      fileNote: '',
+    })
+
+    const empty = mapPage({
+      data: {
+        ...baseDto.data,
+        blocks: [{ id: 'contact-0', type: 'contact_card', data: { title: 'Пусто' } }],
+      },
+    })
+
+    expect(empty.contactCard).toBeNull()
   })
 
   it('берёт первый блок text и очищает html, а пустой пропускает', () => {

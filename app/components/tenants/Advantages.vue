@@ -19,7 +19,7 @@ function toggle(id: string) {
 
 onMounted(() => {
   for (const item of items) {
-    if (item.id === activeId.value) {
+    if (item.id === activeId.value || !item.imageSrc) {
       continue
     }
 
@@ -75,7 +75,7 @@ onMounted(() => {
             </li>
           </ul>
 
-          <div :class="$style.media">
+          <div v-if="item.imageSrc" :class="$style.media">
             <img
               :class="$style.image"
               :src="item.imageSrc"
@@ -111,7 +111,7 @@ onMounted(() => {
         </button>
       </div>
 
-      <div :class="$style.mediaDesk" aria-hidden="true">
+      <div v-if="activeItem?.imageSrc" :class="$style.mediaDesk" aria-hidden="true">
         <Transition
           :enter-active-class="$style.fadeEnterActive"
           :leave-active-class="$style.fadeLeaveActive"

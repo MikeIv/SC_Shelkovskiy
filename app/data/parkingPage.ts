@@ -173,6 +173,7 @@ export const parkingPageApi: PageData = {
   title: parkingInfo.title,
   seo: null,
   form: null,
+  contactCard: null,
   mapRoute: null,
   documents: [],
   scheme: parkingScheme,

@@ -33,6 +33,7 @@ export const contactsPageApi: PageData = {
   title: contactsPage.title,
   seo: null,
   form: null,
+  contactCard: null,
   mapRoute: null,
   documents: [],
   scheme: null,

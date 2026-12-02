@@ -3,12 +3,38 @@ import { readMultipartFormData } from 'h3'
 import type { H3Event } from 'h3'
 import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
 import { multipartToRecord } from '#shared/api/multipart'
-import { tenantsApply, tenantsTradeProfiles } from '~/data/tenantsPage'
+import type { PageContactCardBlock } from '#shared/types/page'
+import { tenantsTradeProfiles } from '~/data/tenantsPage'
 import TenantsApply from '~/components/tenants/Apply.vue'
 
-function mountApply() {
+/** Карточка контактов ровно в том виде, в каком её отдаёт прокси `/api/pages/tenants`. */
+const contactCard: PageContactCardBlock = {
+  title: 'Контакты для связи',
+  phone: '+7 (499) 677-88-88',
+  phoneExt: '5151, 4779, 5181',
+  phoneHref: 'tel:+74996778888',
+  email: 'arenda@schelkovsky-trc.ru',
+  emailHref: 'mailto:arenda@schelkovsky-trc.ru',
+  file: '',
+  fileLabel: 'Скачать презентацию',
+  fileNote: 'Вы можете скачать нашу презентацию и ознакомиться с нашим ТЦ подробнее',
+}
+
+/** Пропсы секции заявки: блок `form` плюс `contact_card` из админки. */
+function applyProps(contact: PageContactCardBlock | null = contactCard) {
+  return {
+    title: 'Присоединяйтесь к Щёлковскому',
+    privacyHref: '/rules',
+    kind: 'lease',
+    contact,
+    contactsDecorSrc: '/images/tenants/contacts-decor.svg',
+    tradeProfiles: tenantsTradeProfiles,
+  } as const
+}
+
+function mountApply(contact: PageContactCardBlock | null = contactCard) {
   return mountSuspended(TenantsApply, {
-    props: { ...tenantsApply, tradeProfiles: tenantsTradeProfiles },
+    props: applyProps(contact),
   })
 }
 
@@ -129,6 +155,39 @@ describe('TenantsApply — обязательные поля', () => {
       expect(wrapper.findAll('[aria-invalid="true"]')).toHaveLength(0)
       expect(wrapper.text()).not.toContain('Обязательное поле')
     })
+  })
+})
+
+describe('TenantsApply — карточка контактов', () => {
+  it('без блока contact_card не выводит контакты, но форма остаётся', async () => {
+    const wrapper = await mountApply(null)
+
+    expect(wrapper.find('form').exists()).toBe(true)
+    expect(wrapper.text()).not.toContain('Контакты для связи')
+  })
+
+  it('выводит телефон, добавочные и почту из блока', async () => {
+    const wrapper = await mountApply()
+
+    expect(wrapper.text()).toContain('Контакты для связи')
+    expect(wrapper.text()).toContain('+7 (499) 677-88-88')
+    expect(wrapper.text()).toContain('добавочные: 5151, 4779, 5181')
+    expect(wrapper.find('a[href="tel:+74996778888"]').exists()).toBe(true)
+    expect(wrapper.find('a[href="mailto:arenda@schelkovsky-trc.ru"]').exists()).toBe(true)
+  })
+
+  it('кнопку презентации выводит только вместе с файлом из CMS', async () => {
+    const wrapper = await mountApply()
+
+    expect(wrapper.text()).not.toContain('Скачать презентацию')
+
+    const withFile = await mountApply({
+      ...contactCard,
+      file: 'https://cdn.example/presentation.pdf',
+    })
+
+    expect(withFile.text()).toContain('Скачать презентацию')
+    expect(withFile.find('a[href="https://cdn.example/presentation.pdf"]').exists()).toBe(true)
   })
 })
 

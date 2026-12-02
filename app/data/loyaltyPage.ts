@@ -34,6 +34,7 @@ export const loyaltyPageApi: PageData = {
   title: loyaltyPageTitle,
   seo: null,
   form: null,
+  contactCard: null,
   mapRoute: null,
   documents: [],
   scheme: null,

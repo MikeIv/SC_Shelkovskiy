@@ -13,6 +13,7 @@ export const responsibilityPageApi: PageData = {
   title: responsibilityPageTitle,
   seo: null,
   form: null,
+  contactCard: null,
   mapRoute: null,
   documents: [],
   scheme: null,

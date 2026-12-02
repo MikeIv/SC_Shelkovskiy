@@ -8,6 +8,7 @@ import type {
   LeaseTradeProfile,
 } from '#shared/types/forms'
 import { isLeaseTradeProfile, toFormAttachment } from '#shared/types/forms'
+import type { PageContactCardBlock, PageFormBlock } from '#shared/types/page'
 import type { TenantsFormTab, TenantsTradeProfile } from '#shared/types/tenants'
 import {
   isFullName,
@@ -31,36 +32,23 @@ import { blockDigitKey, blockNonDigitKey, syncMaskedField } from '~/utils/formMa
 const {
   title,
   privacyHref,
-  presentationLabel,
-  presentationHref,
-  presentationNote,
-  contactsTitle,
+  kind = 'lease',
+  contact,
   contactsDecorSrc,
-  phoneLabel,
-  phoneDisplay,
-  phoneExt,
-  phoneHref,
-  emailLabel,
-  email,
-  emailHref,
   tradeProfiles,
 } = defineProps<{
   title: string
   privacyHref: string
-  presentationLabel: string
-  presentationHref: string
-  presentationNote: string
-  contactsTitle: string
+  /** Блок `form`: какая вкладка открыта первой. */
+  kind?: PageFormBlock['kind']
+  /** Блок `contact_card`: без карточки форма занимает всю ширину. */
+  contact: PageContactCardBlock | null
   contactsDecorSrc: string
-  phoneLabel: string
-  phoneDisplay: string
-  phoneExt: string
-  phoneHref: string
-  emailLabel: string
-  email: string
-  emailHref: string
   tradeProfiles: TenantsTradeProfile[]
 }>()
+
+/** Подписи контактов — текст макета: в API их нет. */
+const CONTACT_LABELS = { phone: 'Телефон', email: 'Почта' } as const
 
 const requiredError = 'Обязательное поле'
 const emailFormatError = 'Некорректный email'
@@ -73,7 +61,7 @@ const intFormatError = 'Укажите целое число'
 const amountFormatError = 'Некорректное число'
 const areaRangeError = '«От» не может быть больше «До»'
 
-const activeTab = ref<TenantsFormTab>('lease')
+const activeTab = ref<TenantsFormTab>(kind === 'ads' ? 'ads' : 'lease')
 const form = reactive({
   fullName: '',
   position: '',
@@ -155,10 +143,6 @@ const { submitLease, submitAds } = useSubmitTenantsForm()
 const submitting = ref(false)
 
 const fileName = computed(() => attachedFile.value?.name ?? '')
-
-const presentationTo = computed(() =>
-  presentationHref && presentationHref !== '#' ? presentationHref : undefined,
-)
 
 const requiredConsentsOk = computed(
   () => consentPersonal.value && consentPolicies.value,
@@ -883,7 +867,11 @@ async function onSubmit(): Promise<void> {
         </div>
       </form>
 
-      <aside :class="$style.contacts" aria-labelledby="tenants-contacts-title">
+      <aside
+        v-if="contact"
+        :class="$style.contacts"
+        aria-labelledby="tenants-contacts-title"
+      >
         <img
           :class="$style.contactsDecor"
           :src="contactsDecorSrc"
@@ -897,49 +885,60 @@ async function onSubmit(): Promise<void> {
 
         <div :class="$style.contactsBody">
           <h3 id="tenants-contacts-title" :class="$style.contactsTitle">
-            {{ contactsTitle }}
+            {{ contact.title }}
           </h3>
 
           <ul :class="$style.contactsList">
-            <li :class="$style.contactsItem">
+            <li v-if="contact.phone" :class="$style.contactsItem">
               <div :class="$style.contactsMeta">
                 <UIcon
                   name="local:phone"
                   :class="$style.contactsIcon"
                   aria-hidden="true"
                 />
-                <span>{{ phoneLabel }}</span>
+                <span>{{ CONTACT_LABELS.phone }}</span>
               </div>
-              <a :class="$style.contactsValue" :href="phoneHref">
-                {{ phoneDisplay }}
-                <span :class="$style.contactsExt">{{ phoneExt }}</span>
-              </a>
+              <component
+                :is="contact.phoneHref ? 'a' : 'span'"
+                :class="$style.contactsValue"
+                :href="contact.phoneHref || undefined"
+              >
+                {{ contact.phone }}
+                <span v-if="contact.phoneExt" :class="$style.contactsExt">
+                  добавочные: {{ contact.phoneExt }}
+                </span>
+              </component>
             </li>
-            <li :class="$style.contactsItem">
+            <li v-if="contact.email" :class="$style.contactsItem">
               <div :class="$style.contactsMeta">
                 <UIcon
                   name="local:message"
                   :class="$style.contactsIcon"
                   aria-hidden="true"
                 />
-                <span>{{ emailLabel }}</span>
+                <span>{{ CONTACT_LABELS.email }}</span>
               </div>
-              <a :class="$style.contactsValue" :href="emailHref">
-                {{ email }}
-              </a>
+              <component
+                :is="contact.emailHref ? 'a' : 'span'"
+                :class="$style.contactsValue"
+                :href="contact.emailHref || undefined"
+              >
+                {{ contact.email }}
+              </component>
             </li>
           </ul>
         </div>
 
-        <div :class="$style.presentation">
+        <!-- Файла нет — блок презентации не выводится: кнопка без ссылки бесполезна. -->
+        <div v-if="contact.file" :class="$style.presentation">
           <p :class="$style.presentationNote">
-            {{ presentationNote }}
+            {{ contact.fileNote }}
           </p>
           <UiButton
             :class="$style.presentationBtn"
-            :to="presentationTo"
+            :to="contact.file"
           >
-            {{ presentationLabel }}
+            {{ contact.fileLabel }}
           </UiButton>
         </div>
       </aside>

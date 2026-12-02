@@ -10,6 +10,23 @@ export type PageFormBlock = {
 }
 
 /**
+ * Блок `contact_card`: контакты отдела и презентация. `phoneHref`/`emailHref` собирает маппер —
+ * экран не разбирает номер и адрес заново. Пустой `file` — файла презентации в CMS нет.
+ */
+export type PageContactCardBlock = {
+  title: string
+  phone: string
+  phoneHref: string
+  /** Добавочные номера списком, как ввёл редактор: подпись «добавочные» ставит экран. */
+  phoneExt: string
+  email: string
+  emailHref: string
+  file: string
+  fileLabel: string
+  fileNote: string
+}
+
+/**
  * Блок `map_route`. В админке: «долгота, затем широта» —
  * тот же порядок, что у Яндекс.Карт (`[lng, lat]`).
  */
@@ -232,6 +249,8 @@ export type PageData = {
   title: string
   seo: ApiSeo | null
   form: PageFormBlock | null
+  /** Блок `contact_card`: контакты отдела и презентация. */
+  contactCard: PageContactCardBlock | null
   mapRoute: PageMapRoute | null
   documents: PageDocument[]
   scheme: PageSchemeBlock | null

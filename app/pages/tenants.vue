@@ -1,10 +1,7 @@
 <script setup lang="ts">
 import {
-  tenantsAdvantageItems,
-  tenantsAdvantages,
-  tenantsApply,
-  tenantsStatItems,
-  tenantsStats,
+  tenantsContactsDecorSrc,
+  tenantsPrivacyHref,
   tenantsTradeProfiles,
 } from '~/data/tenantsPage'
 
@@ -39,24 +36,21 @@ useSeoMeta({
     />
 
     <div :class="$style.stack">
-      <div :class="$style.page">
-        <TenantsStats
-          :title="tenantsStats.title"
-          :description="tenantsStats.description"
-          :items="tenantsStatItems"
-        />
+      <div v-if="page.stats" :class="$style.page">
+        <TenantsStats v-bind="page.stats" />
       </div>
 
-      <div :class="$style.page">
-        <TenantsAdvantages
-          :title="tenantsAdvantages.title"
-          :items="tenantsAdvantageItems"
-        />
+      <div v-if="page.advantages" :class="$style.page">
+        <TenantsAdvantages v-bind="page.advantages" />
       </div>
 
-      <div :class="$style.page">
+      <div v-if="page.form" :class="$style.page">
         <TenantsApply
-          v-bind="tenantsApply"
+          :title="page.form.title"
+          :kind="page.form.kind"
+          :privacy-href="tenantsPrivacyHref"
+          :contact="page.contactCard"
+          :contacts-decor-src="tenantsContactsDecorSrc"
           :trade-profiles="tenantsTradeProfiles"
         />
       </div>
