@@ -2,6 +2,8 @@ export interface FooterNavItem {
   readonly label: string
   /** Внутренний маршрут. Без страницы — не задавать (пункт без навигации). */
   readonly to?: string
+  /** Внешний URL (открывается в новой вкладке). */
+  readonly href?: string
 }
 
 export interface FooterSocialLink {
@@ -24,7 +26,7 @@ export const footerNavPrimary: readonly FooterNavItem[] = [
 
 export const footerNavSecondary: readonly FooterNavItem[] = [
   { label: 'Парковка', to: '/parking' },
-  { label: 'Автовокзал' },
+  { label: 'Автовокзал', href: 'https://mosmetro.ru/payment/buses' },
   { label: 'Вакансии', to: '/vacancies' },
   { label: 'Контакты', to: '/contacts' },
   { label: 'Правила', to: '/rules' },

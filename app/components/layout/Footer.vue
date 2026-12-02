@@ -60,8 +60,23 @@ watch([email, consent], () => {
   newsletterStatus.value = 'idle'
 })
 
-function navBind(to: FooterNavItem['to']) {
-  return to ? { to } : {}
+function navTag(item: FooterNavItem) {
+  if (item.href) return 'a'
+  if (item.to) return NuxtLink
+
+  return 'span'
+}
+
+function navBind(item: FooterNavItem) {
+  if (item.href) {
+    return {
+      href: item.href,
+      rel: 'noopener noreferrer',
+      target: '_blank',
+    }
+  }
+
+  return item.to ? { to: item.to } : {}
 }
 
 /**
@@ -140,9 +155,9 @@ async function onNewsletterSubmit(): Promise<void> {
           <ul :class="$style.navList">
             <li v-for="item in footerNavPrimary" :key="item.label">
               <component
-                :is="item.to ? NuxtLink : 'span'"
+                :is="navTag(item)"
                 :class="$style.navLink"
-                v-bind="navBind(item.to)"
+                v-bind="navBind(item)"
               >
                 {{ item.label }}
               </component>
@@ -154,9 +169,9 @@ async function onNewsletterSubmit(): Promise<void> {
           <ul :class="$style.navList">
             <li v-for="item in footerNavSecondary" :key="item.label">
               <component
-                :is="item.to ? NuxtLink : 'span'"
+                :is="navTag(item)"
                 :class="$style.navLink"
-                v-bind="navBind(item.to)"
+                v-bind="navBind(item)"
               >
                 {{ item.label }}
               </component>
