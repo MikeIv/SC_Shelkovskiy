@@ -19,7 +19,7 @@ describe('mapEventsList', () => {
       meta: { current_page: 1, last_page: 2, per_page: 12, total: 13 },
     })
 
-    expect(list.items).toHaveLength(1)
+    expect(list.items).toHaveLength(2)
     expect(list.items[0]).toMatchObject({
       id: 'concert',
       dateStart: { day: '29', month: 'сентября' },
@@ -31,10 +31,20 @@ describe('mapEventsList', () => {
     expect(list.meta).toEqual({ current_page: 1, last_page: 2, per_page: 12, total: 13 })
   })
 
-  it('без даты начала карточка не выводится, без meta пагинации нет', () => {
+  it('без даты начала карточка выводится без дат: начало необязательно', () => {
+    const list = mapEventsList({ data: [{ ...event, starts_at: null, ends_at: null }] })
+
+    expect(list.items).toHaveLength(1)
+    expect(list.items[0]).toMatchObject({ id: 'concert', title: 'Концерт в атриуме' })
+    expect(list.items[0]?.dateStart).toBeUndefined()
+    expect(list.items[0]?.dateEnd).toBeUndefined()
+  })
+
+  it('невалидную дату не показывает, но карточку не теряет; без meta пагинации нет', () => {
     const list = mapEventsList({ data: [{ ...event, starts_at: '29.09.2026' }] })
 
-    expect(list.items).toEqual([])
+    expect(list.items).toHaveLength(1)
+    expect(list.items[0]?.dateStart).toBeUndefined()
     expect(list.meta).toBeNull()
   })
 
@@ -85,8 +95,19 @@ describe('mapEventDetail', () => {
     expect(item?.bodyHtml).toBeUndefined()
   })
 
-  it('без starts_at детальная не маппится', () => {
-    expect(mapEventDetail({ ...event, starts_at: null })).toBeUndefined()
+  it('без starts_at детальная собирается без блока «Когда»', () => {
+    const item = mapEventDetail({ ...event, starts_at: null, ends_at: null, time: '19:00' })
+
+    expect(item).toMatchObject({ title: 'Концерт в атриуме' })
+    expect(item?.when).toBeUndefined()
     expect(mapEventDetail(null)).toBeUndefined()
+  })
+
+  it('без starts_at конец мероприятия «Когда» не заменяет', () => {
+    const item = mapEventDetail({ ...event, starts_at: null })
+
+    expect(item?.when).toBeUndefined()
+    expect(item?.dateStart).toBeUndefined()
+    expect(item?.dateEnd).toEqual({ day: '2', month: 'октября' })
   })
 })

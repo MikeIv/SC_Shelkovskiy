@@ -10,7 +10,11 @@ export type EventAfishaItem = {
   id: string
   imageSrc: string
   imageAlt: string
-  dateStart: EventAfishaDate
+  /**
+   * Начало мероприятия. У многодневных мероприятий и подборок его нет: даты в карточке
+   * не выводим, блок «Когда» на детали — тоже.
+   */
+  dateStart?: EventAfishaDate
   dateEnd?: EventAfishaDate
   tagLabel: string
   title: string
@@ -38,7 +42,8 @@ export type EventDetailItem = EventAfishaItem & {
   publishedAt?: string
   /** Та же дата в ISO — для `<time datetime>`, роботов и скринридеров. */
   publishedAtIso?: string
-  when: string
+  /** «Когда» на детали: только при известной дате начала, иначе блока нет. */
+  when?: string
   location?: string
   paragraphs: string[]
   program?: EventProgramItem[]

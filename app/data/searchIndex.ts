@@ -62,7 +62,7 @@ export const searchMockHits: SearchHit[] = [
     id: `events-${item.id}`,
     sectionId: 'events' as const,
     title: item.title,
-    meta: `${item.dateStart.day} ${item.dateStart.month}`,
+    meta: item.dateStart ? `${item.dateStart.day} ${item.dateStart.month}` : '',
     to: item.to ?? getEventDetailPath(item.id),
   })),
   ...awardsItems.map((item) => ({

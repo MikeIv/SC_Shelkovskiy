@@ -18,7 +18,7 @@ const cardImage = computed(() => mediaSrc(props.item.imageSrc, 960))
     :to="linkTarget"
     :class="$style.root"
   >
-    <div :class="$style.dates">
+    <div v-if="item.dateStart" :class="$style.dates">
       <p :class="$style.date">
         <span :class="$style.day">{{ item.dateStart.day }}</span>
         <span :class="$style.month">{{ item.dateStart.month }}</span>

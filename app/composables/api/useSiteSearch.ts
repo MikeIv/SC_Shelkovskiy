@@ -99,7 +99,7 @@ export function useSiteSearch() {
       id: `events-${item.id}`,
       sectionId: 'events',
       title: item.title,
-      meta: `${item.dateStart.day} ${item.dateStart.month}`,
+      meta: item.dateStart ? `${item.dateStart.day} ${item.dateStart.month}` : '',
       to: item.to ?? getEventDetailPath(item.id),
     }))
   }

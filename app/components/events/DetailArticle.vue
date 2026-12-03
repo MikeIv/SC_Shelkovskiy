@@ -47,9 +47,9 @@ const registerPopup = computed<EventRegisterPopup>(() => {
 
     <div :class="$style.layout">
       <div :class="$style.content">
-        <div :class="$style.metaCard">
-          <div :class="$style.metaFields">
-            <div :class="$style.metaField">
+        <div v-if="item.when || item.location || item.register" :class="$style.metaCard">
+          <div v-if="item.when || item.location" :class="$style.metaFields">
+            <div v-if="item.when" :class="$style.metaField">
               <p :class="$style.metaLabel">Когда</p>
               <p :class="$style.metaValue">{{ item.when }}</p>
             </div>

@@ -72,6 +72,35 @@ describe('EventsDetailArticle — попап регистрации', () => {
   })
 })
 
+describe('EventsDetailArticle — блок «Когда»', () => {
+  it('с датой начала выводит подпись и значение', async () => {
+    const wrapper = await mountSuspended(EventsDetailArticle, { props: { item } })
+
+    expect(wrapper.text()).toContain('Когда')
+    expect(wrapper.text()).toContain('29 сентября')
+  })
+
+  it('без даты начала блока «Когда» нет, а карточка «Где» остаётся', async () => {
+    const wrapper = await mountSuspended(EventsDetailArticle, {
+      props: { item: { ...item, when: undefined, location: '0 этаж' } },
+    })
+
+    expect(wrapper.text()).not.toContain('Когда')
+    expect(wrapper.text()).toContain('Где')
+    expect(wrapper.text()).toContain('0 этаж')
+  })
+
+  it('без даты, места и регистрации служебная карточка не выводится', async () => {
+    const wrapper = await mountSuspended(EventsDetailArticle, {
+      props: { item: { ...item, when: undefined, location: undefined, register: false } },
+    })
+
+    expect(wrapper.text()).not.toContain('Когда')
+    expect(wrapper.text()).not.toContain('Где')
+    expect(wrapper.text()).not.toContain('Зарегистрироваться')
+  })
+})
+
 describe('EventsDetailArticle — текст мероприятия', () => {
   it('выводит абзацы мока, когда HTML из CMS нет', async () => {
     const wrapper = await mountSuspended(EventsDetailArticle, {

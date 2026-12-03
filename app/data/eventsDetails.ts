@@ -16,7 +16,11 @@ export const eventsRegisterPopup = {
   imageAlt: 'Подписывайся на MAX',
 } as const satisfies EventRegisterPopup
 
-function formatEventWhen(start: EventAfishaDate, end?: EventAfishaDate): string {
+function formatEventWhen(start?: EventAfishaDate, end?: EventAfishaDate): string | undefined {
+  if (!start) {
+    return undefined
+  }
+
   if (!end) {
     return `${start.day} ${start.month}`
   }
@@ -57,10 +61,12 @@ function buildFallbackDetail(
   card: EventAfishaItem,
   detail?: Partial<EventDetailItem>,
 ): EventDetailItem {
+  const when = detail?.when ?? formatEventWhen(card.dateStart, card.dateEnd)
+
   return {
     ...card,
     ...detail,
-    when: detail?.when ?? formatEventWhen(card.dateStart, card.dateEnd),
+    ...(when ? { when } : {}),
     paragraphs: detail?.paragraphs ?? [card.description],
   }
 }

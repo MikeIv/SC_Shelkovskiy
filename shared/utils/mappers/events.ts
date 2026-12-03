@@ -32,16 +32,19 @@ export function mapEventCards(items: readonly unknown[]): EventAfishaItem[] {
   })
 }
 
-/** Карточка афиши. Без `starts_at` карточка не выводится: дата — обязательная часть макета. */
+/**
+ * Карточка афиши. `starts_at` необязателен: у многодневных мероприятий и подборок начала нет,
+ * и карточка выводится без даты — пустой колонкой дат она не ломается.
+ */
 export function mapEventCard(item: unknown): EventAfishaItem | undefined {
   const record = asRecord(item)
   if (!record) return undefined
 
   const id = text(record.slug)
   const title = text(record.title)
-  const dateStart = mapAfishaDate(record.starts_at)
-  if (!id || !title || !dateStart) return undefined
+  if (!id || !title) return undefined
 
+  const dateStart = mapAfishaDate(record.starts_at)
   const dateEnd = mapAfishaDate(record.ends_at)
   /** Как и в карточке афиши: без ссылки из CMS ведём на нашу детальную мероприятия. */
   const to = sitePath(record.url) || getEventDetailPath(id)
@@ -50,7 +53,7 @@ export function mapEventCard(item: unknown): EventAfishaItem | undefined {
     id,
     imageSrc: text(record.image),
     imageAlt: resolveAlt(title),
-    dateStart,
+    ...(dateStart ? { dateStart } : {}),
     ...(dateEnd ? { dateEnd } : {}),
     tagLabel: text(record.tag) || EVENT_TAG_LABEL,
     title,
@@ -76,11 +79,12 @@ export function mapEventDetail(data: unknown): EventDetailItem | undefined {
   const location = text(record.location) || text(record.floor)
   const program = mapProgram(record.program)
   const bodyHtml = sanitizeApiHtml(text(record.text))
+  const when = mapWhen(record)
 
   return {
     ...card,
     ...(publishedAt ? { publishedAt, publishedAtIso } : {}),
-    when: mapWhen(record),
+    ...(when ? { when } : {}),
     ...(location ? { location } : {}),
     paragraphs: [],
     ...(program.length ? { program } : {}),
@@ -90,9 +94,14 @@ export function mapEventDetail(data: unknown): EventDetailItem | undefined {
   }
 }
 
-/** «29 сентября — 2 октября, 19:00»: даты как в моке, время добавляется, только если оно есть. */
+/**
+ * «29 сентября — 2 октября, 19:00»: даты как в моке, время добавляется, только если оно есть.
+ * Без даты начала блок «Когда» не на чем строить — пустая строка, и блок не выводится.
+ */
 function mapWhen(record: Record<string, unknown>): string {
   const start = formatApiDate(text(record.starts_at))
+  if (!start) return ''
+
   const end = formatApiDate(text(record.ends_at))
   const range = end ? `${start} — ${end}` : start
   const time = formatApiTime(text(record.time))
