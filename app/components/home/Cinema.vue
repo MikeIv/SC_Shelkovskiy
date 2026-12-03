@@ -3,12 +3,9 @@ import type { HomeCinemaFilm } from '#shared/types/home'
 
 const {
   items,
-  placeId = null,
   isDemo = false,
 } = defineProps<{
   items: HomeCinemaFilm[]
-  /** id площадки Афиши — фильтр расписания в виджете («Смотреть все»). */
-  placeId?: string | null
   /** Раздел подставлен из мока — ярлык «Демо-данные». */
   isDemo?: boolean
 }>()
@@ -32,18 +29,6 @@ const widgetFailed = ref(false)
 const showWidget = computed(
   () => !widgetFailed.value && (isDemo || items.length === 0),
 )
-
-const { openPlaceSchedule } = useAfishaWidget()
-
-/**
- * «Смотреть все» открывает модальное расписание кинотеатра из виджета Афиши — те же фильмы
- * и сеансы, что в карточках. SDK не поднялся — уводим в общий каталог развлечений.
- */
-async function onShowAll() {
-  const opened = await openPlaceSchedule(placeId)
-
-  if (!opened) await navigateTo('/entertainment')
-}
 </script>
 
 <template>
@@ -73,7 +58,7 @@ async function onShowAll() {
         </div>
       </div>
 
-      <HomeCinemaWidget
+      <CinemaWidget
         v-if="showWidget"
         :class="$style.widget"
         @failed="widgetFailed = true"
@@ -104,7 +89,7 @@ async function onShowAll() {
         </ul>
       </div>
 
-      <UiButton v-if="!showWidget" type="button" @click="onShowAll">Смотреть все</UiButton>
+      <UiButton v-if="!showWidget" to="/cinema">Смотреть все</UiButton>
     </div>
   </section>
 </template>

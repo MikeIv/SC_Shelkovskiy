@@ -8,6 +8,7 @@ import { homeCinemaItems } from '~/data/homeCinemaItems'
  *
  * Виджет поднимается только на клиенте и грузит SDK по сети, поэтому здесь проверяем
  * выбор ветки: с данными — лента карточек, без данных — контейнер виджета со скелетоном.
+ * Сеансы и цены на витрине не выводятся: расписание — задача отдельной страницы «Кино».
  */
 
 describe('HomeCinema', () => {
@@ -22,7 +23,7 @@ describe('HomeCinema', () => {
     expect(wrapper.find('[aria-hidden="true"]').exists()).toBe(true)
     /** Ярлык «Демо-данные» — только у карточек-заглушек, у виджета данные настоящие. */
     expect(wrapper.text()).not.toContain('Демо-данные')
-    /** В виджете все сеансы уже есть, отдельная ссылка вела бы в общий каталог. */
+    /** Виджет сам показывает все сеансы — отдельная ссылка «Смотреть все» не нужна. */
     expect(wrapper.text()).not.toContain('Смотреть все')
   })
 
@@ -41,21 +42,23 @@ describe('HomeCinema', () => {
 
     expect(wrapper.findAll('article')).toHaveLength(homeCinemaItems.length)
     expect(wrapper.text()).not.toContain('Демо-данные')
-    expect(wrapper.text()).toContain('Смотреть все')
+
+    /** «Смотреть все» ведёт на страницу раздела, а не открывает виджет Афиши. */
+    const showAll = wrapper.find('a[href="/cinema"]')
+    expect(showAll.exists()).toBe(true)
+    expect(showAll.text()).toContain('Смотреть все')
   })
 
-  it('карточка по новому макету: без кнопки покупки, цены и времени сеанса', async () => {
+  it('карточка по макету: без сеансов, цены и кнопки покупки', async () => {
     const [mock] = homeCinemaItems
+
     const wrapper = await mountSuspended(HomeCinema, {
-      props: {
-        items: [{ ...mock!, sessionTime: '22:45', priceFrom: 610, onSale: true }],
-      },
+      props: { items: [{ ...mock!, sessions: ['22:45'] }] },
     })
 
-    expect(wrapper.text()).not.toContain('Купить билет')
-    expect(wrapper.text()).not.toContain('Билеты скоро')
     expect(wrapper.text()).not.toContain('22:45')
     expect(wrapper.text()).not.toContain('₽')
+    expect(wrapper.text()).not.toContain('Купить билет')
     expect(wrapper.find('article button').exists()).toBe(false)
   })
 })
