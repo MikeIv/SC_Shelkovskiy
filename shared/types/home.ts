@@ -75,6 +75,10 @@ export type HomeShopCategory = {
   leftImageCrop?: HomeShopCategoryImageCrop
 }
 
+/**
+ * Карточка раздела «Кино». Витрина показывает только карточку фильма: цены, кнопки покупки
+ * и ссылки на Афишу бэкенд отдаёт, но в карточку они не попадают.
+ */
 export type HomeCinemaFilm = {
   id: string
   title: string
@@ -82,16 +86,11 @@ export type HomeCinemaFilm = {
   posterSrc: string
   posterAlt: string
   ageRating?: string
-  /** URL билетного сервиса; `#` — заглушка до интеграции */
-  ticketUrl?: string
-  /** id произведения в Афише — по нему открывается её виджет покупки */
-  creationId?: string
-  /** Продажа билетов открыта; в карточке нового макета не используется — поля про кассу и сеанс остались в контракте API */
-  onSale?: boolean
-  /** Время ближайшего сеанса `22:00` по Москве */
-  sessionTime?: string
-  /** Минимальная цена билета на ближайшие сеансы, ₽ */
-  priceFrom?: number
+  /**
+   * Все сеансы киносуток по Москве, `["17:35", "18:00"]`. Сеансы после полуночи
+   * до 05:59 бэкенд относит к предыдущему дню — своего пересчёта не делаем.
+   */
+  sessions?: string[]
 }
 
 export type HomeGalleryAlbum = {

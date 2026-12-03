@@ -3,11 +3,10 @@ import type { CinemaListData } from '#shared/types/cinema'
 import { parseCinemaResponse } from '#shared/utils/mappers/cinema'
 
 /**
- * Ответ Laravel `GET /cinema` → карточки раздела «Кино».
+ * Ответ Laravel `GET /cinema` → карточки и расписание раздела «Кино».
  *
- * Бэкенд отдаёт готовые поля карточки, поэтому маппер проверяет только форму и допустимость
- * значений: без обязательных полей карточка не выводится, а служебные (возраст, сеанс, цена)
- * не попадают в неё из мусора.
+ * Витрина показывает только расписание, поэтому в карточку попадают `sessions`, а цена,
+ * продажа и ссылка на Афишу из ответа — нет. Без обязательных полей карточка не выводится.
  */
 
 function film(overrides: Record<string, unknown> = {}): Record<string, unknown> {
@@ -23,6 +22,7 @@ function film(overrides: Record<string, unknown> = {}): Record<string, unknown> 
     ticketUrl: 'https://www.afisha.ru/movie/28309',
     sessionTime: '22:00',
     priceFrom: 670,
+    sessions: ['18:00', '18:30', '21:15'],
     ...overrides,
   }
 }
@@ -32,7 +32,7 @@ function response(items: unknown, extra: Record<string, unknown> = {}): unknown 
 }
 
 describe('parseCinemaResponse', () => {
-  it('отдаёт карточку с постером, жанрами, возрастом, сеансом и ценой', () => {
+  it('отдаёт карточку с постером, жанрами, возрастом и сеансами дня', () => {
     expect(parseCinemaResponse(response([film()]))).toEqual<CinemaListData>({
       cityId: '2',
       placeId: '125570',
@@ -43,15 +43,22 @@ describe('parseCinemaResponse', () => {
           genres: 'Триллер, Фэнтези, Фильмы',
           posterSrc: 'https://schelkovsky-backend-main.grandfs-develop.ru/storage/cinema/28309.jpg',
           posterAlt: 'Постер фильма «Сумерки. Сага. Новолуние»',
-          creationId: '28309',
-          onSale: true,
           ageRating: '18+',
-          ticketUrl: 'https://www.afisha.ru/movie/28309',
-          sessionTime: '22:00',
-          priceFrom: 670,
+          sessions: ['18:00', '18:30', '21:15'],
         },
       ],
+      days: [],
     })
+  })
+
+  it('не переносит в карточку цену, продажу, ссылку и ближайший сеанс', () => {
+    const [item] = parseCinemaResponse(response([film()])).items
+
+    expect(item).not.toHaveProperty('priceFrom')
+    expect(item).not.toHaveProperty('ticketUrl')
+    expect(item).not.toHaveProperty('creationId')
+    expect(item).not.toHaveProperty('onSale')
+    expect(item).not.toHaveProperty('sessionTime')
   })
 
   it('без id, названия или постера карточку не выводит', () => {
@@ -67,37 +74,31 @@ describe('parseCinemaResponse', () => {
     expect(parseCinemaResponse(response(broken)).items).toEqual([])
   })
 
-  it('недопустимые служебные поля отбрасывает, а цену строкой приводит к числу', () => {
+  it('недопустимый возраст отбрасывает, а мусор в сеансах — нет', () => {
     const [item] = parseCinemaResponse(
       response([
         film({
           ageRating: '21+',
-          sessionTime: '7:05',
-          ticketUrl: 'http://www.afisha.ru/movie/28309',
-          priceFrom: '590',
-          onSale: 'true',
+          sessions: ['7:05', '18:00', ' 19:10 ', '18:00', null],
         }),
-        film({ id: 'second', priceFrom: 0 }),
       ]),
     ).items
 
-    expect(item).toMatchObject({ priceFrom: 590 })
     expect(item?.ageRating).toBeUndefined()
-    expect(item?.sessionTime).toBeUndefined()
-    expect(item?.ticketUrl).toBeUndefined()
-    expect(item?.onSale).toBeUndefined()
+    expect(item?.sessions).toEqual(['18:00', '19:10'])
   })
 
-  it('без жанров и подписи постера подставляет текст по умолчанию', () => {
+  it('без жанров, подписи постера и сеансов подставляет только текст по умолчанию', () => {
     const [item] = parseCinemaResponse(
-      response([film({ title: 'Холоп 3', genres: ' ', posterAlt: '' })]),
+      response([film({ title: 'Холоп 3', genres: ' ', posterAlt: '', sessions: [] })]),
     ).items
 
     expect(item?.genres).toBe('Фильм')
     expect(item?.posterAlt).toBe('Постер фильма «Холоп 3»')
+    expect(item?.sessions).toBeUndefined()
   })
 
-  it('обрезает ленту до десяти фильмов', () => {
+  it('обрезает ленту дня до десяти фильмов', () => {
     const entries = Array.from({ length: 12 }, (_, index) =>
       film({ id: String(index), title: `Фильм ${index}` }),
     )
@@ -105,19 +106,39 @@ describe('parseCinemaResponse', () => {
     expect(parseCinemaResponse(response(entries)).items).toHaveLength(10)
   })
 
-  it('числовые id и цена становятся строкой и целым числом', () => {
-    const [item] = parseCinemaResponse(
-      response([film({ id: 28_309, creationId: 28_309, priceFrom: 669.6 })]),
-    ).items
+  it('числовой id становится строкой', () => {
+    const [item] = parseCinemaResponse(response([film({ id: 28_309 })])).items
 
-    expect(item).toMatchObject({ id: '28309', creationId: '28309', priceFrom: 670 })
+    expect(item?.id).toBe('28309')
   })
 
-  it('без города и площадки отдаёт null — виджет покупки не соберётся', () => {
+  it('дни расписания сохраняют порядок API, пустые и битые — пропускает', () => {
+    const days = [
+      { date: '2026-12-03', items: [film({ id: 'today' }), film({ id: 'today-second' })] },
+      { date: '2026-13-40', items: [film({ id: 'broken-date' })] },
+      { date: '2026-12-04', items: [] },
+      { date: '2026-12-05', items: [film({ id: 'next' })] },
+      'мусор',
+    ]
+
+    const mapped = parseCinemaResponse(response([], { days })).days
+
+    expect(mapped.map((day) => day.date)).toEqual(['2026-12-03', '2026-12-05'])
+    expect(mapped[0]?.items.map((item) => item.id)).toEqual(['today', 'today-second'])
+  })
+
+  it('без города и площадки отдаёт null — виджет расписания не соберётся', () => {
     const data = parseCinemaResponse(response([], { cityId: null, placeId: '' }))
 
     expect(data.cityId).toBeNull()
     expect(data.placeId).toBeNull()
+  })
+
+  it('без `days` отдаёт пустой список дней, а не ошибку', () => {
+    const data = parseCinemaResponse(response([film()], { days: null }))
+
+    expect(data.days).toEqual([])
+    expect(data.items).toHaveLength(1)
   })
 
   it('без списка фильмов или конверта — ошибка контракта, а не пустая лента', () => {

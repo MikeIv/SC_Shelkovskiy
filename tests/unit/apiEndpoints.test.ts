@@ -171,26 +171,28 @@ const vacanciesDto = {
   ],
 }
 
-/** Ответ Laravel `GET /cinema`: карточки раздела «Кино» на главной. */
+/** Ответ Laravel `GET /cinema`: карточки и расписание по дням для раздела «Кино» на главной. */
+const cinemaFilmDto = {
+  id: '28309',
+  title: 'Сумерки. Сага. Новолуние',
+  genres: 'Триллер, Фэнтези, Фильмы',
+  posterSrc: 'https://schelkovsky-backend-main.grandfs-develop.ru/storage/cinema/28309.jpg',
+  posterAlt: 'Постер фильма «Сумерки. Сага. Новолуние»',
+  ageRating: '18+',
+  creationId: '28309',
+  onSale: true,
+  ticketUrl: 'https://www.afisha.ru/movie/28309',
+  sessionTime: '22:00',
+  priceFrom: 670,
+  sessions: ['18:00', '21:15'],
+}
+
 const cinemaDto = {
   data: {
     cityId: '2',
     placeId: '125570',
-    items: [
-      {
-        id: '28309',
-        title: 'Сумерки. Сага. Новолуние',
-        genres: 'Триллер, Фэнтези, Фильмы',
-        posterSrc: 'https://schelkovsky-backend-main.grandfs-develop.ru/storage/cinema/28309.jpg',
-        posterAlt: 'Постер фильма «Сумерки. Сага. Новолуние»',
-        ageRating: '18+',
-        creationId: '28309',
-        onSale: true,
-        ticketUrl: 'https://www.afisha.ru/movie/28309',
-        sessionTime: '22:00',
-        priceFrom: 670,
-      },
-    ],
+    items: [cinemaFilmDto],
+    days: [{ date: '2026-12-03', items: [cinemaFilmDto] }],
   },
 }
 
@@ -344,7 +346,7 @@ describe('контракты ручек: загрузка и форма отве
     expect(awards.map((item) => item.id)).toEqual(['cre'])
   })
 
-  it('кино: карточки приходят UI-полями вместе с id площадки', async () => {
+  it('кино: карточки приходят UI-полями вместе с id площадки и днями расписания', async () => {
     const { request, calls } = fakeRequest(() => cinemaDto)
 
     const data = await cinemaEndpoint.load(request, {})
@@ -352,6 +354,8 @@ describe('контракты ручек: загрузка и форма отве
     expect(calls[0]).toEqual({ path: '/cinema', query: undefined })
     expect(data).toMatchObject({ cityId: '2', placeId: '125570' })
     expect(data.items.map((item) => item.id)).toEqual(['28309'])
+    expect(data.items[0]?.sessions).toEqual(['18:00', '21:15'])
+    expect(data.days.map((day) => day.date)).toEqual(['2026-12-03'])
   })
 
   it('лента: детальная догружает связанные записи своего типа', async () => {

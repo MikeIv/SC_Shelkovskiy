@@ -1,18 +1,19 @@
 import { invalidPayload } from '#shared/api/errors'
-import type { CinemaListData } from '#shared/types/cinema'
+import type { CinemaDay, CinemaListData } from '#shared/types/cinema'
 import type { HomeCinemaFilm } from '#shared/types/home'
 import { asRecord, text } from '#shared/utils/apiRecord'
+import { parseApiDate } from '#shared/utils/formatApiDate'
 
 /**
- * Ответ Laravel `GET /cinema` → карточки раздела «Кино» на главной.
+ * Ответ Laravel `GET /cinema` → карточки фильмов и расписание раздела «Кино».
  *
- * Данные для карточек готовит бэкенд: расписание кинотеатра приходит уже разобранным
- * (см. `CinemaListData`). Здесь остаётся проверка формы и приведение значений — без названия,
- * id или постера карточка не выводится, а служебные поля (возраст, сеанс, цена, продажа)
- * попадают в неё только в допустимом виде.
+ * Карточка витрины — постер, название, жанры и возраст. `sessions` и `days` мапятся для
+ * страницы «Кино» (её наполнение — отдельная задача). Цену, продажу и ссылку на Афишу
+ * бэкенд по-прежнему отдаёт, но в карточку они не попадают; без названия, id или постера
+ * карточка не выводится.
  */
 
-/** Сколько фильмов показывает лента на главной: весь прокат смотрит «Смотреть все». */
+/** Сколько фильмов выводит лента: весь прокат — на странице «Кино». */
 const MAX_ITEMS = 10
 
 /** Подпись жанров, если бэкенд их не прислал. */
@@ -21,7 +22,7 @@ const FALLBACK_GENRES = 'Фильм'
 /** Возрастные ограничения из макета: остальные значения в тег не выводим. */
 const AGE_RATINGS = new Set(['0+', '6+', '12+', '16+', '18+'])
 
-/** Время ближайшего сеанса `22:00` по Москве — уже в нужном формате. */
+/** Время сеанса `22:00` по Москве — уже в нужном формате. */
 const SESSION_TIME = /^([01]\d|2[0-3]):[0-5]\d$/
 
 /** Абсолютный адрес постера: относительный путь на статике вёл бы на домен фронта. */
@@ -36,8 +37,30 @@ export function parseCinemaResponse(payload: unknown): CinemaListData {
   return {
     cityId: optionalIdentifier(data.cityId),
     placeId: optionalIdentifier(data.placeId),
-    items: entries.flatMap(mapFilm).slice(0, MAX_ITEMS),
+    items: mapFilms(entries),
+    days: mapDays(data.days),
   }
+}
+
+/** Дни расписания: дата без часов — единственное, что проверяем у дня. Пустой день не выводим. */
+function mapDays(value: unknown): CinemaDay[] {
+  if (!Array.isArray(value)) return []
+
+  return value.flatMap((entry) => {
+    const record = asRecord(entry)
+    const date = text(record?.date)
+    if (!record || !parseApiDate(date)) return []
+
+    const items = mapFilms(record.items)
+
+    return items.length ? [{ date, items }] : []
+  })
+}
+
+function mapFilms(value: unknown): HomeCinemaFilm[] {
+  if (!Array.isArray(value)) return []
+
+  return value.flatMap(mapFilm).slice(0, MAX_ITEMS)
 }
 
 function mapFilm(entry: unknown): HomeCinemaFilm[] {
@@ -49,11 +72,8 @@ function mapFilm(entry: unknown): HomeCinemaFilm[] {
   const posterSrc = posterUrl(record.posterSrc)
   if (!id || !title || !posterSrc) return []
 
-  const creationId = identifier(record.creationId)
   const ageRating = ageLabel(record.ageRating)
-  const ticketUrl = ticketLink(record.ticketUrl)
-  const sessionTime = sessionLabel(record.sessionTime)
-  const price = priceFrom(record.priceFrom)
+  const sessions = sessionTimes(record.sessions)
 
   return [
     {
@@ -62,12 +82,8 @@ function mapFilm(entry: unknown): HomeCinemaFilm[] {
       genres: text(record.genres) || FALLBACK_GENRES,
       posterSrc,
       posterAlt: text(record.posterAlt) || `Постер фильма «${title}»`,
-      ...(creationId ? { creationId } : {}),
-      ...(record.onSale === true ? { onSale: true } : {}),
       ...(ageRating ? { ageRating } : {}),
-      ...(ticketUrl ? { ticketUrl } : {}),
-      ...(sessionTime ? { sessionTime } : {}),
-      ...(price !== undefined ? { priceFrom: price } : {}),
+      ...(sessions.length ? { sessions } : {}),
     },
   ]
 }
@@ -95,20 +111,15 @@ function ageLabel(value: unknown): string {
   return AGE_RATINGS.has(label) ? label : ''
 }
 
-function ticketLink(value: unknown): string {
-  const url = text(value)
+/** Сеансы дня `["17:35", "18:00"]`: мусор и повторы отбрасываем, порядок бэкенда сохраняем. */
+function sessionTimes(value: unknown): string[] {
+  if (!Array.isArray(value)) return []
 
-  return url.startsWith('https://') ? url : ''
-}
+  const times = value.flatMap((item) => {
+    const time = text(item)
 
-function sessionLabel(value: unknown): string {
-  const time = text(value)
+    return SESSION_TIME.test(time) ? [time] : []
+  })
 
-  return SESSION_TIME.test(time) ? time : ''
-}
-
-function priceFrom(value: unknown): number | undefined {
-  const price = typeof value === 'number' ? value : Number(text(value))
-
-  return Number.isFinite(price) && price > 0 ? Math.round(price) : undefined
+  return [...new Set(times)]
 }
