@@ -5,3 +5,6 @@ export type MapPlace = {
   /** Координаты [долгота, широта] — формат JS API Яндекс.Карт 3.0. */
   coordinates: [number, number]
 }
+
+/** Способ проезда — параметр `rtt` ссылки на маршрут в Яндекс.Картах. */
+export type YandexRouteMode = 'auto' | 'mt' | 'pd'

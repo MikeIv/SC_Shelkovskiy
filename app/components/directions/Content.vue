@@ -3,6 +3,7 @@ import type {
   DirectionsMode,
   DirectionsPageContent,
 } from '#shared/types/directions'
+import { getYandexRouteHref } from '#shared/utils/yandexRouteHref'
 
 const props = defineProps<{
   content: DirectionsPageContent
@@ -15,10 +16,9 @@ const activeTab = computed(() => {
   return tabs.find((tab) => tab.id === activeMode.value) ?? tabs[0]!
 })
 
-const routeHref = computed(() => {
-  const [lng, lat] = props.content.place.coordinates
-  return `https://yandex.ru/maps/?rtext=~${lat},${lng}&rtt=${activeTab.value.yandexRtt}`
-})
+const routeHref = computed(() =>
+  getYandexRouteHref(props.content.place, activeTab.value.yandexRtt),
+)
 </script>
 
 <template>
