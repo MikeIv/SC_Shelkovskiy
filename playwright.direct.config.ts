@@ -18,6 +18,12 @@ export default defineConfig({
   testDir: './tests/e2e/direct',
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
+  /**
+   * Dev-сервер компилирует маршрут на первом запросе, а навигация ждёт `load` вместе
+   * с клиентскими модулями. На раннере CI это дольше дефолтных 30 с, поэтому таймаут
+   * теста (он же таймаут `page.goto`) в CI выше локального.
+   */
+  timeout: process.env.CI ? 120_000 : 30_000,
   retries: process.env.CI ? 1 : 0,
   workers: process.env.CI ? 1 : undefined,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : [['list']],
