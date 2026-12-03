@@ -196,6 +196,9 @@ function reportCurated(floorId, result) {
   if (details.missedMarks.length) {
     lines.push(`  фигура НЕ НАЙДЕНА для: ${details.missedMarks.join(', ')}`)
   }
+  if (details.takenMarks.length) {
+    lines.push(`  фигура уже занята автосопоставлением: ${details.takenMarks.join(', ')}`)
+  }
 
   console.log(lines.join('\n'))
 }
@@ -263,7 +266,13 @@ for (const [floorId, sourceFile] of Object.entries(SOURCE_FILES)) {
     podiums: MANUAL_PODIUMS[floorId] ?? [],
   })
   const curated = marks.length
-    ? buildCuratedSchemeUnits(markup, { floorId, marks, idOffset: result.units.length })
+    ? buildCuratedSchemeUnits(markup, {
+        floorId,
+        marks,
+        idOffset: result.units.length,
+        // Метка на фигуре, которую уже забрало автосопоставление, дала бы двойника.
+        takenPaths: result.units.map((unit) => unit.path),
+      })
     : null
 
   floors[floorId] = curated ? [...result.units, ...curated.units] : result.units

@@ -214,6 +214,25 @@ describe('buildCuratedSchemeUnits', () => {
     expect(units).toEqual([])
     expect(report.missedMarks).toEqual(['КАРУСЕЛЬ'])
   })
+
+  it('пропускает метку на фигуре, которую уже заняло автосопоставление', () => {
+    const markup = schemeWithSpans('<tspan x="0" y="0">ZARA</tspan>')
+    const auto = buildSchemeUnits(markup, { floorId: '1' })
+
+    expect(auto.units.map((unit) => unit.name)).toEqual(['ZARA'])
+
+    const { units, report } = buildCuratedSchemeUnits(markup, {
+      floorId: '1',
+      idOffset: auto.units.length,
+      // Точка — в том же квадрате 100×100, что забрала подпись ZARA.
+      marks: [{ label: 'ZARA', at: [50, 50] }],
+      takenPaths: auto.units.map((unit) => unit.path),
+    })
+
+    expect(units).toEqual([])
+    expect(report.takenMarks).toEqual(['ZARA'])
+    expect(report.appliedMarks).toEqual([])
+  })
 })
 
 describe('normalizeSchemeLabel', () => {

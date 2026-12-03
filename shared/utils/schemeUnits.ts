@@ -107,6 +107,12 @@ export type BuildCuratedSchemeUnitsOptions = {
   marks: readonly SchemeUnitMark[]
   /** Смещение нумерации id — когда на этаже уже есть автосопоставленные помещения. */
   idOffset?: number
+  /**
+   * Контуры помещений автосопоставления: такая фигура уже занята, и метка не
+   * должна создать её двойника. Сравнение по `path` — индексы фигур в двух
+   * проходах разные (группа помещений против всего документа).
+   */
+  takenPaths?: readonly string[]
 }
 
 export type BuildCuratedSchemeUnitsResult = {
@@ -116,6 +122,8 @@ export type BuildCuratedSchemeUnitsResult = {
     shapeCount: number
     appliedMarks: string[]
     missedMarks: string[]
+    /** Метки, чья фигура уже занята автосопоставлением: пропущены, чтобы не дублировать помещение. */
+    takenMarks: string[]
   }
 }
 
@@ -1059,6 +1067,8 @@ export function buildSchemeUnits(
  * Так собирают парковки — там фигуры это сотни машиномест, и автосопоставление
  * подписи с фигурой дало бы попап «13 DETAILING» на случайной стоянке. Фигура
  * берётся наименьшая из содержащих точку: зона лежит внутри общего контура этажа.
+ * Если эта фигура уже отдана автосопоставлению, метка пропускается: второй
+ * арендатор с тем же названием и контуром на схеме не нужен.
  */
 export function buildCuratedSchemeUnits(
   markup: string,
@@ -1066,10 +1076,12 @@ export function buildCuratedSchemeUnits(
 ): BuildCuratedSchemeUnitsResult {
   const styles = parseSchemeStyles(markup)
   const shapes = collectDocumentShapes(parseSchemeSvg(markup), styles)
+  const takenPaths = new Set(options.takenPaths ?? [])
   const report: BuildCuratedSchemeUnitsResult['report'] = {
     shapeCount: shapes.length,
     appliedMarks: [],
     missedMarks: [],
+    takenMarks: [],
   }
   const used = new Set<number>()
   const units: SchemeUnit[] = []
@@ -1084,6 +1096,13 @@ export function buildCuratedSchemeUnits(
 
     if (!shape) {
       report.missedMarks.push(label)
+      continue
+    }
+
+    // Фигуру-дубль проверяем до пометки `used`: иначе она выпадет из выбора
+    // следующей метки, хотя ничего не заняла.
+    if (takenPaths.has(shape.path)) {
+      report.takenMarks.push(label)
       continue
     }
 
