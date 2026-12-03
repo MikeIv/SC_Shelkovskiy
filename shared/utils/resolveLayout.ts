@@ -1,4 +1,11 @@
-import type { LayoutAppLink, LayoutCtaMax, LayoutData, LayoutDayHours } from '#shared/types/layout'
+import type {
+  LayoutAppLink,
+  LayoutCtaMax,
+  LayoutData,
+  LayoutDayHours,
+  LayoutMenuImageKey,
+  LayoutMenuImages,
+} from '#shared/types/layout'
 
 /**
  * Пустые куски ответа не затирают вёрстку: соцсети со стенда остаются,
@@ -26,7 +33,33 @@ export function resolveLayoutView(api: LayoutData, fallback: LayoutData): Layout
     socials: api.socials.length ? api.socials : fallback.socials,
     apps: mergeApps(api.apps, fallback.apps),
     ctaMax: mergeCta(api.ctaMax, fallback.ctaMax),
+    menuImages: mergeMenuImages(api.menuImages, fallback.menuImages),
   }
+}
+
+const MENU_IMAGE_KEYS: readonly LayoutMenuImageKey[] = [
+  'shops',
+  'cafes',
+  'services',
+  'entertainment',
+  'news',
+  'events',
+]
+
+/**
+ * Порядок для пункта: фото из админки → общий `default` из админки → файл фронта.
+ * Статичный `default` мока под незаполненный пункт не подставляем: один кадр на все
+ * пункты — это решение редактора, а не отсутствие данных.
+ */
+function mergeMenuImages(api: LayoutMenuImages, fallback: LayoutMenuImages): LayoutMenuImages {
+  const merged: LayoutMenuImages = { ...fallback }
+  merged.default = api.default || fallback.default
+
+  for (const key of MENU_IMAGE_KEYS) {
+    merged[key] = api[key] || api.default || fallback[key]
+  }
+
+  return merged
 }
 
 function isCompleteWeek(week: readonly LayoutDayHours[]): boolean {

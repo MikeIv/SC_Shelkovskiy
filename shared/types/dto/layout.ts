@@ -30,5 +30,18 @@ export type LayoutResponseDto = {
       description: string | null
       image: string | null
     }
+    /**
+     * Вкладка «Меню» в Настройках сайта. Поле опционально: ответ стенда без него
+     * не должен ронять весь layout на демо, поэтому маппер читает и `undefined`.
+     */
+    menu_images?: {
+      shops: string | null
+      cafes: string | null
+      services: string | null
+      entertainment: string | null
+      news: string | null
+      events: string | null
+      default: string | null
+    } | null
   }
 }

@@ -1,28 +1,23 @@
+import type { LayoutMenuImageKey } from '#shared/types/layout'
+
 export interface SiteNavItem {
   readonly label: string
   readonly to: string
 }
 
 export interface MenuNavPrimaryItem extends SiteNavItem {
-  /** Круглое фото в desktop-меню (UI-kit Menu animation). */
-  readonly imageSrc: string
+  /** Ключ кадра в `menu_images` из `GET /layout` (вкладка «Меню» в админке). */
+  readonly menuImageKey: LayoutMenuImageKey
 }
 
 export const siteNavItems = [
-  { label: 'Магазины', to: '/shops', imageSrc: '/images/layout/menu/shops.jpg' },
-  { label: 'Кафе и рестораны', to: '/cafes', imageSrc: '/images/layout/menu/cafes.jpg' },
-  { label: 'Услуги', to: '/services', imageSrc: '/images/layout/menu/services.jpg' },
-  {
-    label: 'Спорт и развлечения',
-    to: '/entertainment',
-    imageSrc: '/images/layout/menu/entertainment.jpg',
-  },
-  { label: 'Новости и акции', to: '/news', imageSrc: '/images/layout/menu/news.jpg' },
-  { label: 'Мероприятия', to: '/events', imageSrc: '/images/layout/menu/events.jpg' },
+  { label: 'Магазины', to: '/shops', menuImageKey: 'shops' },
+  { label: 'Кафе и рестораны', to: '/cafes', menuImageKey: 'cafes' },
+  { label: 'Услуги', to: '/services', menuImageKey: 'services' },
+  { label: 'Спорт и развлечения', to: '/entertainment', menuImageKey: 'entertainment' },
+  { label: 'Новости и акции', to: '/news', menuImageKey: 'news' },
+  { label: 'Мероприятия', to: '/events', menuImageKey: 'events' },
 ] as const satisfies readonly MenuNavPrimaryItem[]
-
-/** Дефолтный кадр меню до hover (и после mouseleave). */
-export const menuMediaDefaultSrc = '/images/layout/menu-mall.jpg'
 
 export const menuNavSecondary = [
   { label: 'О нас', to: '/about' },

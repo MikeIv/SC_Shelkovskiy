@@ -10,6 +10,7 @@ export const useLayoutStore = defineStore('layout', () => {
   const socials = ref(initial.socials)
   const apps = ref(initial.apps)
   const ctaMax = ref(initial.ctaMax)
+  const menuImages = ref(initial.menuImages)
   const loaded = ref(false)
   const isFallback = ref(true)
 
@@ -19,6 +20,7 @@ export const useLayoutStore = defineStore('layout', () => {
     socials.value = data.socials
     apps.value = data.apps
     ctaMax.value = data.ctaMax
+    menuImages.value = data.menuImages
     loaded.value = true
     isFallback.value = fallback
   }
@@ -29,6 +31,7 @@ export const useLayoutStore = defineStore('layout', () => {
     socials,
     apps,
     ctaMax,
+    menuImages,
     loaded,
     isFallback,
     apply,

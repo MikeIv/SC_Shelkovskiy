@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { menuMediaDefaultSrc } from '~/utils/siteNav'
+import type { LayoutMenuImageKey } from '#shared/types/layout'
 
 const DESKTOP_MQ = '(min-width: 1280px)'
+/** Кадр меню — круг до 338 px; просим у ipx двойную ширину. */
+const MENU_MEDIA_WIDTH = 676
 
 const props = defineProps<{
   open: boolean
@@ -78,7 +80,15 @@ const mobileSecondary = [
 ] as const
 
 const layout = useLayoutStore()
+const mediaSrc = useMediaSrc()
 const addressLine = computed(() => layout.contacts.address)
+
+/** Фолбэк на файлы фронта уже подставлен в `layout.menuImages` (`resolveLayoutView`). */
+const defaultMediaSrc = computed(() => mediaSrc(layout.menuImages.default, MENU_MEDIA_WIDTH))
+
+function itemMediaSrc(key: LayoutMenuImageKey) {
+  return mediaSrc(layout.menuImages[key], MENU_MEDIA_WIDTH)
+}
 
 function isDesktopViewport(): boolean {
   return window.matchMedia(DESKTOP_MQ).matches
@@ -339,7 +349,7 @@ onBeforeUnmount(() => {
           >
             <img
               :class="[$style.mediaImg, $style.mediaImgBase]"
-              :src="menuMediaDefaultSrc"
+              :src="defaultMediaSrc"
               alt=""
               width="338"
               height="350"
@@ -353,7 +363,7 @@ onBeforeUnmount(() => {
                 $style.mediaImg,
                 visiblePrimaryIndex === index && $style.mediaImgVisible,
               ]"
-              :src="item.imageSrc"
+              :src="itemMediaSrc(item.menuImageKey)"
               alt=""
               width="338"
               height="350"

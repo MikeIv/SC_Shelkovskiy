@@ -31,6 +31,15 @@ describe('useSiteLayout — данные из API', () => {
         ],
         apps: [],
         ctaMax: null,
+        menuImages: {
+          shops: '',
+          cafes: '',
+          services: '',
+          entertainment: '',
+          news: '',
+          events: '',
+          default: '',
+        },
       },
     }))
 

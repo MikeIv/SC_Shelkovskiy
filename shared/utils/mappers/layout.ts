@@ -8,6 +8,7 @@ import type {
   LayoutHourException,
   LayoutHoursRange,
   LayoutHoursTenant,
+  LayoutMenuImages,
   LayoutSocial,
 } from '#shared/types/layout'
 import { asRecord, text } from '#shared/utils/apiRecord'
@@ -53,7 +54,7 @@ const TIME_PAIRS = [
 ] as const
 
 export function mapLayout(dto: LayoutResponseDto): LayoutData {
-  const { contacts, hours, socials, apps, cta_max: ctaMax } = dto.data
+  const { contacts, hours, socials, apps, cta_max: ctaMax, menu_images: menuImages } = dto.data
 
   return {
     contacts: {
@@ -92,6 +93,7 @@ export function mapLayout(dto: LayoutResponseDto): LayoutData {
       return [link]
     }),
     ctaMax: mapCta(ctaMax),
+    menuImages: mapMenuImages(menuImages),
   }
 }
 
@@ -231,6 +233,23 @@ function mapCta(cta: LayoutResponseDto['data']['cta_max']): LayoutCtaMax | null 
     description,
     imageSrc,
     imageAlt: resolveAlt(title),
+  }
+}
+
+/**
+ * Кадры меню из вкладки «Меню» в Настройках сайта. `default` показываем, пока пункт
+ * не выбран; незаполненный пункт (`null`) остаётся пустой строкой — подстановку
+ * `default` и статики делает `resolveLayoutView`.
+ */
+function mapMenuImages(images: LayoutResponseDto['data']['menu_images']): LayoutMenuImages {
+  return {
+    shops: iconUrl(images?.shops),
+    cafes: iconUrl(images?.cafes),
+    services: iconUrl(images?.services),
+    entertainment: iconUrl(images?.entertainment),
+    news: iconUrl(images?.news),
+    events: iconUrl(images?.events),
+    default: iconUrl(images?.default),
   }
 }
 

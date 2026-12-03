@@ -61,6 +61,15 @@ const fallback: LayoutData = {
   ],
   apps: [],
   ctaMax: null,
+  menuImages: {
+    shops: '/images/layout/menu/shops.jpg',
+    cafes: '/images/layout/menu/cafes.jpg',
+    services: '/images/layout/menu/services.jpg',
+    entertainment: '/images/layout/menu/entertainment.jpg',
+    news: '/images/layout/menu/news.jpg',
+    events: '/images/layout/menu/events.jpg',
+    default: '/images/layout/menu-mall.jpg',
+  },
 }
 
 describe('mapLayout', () => {
@@ -278,6 +287,46 @@ describe('mapLayout', () => {
       },
     ])
   })
+
+  it('маппит кадры меню и отсекает чужие схемы ссылок', () => {
+    const mapped = mapLayout({
+      ...emptyDto,
+      data: {
+        ...emptyDto.data,
+        menu_images: {
+          shops: 'https://cdn.example/storage/menu/shops.jpg',
+          cafes: '/storage/menu/cafes.jpg',
+          services: null,
+          entertainment: 'javascript:alert(1)',
+          news: '',
+          events: 'not a url',
+          default: 'https://cdn.example/storage/menu/mall.jpg',
+        },
+      },
+    })
+
+    expect(mapped.menuImages).toEqual({
+      shops: 'https://cdn.example/storage/menu/shops.jpg',
+      cafes: '/storage/menu/cafes.jpg',
+      services: '',
+      entertainment: '',
+      news: '',
+      events: '',
+      default: 'https://cdn.example/storage/menu/mall.jpg',
+    })
+  })
+
+  it('без menu_images оставляет все кадры пустыми, а не падает', () => {
+    expect(mapLayout(emptyDto).menuImages).toEqual({
+      shops: '',
+      cafes: '',
+      services: '',
+      entertainment: '',
+      news: '',
+      events: '',
+      default: '',
+    })
+  })
 })
 
 describe('resolveLayoutView', () => {
@@ -327,6 +376,35 @@ describe('resolveLayoutView', () => {
       { id: 'google-play', label: 'Google Play', href: '#google-play' },
       { id: 'rustore', label: 'RuStore', href: '#rustore' },
     ])
+  })
+  it('под незаполненный пункт ставит default из админки', () => {
+    const api = mapLayout({
+      ...emptyDto,
+      data: {
+        ...emptyDto.data,
+        menu_images: {
+          shops: 'https://cdn.example/storage/menu/shops.jpg',
+          cafes: null,
+          services: null,
+          entertainment: null,
+          news: null,
+          events: null,
+          default: 'https://cdn.example/storage/menu/mall.jpg',
+        },
+      },
+    })
+
+    const view = resolveLayoutView(api, fallback)
+
+    expect(view.menuImages.shops).toBe('https://cdn.example/storage/menu/shops.jpg')
+    expect(view.menuImages.cafes).toBe('https://cdn.example/storage/menu/mall.jpg')
+    expect(view.menuImages.default).toBe('https://cdn.example/storage/menu/mall.jpg')
+  })
+
+  it('без кадров в админке меню остаётся на файлах фронта', () => {
+    const view = resolveLayoutView(mapLayout(emptyDto), fallback)
+
+    expect(view.menuImages).toEqual(fallback.menuImages)
   })
 })
 

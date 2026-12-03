@@ -68,10 +68,22 @@ export type LayoutCtaMax = {
   imageAlt: string
 }
 
+/** Ключ пункта раскрывающегося меню: совпадает с ключом `menu_images` на бэкенде. */
+export type LayoutMenuImageKey =
+  'shops' | 'cafes' | 'services' | 'entertainment' | 'news' | 'events'
+
+/**
+ * Кадры меню: пункты по ключам бэкенда плюс `default` — кадр до наведения.
+ * Пустая строка означает «в админке не заполнено»; подстановка мока — в
+ * `resolveLayoutView`, поэтому наружу стор отдаёт только заполненные URL.
+ */
+export type LayoutMenuImages = Record<LayoutMenuImageKey | 'default', string>
+
 export type LayoutData = {
   contacts: LayoutContacts
   hours: LayoutHours
   socials: LayoutSocial[]
   apps: LayoutAppLink[]
   ctaMax: LayoutCtaMax | null
+  menuImages: LayoutMenuImages
 }

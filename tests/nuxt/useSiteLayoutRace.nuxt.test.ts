@@ -35,6 +35,15 @@ describe('useSiteLayout — гонка параллельных SSR-запрос
           ],
           apps: [],
           ctaMax: null,
+          menuImages: {
+            shops: '',
+            cafes: '',
+            services: '',
+            entertainment: '',
+            news: '',
+            events: '',
+            default: '',
+          },
         },
       }
     })

@@ -2,8 +2,19 @@ import { contactsDepartments, contactsPage } from '~/data/contactsPage'
 import { eventsRegisterPopup } from '~/data/eventsDetails'
 import { loyaltyStoreLinks } from '~/data/loyaltyPage'
 import { mallHoursTenants, mallOpenHours } from '~/data/mallHours'
-import type { LayoutData, LayoutSocial } from '#shared/types/layout'
+import type { LayoutData, LayoutMenuImages, LayoutSocial } from '#shared/types/layout'
 import { footerContacts, footerSocialLinks } from '~/utils/siteFooter'
+
+/** Кадры меню из файлов фронта: их показываем, пока вкладка «Меню» в админке пуста. */
+const staticMenuImages: LayoutMenuImages = {
+  shops: '/images/layout/menu/shops.jpg',
+  cafes: '/images/layout/menu/cafes.jpg',
+  services: '/images/layout/menu/services.jpg',
+  entertainment: '/images/layout/menu/entertainment.jpg',
+  news: '/images/layout/menu/news.jpg',
+  events: '/images/layout/menu/events.jpg',
+  default: '/images/layout/menu-mall.jpg',
+}
 
 /** Мок layout: то, что уже нарисовано, пока стенд не заполнил поле. */
 export function staticLayoutData(): LayoutData {
@@ -53,5 +64,6 @@ export function staticLayoutData(): LayoutData {
       imageSrc: eventsRegisterPopup.imageSrc,
       imageAlt: eventsRegisterPopup.imageAlt,
     },
+    menuImages: { ...staticMenuImages },
   }
 }
