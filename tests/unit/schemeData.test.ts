@@ -6,14 +6,21 @@ import { schemePage } from '../../app/data/schemePage'
 
 const PLAN_WIDTH = 3330
 const PLAN_HEIGHT = 1494.43
-const UNIT_ID = /^f(\d+)-(\d+)$/
+const UNIT_ID = /^f(-?\d+)-(\d+)$/
+
+/** Зоны паркинга: помещения заданы вручную, машиноместа не кликабельны. */
+const PARKING_ZONES = [
+  '-2:13 DETAILING & CAR WASH',
+  '-3:ЦЕНТР ДООСНАЩЕНИЯ',
+  '-3:ИЗГОТОВЛЕНИЕ РЕГИСТРАЦИОННЫХ ЗНАКОВ ДЛЯ А/М',
+]
 
 describe('schemeFloorUnits', () => {
-  it('содержит помещения этажей 0–5 и ничего для статичных этажей', () => {
-    expect(Object.keys(schemeFloorUnits).sort()).toEqual(['0', '1', '2', '3', '4', '5'])
+  it('содержит помещения этажей 0–5 и кураторские зоны паркинга', () => {
+    expect(Object.keys(schemeFloorUnits).sort()).toEqual(['-2', '-3', '0', '1', '2', '3', '4', '5'])
 
-    for (const units of Object.values(schemeFloorUnits)) {
-      expect(units.length).toBeGreaterThan(20)
+    for (const [floorId, units] of Object.entries(schemeFloorUnits)) {
+      expect(units.length, floorId).toBeGreaterThan(floorId.startsWith('-') ? 0 : 20)
     }
   })
 
@@ -84,14 +91,18 @@ describe('schemePage', () => {
     }
   })
 
-  it('этаж 6 и парковки — статичные схемы без кликабельных помещений', () => {
+  it('этаж 6 и -4 статичны, на паркинге кликабельны только зоны услуг', () => {
     const floor6 = schemePage.mallFloors.find((floor) => floor.id === '6')
 
     expect(floor6?.units).toEqual([])
     expect(schemePage.parkingFloors.map((floor) => floor.id)).toEqual(['-2', '-3', '-4'])
-    for (const floor of schemePage.parkingFloors) {
-      expect(floor.units).toEqual([])
-    }
+
+    const zones = schemePage.parkingFloors.flatMap((floor) =>
+      floor.units.map((unit) => `${floor.id}:${unit.name}`),
+    )
+
+    expect(zones.sort()).toEqual([...PARKING_ZONES].sort())
+    expect(schemePage.parkingFloors.find((floor) => floor.id === '-4')?.units).toEqual([])
   })
 
   it('этажи по умолчанию существуют', () => {

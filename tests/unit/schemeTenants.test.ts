@@ -237,3 +237,54 @@ describe('findSchemeUnitByTenant', () => {
     expect(findSchemeUnitByTenant(floors, 'nope', buildSchemeTenantIndex([zarina]))).toBeUndefined()
   })
 })
+
+/**
+ * Подписи зон паркинга набраны на схеме капсом и с «&»/дефисом — карточка
+ * каталога должна находиться по ним несмотря на расхождение написания.
+ */
+describe('попап арендаторов паркинга', () => {
+  const parkingCards: CatalogCardItem[] = [
+    {
+      ...zarina,
+      id: '82',
+      title: '13 Detailing & Car Wash',
+      floor: '-2 этаж',
+      podium: '201p',
+      to: '/services/black-star-detailing-car-wash',
+      tenantId: 'black-star-detailing-car-wash',
+    },
+    {
+      ...zarina,
+      id: '418',
+      title: 'Центр-дооснащения',
+      floor: '-3 этаж',
+      podium: '303p',
+      to: '/services/centr-doosnashcheniya',
+      tenantId: 'centr-doosnashcheniya',
+    },
+    {
+      ...zarina,
+      id: '251',
+      title: 'Изготовление регистрационных знаков для а/м',
+      floor: '-3 этаж',
+      podium: '302p',
+      to: '/services/izgotovlenie-registracionnyh-znakov-dlya-a-m',
+      tenantId: 'izgotovlenie-registracionnyh-znakov-dlya-a-m',
+    },
+  ]
+  const index = buildSchemeTenantIndex(parkingCards)
+
+  it.each([
+    ['13 DETAILING & CAR WASH', '-2 этаж', '/services/black-star-detailing-car-wash'],
+    ['ЦЕНТР ДООСНАЩЕНИЯ', '-3 этаж', '/services/centr-doosnashcheniya'],
+    [
+      'ИЗГОТОВЛЕНИЕ РЕГИСТРАЦИОННЫХ ЗНАКОВ ДЛЯ А/М',
+      '-3 этаж',
+      '/services/izgotovlenie-registracionnyh-znakov-dlya-a-m',
+    ],
+  ])('%s → %s', (name, floorLabel, to) => {
+    const info = getSchemeUnitInfo({ ...unit, id: 'f-2-1', name }, floorLabel, index)
+
+    expect(info).toMatchObject({ name, floorLabel, status: 'open', to })
+  })
+})

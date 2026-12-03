@@ -2,16 +2,17 @@
  * Сборка схем `/map`: копирует SVG-планы этажей в `public/images/scheme` под
  * лаконичными именами и генерирует `app/data/schemeUnits.ts`.
  *
- *   node scripts/scheme/build-units.mjs --src="C:/Users/Mike/Downloads/svg/svg"
+ *   node scripts/scheme/build-units.mjs --src="C:/Users/Mike/Downloads/выгрузка карт/выгрузка карт/svg"
  *
- * Исходники — Illustrator-экспорт «Этажи Щелковский_2_6 этаж_<N> этаж.svg».
+ * Исходники — Illustrator-экспорт «Этажи Щелковский_2_6 этаж_6 этаж_<N> этаж.svg».
  * Шаг повторяемый: после нового экспорта повторить команду и проверить отчёт
  * (несопоставленные подписи, помещения без подписи).
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { buildSchemeUnits } from '../../shared/utils/schemeUnits.ts'
+import { format, resolveConfig } from 'prettier'
+import { buildCuratedSchemeUnits, buildSchemeUnits } from '../../shared/utils/schemeUnits.ts'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const OUT_DIR = join(root, 'public', 'images', 'scheme')
@@ -19,16 +20,16 @@ const DATA_FILE = join(root, 'app', 'data', 'schemeUnits.ts')
 
 /** @type {Record<string, string>} исходный файл по id этажа */
 const SOURCE_FILES = {
-  0: 'Этажи Щелковский_2_6 этаж_0 этаж.svg',
-  1: 'Этажи Щелковский_2_6 этаж_1 этаж.svg',
-  2: 'Этажи Щелковский_2_6 этаж_2 этаж.svg',
-  3: 'Этажи Щелковский_2_6 этаж_3 этаж.svg',
-  4: 'Этажи Щелковский_2_6 этаж_4 этаж.svg',
-  5: 'Этажи Щелковский_2_6 этаж_5 этаж.svg',
-  6: 'Этажи Щелковский_2_6 этаж_6 этаж.svg',
-  '-2': 'Этажи Щелковский_2_6 этаж_-2 этаж.svg',
-  '-3': 'Этажи Щелковский_2_6 этаж_-3 этаж.svg',
-  '-4': 'Этажи Щелковский_2_6 этаж_-4 этаж.svg',
+  0: 'Этажи Щелковский_2_6 этаж_6 этаж_0 этаж.svg',
+  1: 'Этажи Щелковский_2_6 этаж_6 этаж_1 этаж.svg',
+  2: 'Этажи Щелковский_2_6 этаж_6 этаж_2 этаж.svg',
+  3: 'Этажи Щелковский_2_6 этаж_6 этаж_3 этаж.svg',
+  4: 'Этажи Щелковский_2_6 этаж_6 этаж_4 этаж.svg',
+  5: 'Этажи Щелковский_2_6 этаж_6 этаж_5 этаж.svg',
+  6: 'Этажи Щелковский_2_6 этаж_6 этаж_6 этаж.svg',
+  '-2': 'Этажи Щелковский_2_6 этаж_6 этаж_-2 этаж.svg',
+  '-3': 'Этажи Щелковский_2_6 этаж_6 этаж_-3 этаж.svg',
+  '-4': 'Этажи Щелковский_2_6 этаж_6 этаж_-4 этаж.svg',
 }
 
 /** @type {Record<string, string>} лаконичное имя файла в `public/images/scheme` */
@@ -46,21 +47,39 @@ const OUTPUT_FILES = {
 }
 
 /** Этажи без кликабельных помещений: план показывается как статичная схема. */
-const STATIC_FLOORS = new Set(['6', '-2', '-3', '-4'])
+const STATIC_FLOORS = new Set(['6', '-4'])
+
+/** Этажи, где помещений кроме кураторских нет: автосопоставления не будет. */
+const CURATED_ONLY_FLOORS = new Set(['-2', '-3'])
 
 /**
- * Ручные помещения для подписей/логотипов, которые не связались автоматически.
+ * Кураторские помещения: подпись и точка внутри нужной фигуры.
+ *
+ * Парковки собираются только так — фигуры на плане это сотни машиномест, и
+ * автосопоставление подписи дало бы арендатора на случайной стоянке. Карусель
+ * на 5 этаже тоже кураторская: аттракцион нарисован окружностью, которой нет в
+ * группе помещений.
+ *
+ * @type {Record<string, Array<{ label: string; at: [number, number] }>>}
+ */
+const CURATED_UNITS = {
+  5: [{ label: 'КАРУСЕЛЬ', at: [2121, 804] }],
+  '-2': [{ label: '13 DETAILING & CAR WASH', at: [384, 867] }],
+  '-3': [
+    { label: 'ЦЕНТР ДООСНАЩЕНИЯ', at: [1941, 416] },
+    { label: 'ИЗГОТОВЛЕНИЕ РЕГИСТРАЦИОННЫХ ЗНАКОВ ДЛЯ А/М', at: [2583, 375] },
+  ],
+}
+
+/**
+ * Ручные помещения для подписей, которые не связались автоматически.
  * `at` — точка внутри нужной фигуры (её печатает отчёт генератора).
  *
  * @type {Record<string, Array<{ label: string; at: [number, number] }>>}
  */
 const MANUAL_UNITS = {
-  // Постамат — киоск, подпись стоит слева от его квадрата на схеме 2 этажа.
-  2: [{ label: 'МОСКОВСКИЙ ПОСТАМАТ', at: [1787, 479] }],
-  // Массажные кресла — фигура без автосопоставления на 3 этаже.
+  // На 3 этаже подпись набрана с опечаткой («КРАСЛА») и не привязалась сама.
   3: [{ label: 'МАССАЖНЫЕ КРЕСЛА YAMAGUCHI', at: [1842, 788] }],
-  // Карусель — аттракцион без подписи рядом с фигурой на 5 этаже.
-  5: [{ label: 'КАРУСЕЛЬ', at: [402, 758] }],
 }
 
 /**
@@ -162,6 +181,26 @@ function report(floorId, count, result) {
 }
 
 /**
+ * @param {string} floorId
+ * @param {Awaited<ReturnType<typeof buildCuratedSchemeUnits>>} result
+ */
+function reportCurated(floorId, result) {
+  const { report: details } = result
+  const lines = [
+    `этаж ${floorId} (куратор): фигур ${details.shapeCount}, помещений ${result.units.length}`,
+  ]
+
+  if (details.appliedMarks.length) {
+    lines.push(`  применены: ${details.appliedMarks.join(', ')}`)
+  }
+  if (details.missedMarks.length) {
+    lines.push(`  фигура НЕ НАЙДЕНА для: ${details.missedMarks.join(', ')}`)
+  }
+
+  console.log(lines.join('\n'))
+}
+
+/**
  * @param {Record<string, unknown[]>} floors
  * @returns {string}
  */
@@ -175,7 +214,7 @@ function renderDataFile(floors) {
     ' */',
     "import type { SchemeUnit } from '#shared/types/scheme'",
     '',
-    '/** Помещения по id этажа (`0`…`6`; парковки и 6 этаж — статичные схемы). */',
+    '/** Помещения по id этажей (`0`…`6`, парковки `-2`/`-3`; 6 этаж и `-4` — статичные схемы). */',
     `export const schemeFloorUnits: Record<string, SchemeUnit[]> = ${JSON.stringify(floors, null, 2)}`,
     '',
   ].join('\n')
@@ -183,7 +222,9 @@ function renderDataFile(floors) {
 
 const { src } = parseArgs(process.argv.slice(2))
 if (!src) {
-  console.error('Укажи каталог с исходными SVG: --src="C:/Users/Mike/Downloads/svg/svg"')
+  console.error(
+    'Укажи каталог с исходными SVG: --src="C:/Users/Mike/Downloads/выгрузка карт/выгрузка карт/svg"',
+  )
   process.exit(1)
 }
 
@@ -205,17 +246,46 @@ for (const [floorId, sourceFile] of Object.entries(SOURCE_FILES)) {
     continue
   }
 
+  const marks = CURATED_UNITS[floorId] ?? []
+
+  // Парковочные этажи: мест на плане сотни, поэтому только кураторские зоны.
+  if (CURATED_ONLY_FLOORS.has(floorId)) {
+    const curated = buildCuratedSchemeUnits(markup, { floorId, marks })
+    floors[floorId] = curated.units
+    reportCurated(floorId, curated)
+    summary.push(`floor ${floorId}: ${curated.units.length} куратор`)
+    continue
+  }
+
   const result = buildSchemeUnits(markup, {
     floorId,
     overrides: MANUAL_UNITS[floorId] ?? [],
     podiums: MANUAL_PODIUMS[floorId] ?? [],
   })
-  floors[floorId] = result.units
+  const curated = marks.length
+    ? buildCuratedSchemeUnits(markup, { floorId, marks, idOffset: result.units.length })
+    : null
+
+  floors[floorId] = curated ? [...result.units, ...curated.units] : result.units
   report(floorId, result.units.length, result)
-  summary.push(`floor ${floorId}: ${result.units.length}`)
+
+  if (curated) {
+    reportCurated(floorId, curated)
+  }
+
+  summary.push(`floor ${floorId}: ${result.units.length + (curated?.units.length ?? 0)}`)
 }
 
-writeFileSync(DATA_FILE, renderDataFile(floors))
+// JSON.stringify пишет не тот формат, что требует `lint:all`, — вычитаем prettier'ом.
+const prettierConfig = (await resolveConfig(DATA_FILE)) ?? {}
+writeFileSync(
+  DATA_FILE,
+  await format(renderDataFile(floors), {
+    ...prettierConfig,
+    parser: 'typescript',
+    filepath: DATA_FILE,
+  }),
+)
 console.log(`\n${summary.join(' · ')}`)
 console.log(`\nSVG: ${OUT_DIR}`)
 console.log(`данные: ${DATA_FILE}`)

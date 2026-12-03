@@ -26,7 +26,10 @@ function mallFloor(id: string): SchemeFloorPlan {
   }
 }
 
-/** Парковки — статичные схемы: кликабельных помещений нет. */
+/**
+ * Этаж паркинга: помещения кураторские — зоны услуг поверх машиномест.
+ * Маше́номеста кликабельными не бывают, поэтому их в данных нет.
+ */
 function parkingFloor(id: string, label: string): SchemeFloorPlan {
   return {
     id,
@@ -35,7 +38,7 @@ function parkingFloor(id: string, label: string): SchemeFloorPlan {
     height: PLAN_HEIGHT,
     backgroundSrc: parkingBackgrounds[id] ?? '',
     backgroundAlt: `Схема парковки, этаж ${label}`,
-    units: [],
+    units: schemeFloorUnits[id] ?? [],
   }
 }
 

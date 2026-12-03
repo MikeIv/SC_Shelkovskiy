@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
+  buildCuratedSchemeUnits,
   buildSchemeUnits,
+  circleToPath,
   isComingSoonLabel,
   normalizeSchemeLabel,
   parseSchemeStyles,
@@ -141,6 +143,66 @@ describe('геометрия помещения', () => {
     expect(pointsToPath('0,0 10,0 10,10')).toBe('M0,0L10,0L10,10Z')
     expect(pointsToPath('0,0 10,0')).toBeNull()
   })
+
+  it('окружность превращается в path из двух дуг', () => {
+    expect(circleToPath(100, 50, 10)).toBe('M90,50a10,10 0 1,0 20,0a10,10 0 1,0 -20,0Z')
+    expect(circleToPath(100, 50, 0)).toBeNull()
+  })
+})
+
+/** План парковки: подложка, машиноместа, зона услуг polygon и круглый аттракцион. */
+function schemeWithZones(): string {
+  const spots = Array.from(
+    { length: 30 },
+    (_, index) =>
+      `<rect class="st0" x="${100 + (index % 6) * 60}" y="${100 + Math.floor(index / 6) * 40}" width="50" height="30"/>`,
+  )
+
+  return (
+    '<svg viewBox="0 0 2000 2000">' +
+    '<style type="text/css">.st0{fill:#FFFFFF;}.st1{fill:#289448;}.st2{fill:#3E6EAF;}</style>' +
+    '<rect class="st0" x="0" y="0" width="2000" height="2000"/>' +
+    `<g class="st17">${spots.join('')}</g>` +
+    '<polygon class="st1" points="200,400 400,400 400,900 200,900"/>' +
+    '<rect class="st2" x="1200" y="300" width="200" height="100"/>' +
+    '<circle class="st2" cx="1500" cy="800" r="40"/>' +
+    '</svg>'
+  )
+}
+
+describe('buildCuratedSchemeUnits', () => {
+  it('берёт наименьшую фигуру, содержащую точку, и не трогает машиноместа', () => {
+    const { units, report } = buildCuratedSchemeUnits(schemeWithZones(), {
+      floorId: '-2',
+      marks: [
+        { label: '13 DETAILING & CAR WASH', at: [300, 600] },
+        { label: 'ЦЕНТР ДООСНАЩЕНИЯ', at: [1300, 350] },
+      ],
+    })
+
+    expect(units.map((unit) => unit.name)).toEqual(['13 DETAILING & CAR WASH', 'ЦЕНТР ДООСНАЩЕНИЯ'])
+    expect(units[0]?.id).toBe('f-2-1')
+    expect(units[0]?.bbox).toEqual({ x: 200, y: 400, width: 200, height: 500 })
+    expect(report.appliedMarks).toHaveLength(2)
+    expect(report.missedMarks).toEqual([])
+  })
+
+  it('находит круг, продолжает нумерацию id и сообщает о промахе', () => {
+    const { units, report } = buildCuratedSchemeUnits(schemeWithZones(), {
+      floorId: '5',
+      idOffset: 42,
+      marks: [
+        { label: 'КАРУСЕЛЬ', at: [1500, 800] },
+        { label: 'НЕТ ТАКОГО', at: [900, 900] },
+      ],
+    })
+
+    expect(units).toHaveLength(1)
+    expect(units[0]?.path).toMatch(/^M1460,800a40,40/)
+    expect(units[0]?.id).toBe('f5-43')
+    // Точка в пустом коридоре не должна превращать подложку этажа в помещение.
+    expect(report.missedMarks).toEqual(['НЕТ ТАКОГО'])
+  })
 })
 
 describe('normalizeSchemeLabel', () => {
@@ -149,6 +211,64 @@ describe('normalizeSchemeLabel', () => {
     expect(normalizeSchemeLabel('  <tspan>ДЕТСКИЙ</tspan>&#160;<tspan>МИР</tspan> ')).toBe(
       'ДЕТСКИЙ МИР',
     )
+  })
+})
+
+/** Схема, где подпись набрана фрагментами: старый экспорт — строками, новый — глифами. */
+function schemeWithSpans(spans: string): string {
+  const shapes = Array.from(
+    { length: 20 },
+    (_, index) =>
+      `<rect class="st0" x="${(index % 5) * SHAPE_STEP}" y="${Math.floor(index / 5) * SHAPE_STEP}" width="${SHAPE_SIZE}" height="${SHAPE_SIZE}"/>`,
+  )
+
+  return (
+    '<svg viewBox="0 0 2000 2000">' +
+    '<style type="text/css">.st0{fill:#FFFFFF;}.st4{font-family:Mont-Bold;font-size:20px;}</style>' +
+    `<g class="st17">${shapes.join('')}</g>` +
+    `<g class="st9"><text transform="translate(50 50)" class="st4">${spans}</text></g>` +
+    '</svg>'
+  )
+}
+
+describe('подпись из tspan-ов', () => {
+  it('склеивает фрагменты глифов и сохраняет пробел отдельным tspan-ом', () => {
+    const { units } = buildSchemeUnits(
+      schemeWithSpans(
+        '<tspan x="0" y="0">TEZ</tspan><tspan class="st5" x="18.08" y="0"> </tspan>' +
+          '<tspan class="st6" x="20.27" y="0">T</tspan><tspan x="26.16" y="0">OUR</tspan>' +
+          '<tspan x="6.28" y="20">РЕ</tspan><tspan class="st7" x="18.65" y="20">Г</tspan>' +
+          '<tspan x="23.12" y="20">ЛЕ</tspan><tspan class="st8" x="36.9" y="20">Т</tspan>',
+      ),
+      { floorId: '0' },
+    )
+
+    expect(units.map((unit) => unit.name)).toEqual(['TEZ TOUR РЕГЛЕТ'])
+  })
+
+  it('склеивает фрагменты одной строки, если пробел стоит внутри фрагмента', () => {
+    const { units } = buildSchemeUnits(
+      schemeWithSpans(
+        '<tspan class="st5" x="0" y="0">Я</tspan><tspan x="26.56" y="0">РМАРК</tspan>' +
+          '<tspan class="st6" x="169.76" y="0">А</tspan><tspan x="-10.76" y="45.95">F</tspan>' +
+          '<tspan x="10.36" y="45.95">OOD CIT</tspan><tspan class="st7" x="182.08" y="45.95">Y</tspan>',
+      ),
+      { floorId: '1' },
+    )
+
+    expect(units.map((unit) => unit.name)).toEqual(['ЯРМАРКА FOOD CITY'])
+  })
+
+  it('разделяет пробелом строки подписи', () => {
+    const { units } = buildSchemeUnits(
+      schemeWithSpans(
+        '<tspan x="0" y="0">РУССКИЙ</tspan><tspan x="0" y="17">СТАНДАРТ</tspan>' +
+          '<tspan x="0" y="34">БАНК</tspan>',
+      ),
+      { floorId: '0' },
+    )
+
+    expect(units.map((unit) => unit.name)).toEqual(['РУССКИЙ СТАНДАРТ БАНК'])
   })
 })
 

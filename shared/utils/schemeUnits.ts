@@ -16,7 +16,7 @@ export type SchemeSvgNode = {
 }
 
 /** Геометрические примитивы, из которых состоят помещения. */
-export type SchemeSvgShapeKind = 'rect' | 'polygon' | 'polyline' | 'path'
+export type SchemeSvgShapeKind = 'rect' | 'polygon' | 'polyline' | 'path' | 'circle'
 
 /** Габарит в координатах этажа. */
 export type SchemeBBox = {
@@ -94,6 +94,29 @@ export type BuildSchemeUnitsResult = {
   report: BuildSchemeUnitsReport
 }
 
+/** Кураторское помещение: подпись и точка внутри нужной фигуры. */
+export type SchemeUnitMark = {
+  label: string
+  at: readonly [number, number]
+}
+
+export type BuildCuratedSchemeUnitsOptions = {
+  floorId: string
+  marks: readonly SchemeUnitMark[]
+  /** Смещение нумерации id — когда на этаже уже есть автосопоставленные помещения. */
+  idOffset?: number
+}
+
+export type BuildCuratedSchemeUnitsResult = {
+  units: SchemeUnit[]
+  report: {
+    /** Сколько заполненных фигур нашлось во всём документе. */
+    shapeCount: number
+    appliedMarks: string[]
+    missedMarks: string[]
+  }
+}
+
 /** Минимальные размеры помещений: мельче — декор, иконки, колонны. */
 const MIN_SHAPE_WIDTH = 15
 const MIN_SHAPE_HEIGHT = 15
@@ -101,6 +124,10 @@ const MIN_SHAPE_HEIGHT = 15
 const MIN_GROUP_SHAPES = 20
 /** Насколько подпись может стоять вне помещения (подпись-логотип рядом с зоной). */
 const LABEL_SNAP_DISTANCE = 40
+/** Строки подписи в экспорте стоят через ≥14px; меньше этого зазора — одна строка. */
+const LABEL_LINE_TOLERANCE = 4
+/** Доля плана, крупнее которой фигура считается подложкой, а не помещением. */
+const MAX_PLAN_AREA_SHARE = 0.5
 
 /** Подписи, которые никогда не становятся помещениями-арендаторами. */
 export const SCHEME_EXCLUDED_LABELS: readonly string[] = [
@@ -115,6 +142,12 @@ export const SCHEME_EXCLUDED_LABELS: readonly string[] = [
 ]
 
 const SHAPE_KINDS: readonly SchemeSvgShapeKind[] = ['rect', 'polygon', 'polyline', 'path']
+/**
+ * Кураторские помещения ищутся и по кругам: мойка, карусель и подобные объекты
+ * нарисованы окружностью. В автосопоставлении кругов нет — иначе колонны и
+ * пиктограммы перехватили бы подписи магазинов.
+ */
+const CURATED_SHAPE_KINDS: readonly SchemeSvgShapeKind[] = [...SHAPE_KINDS, 'circle']
 const TAG_RE = /<(\/?)([A-Za-z][\w:-]*)((?:[^>"']|"[^"]*"|'[^']*')*?)(\/?)>/g
 
 function decodeEntities(value: string): string {
@@ -403,6 +436,21 @@ export function pointsToPath(points: string): string | null {
   return `${segments.join('')}Z`
 }
 
+/** Окружность в виде path из двух дуг (аттракционы и мойки рисуются кругом). */
+export function circleToPath(cx: number, cy: number, radius: number): string | null {
+  if (!(radius > 0)) {
+    return null
+  }
+
+  const round = (value: number): number => Math.round(value * 100) / 100
+
+  return (
+    `M${round(cx - radius)},${round(cy)}` +
+    `a${round(radius)},${round(radius)} 0 1,0 ${round(radius * 2)},0` +
+    `a${round(radius)},${round(radius)} 0 1,0 ${round(-radius * 2)},0Z`
+  )
+}
+
 function shapeBBox(node: SchemeSvgNode): SchemeBBox | null {
   switch (node.name) {
     case 'rect': {
@@ -431,6 +479,18 @@ function shapeBBox(node: SchemeSvgNode): SchemeBBox | null {
     }
     case 'path':
       return pathBBox(node.attributes.d ?? '')
+    case 'circle': {
+      const radius = numberAttr(node, 'r')
+      if (radius <= 0) {
+        return null
+      }
+      return {
+        x: numberAttr(node, 'cx') - radius,
+        y: numberAttr(node, 'cy') - radius,
+        width: radius * 2,
+        height: radius * 2,
+      }
+    }
     default:
       return null
   }
@@ -452,6 +512,8 @@ function toShapePath(node: SchemeSvgNode, bbox: SchemeBBox): string | null {
       // а для обводки при фокусе контур должен быть замкнут.
       return /z$/i.test(d) ? d : `${d}Z`
     }
+    case 'circle':
+      return circleToPath(numberAttr(node, 'cx'), numberAttr(node, 'cy'), numberAttr(node, 'r'))
     default:
       return null
   }
@@ -481,8 +543,12 @@ function shapePoints(node: SchemeSvgNode): Array<[number, number]> | undefined {
   return undefined
 }
 
-function isCandidateShape(node: SchemeSvgNode, styles: SchemeSvgStyles): boolean {
-  if (!SHAPE_KINDS.includes(node.name as SchemeSvgShapeKind)) {
+function isCandidateShape(
+  node: SchemeSvgNode,
+  styles: SchemeSvgStyles,
+  kinds: readonly SchemeSvgShapeKind[] = SHAPE_KINDS,
+): boolean {
+  if (!kinds.includes(node.name as SchemeSvgShapeKind)) {
     return false
   }
   const fill = shapeFill(styles, node)
@@ -493,11 +559,15 @@ function isCandidateShape(node: SchemeSvgNode, styles: SchemeSvgStyles): boolean
   return Boolean(bbox && bbox.width >= MIN_SHAPE_WIDTH && bbox.height >= MIN_SHAPE_HEIGHT)
 }
 
-function collectShapes(group: SchemeSvgNode, styles: SchemeSvgStyles): SchemeSvgShape[] {
+function collectShapes(
+  group: SchemeSvgNode,
+  styles: SchemeSvgStyles,
+  kinds: readonly SchemeSvgShapeKind[] = SHAPE_KINDS,
+): SchemeSvgShape[] {
   const shapes: SchemeSvgShape[] = []
 
   group.children.forEach((child) => {
-    if (!isCandidateShape(child, styles)) {
+    if (!isCandidateShape(child, styles, kinds)) {
       return
     }
     const bbox = shapeBBox(child)
@@ -518,6 +588,62 @@ function collectShapes(group: SchemeSvgNode, styles: SchemeSvgStyles): SchemeSvg
   })
 
   return shapes
+}
+
+/**
+ * Фигуры всего документа — для помещений, заданных вручную.
+ * На парковке группа помещений это сотни мест, а зона мойки или центра
+ * дооснащения лежит в другом слое, поэтому искать нужно по всей схеме.
+ * Лист подложки (крупнее половины плана) отбрасывается: иначе промахнувшаяся
+ * точка молча сделала бы кликабельным весь этаж.
+ */
+function collectDocumentShapes(root: SchemeSvgNode, styles: SchemeSvgStyles): SchemeSvgShape[] {
+  const plan = planSize(root)
+  const areaLimit = plan ? plan.width * plan.height * MAX_PLAN_AREA_SHARE : Infinity
+  const shapes: SchemeSvgShape[] = []
+
+  const visit = (node: SchemeSvgNode): void => {
+    if (isCandidateShape(node, styles, CURATED_SHAPE_KINDS)) {
+      const bbox = shapeBBox(node)
+      const path = bbox ? toShapePath(node, bbox) : null
+
+      if (bbox && path && bboxArea(bbox) <= areaLimit) {
+        shapes.push({
+          index: shapes.length,
+          kind: node.name as SchemeSvgShapeKind,
+          path,
+          bbox,
+          points: shapePoints(node),
+        })
+      }
+    }
+
+    node.children.forEach(visit)
+  }
+
+  visit(root)
+  return shapes
+}
+
+/** Размер плана по `viewBox` — нужен, чтобы отсечь подложку этажа. */
+function planSize(root: SchemeSvgNode): { width: number; height: number } | null {
+  const svg = root.children.find((node) => node.name === 'svg') ?? root
+  const parts = (svg.attributes.viewBox ?? '')
+    .trim()
+    .split(/[\s,]+/)
+    .map(Number)
+
+  if (
+    parts.length === 4 &&
+    Number.isFinite(parts[2]!) &&
+    Number.isFinite(parts[3]!) &&
+    parts[2]! > 0 &&
+    parts[3]! > 0
+  ) {
+    return { width: parts[2]!, height: parts[3]! }
+  }
+
+  return null
 }
 
 /** Ищет группу помещений: `<g>` с наибольшим числом заполненных фигур. */
@@ -543,8 +669,66 @@ export function detectUnitsGroup(
   return bestNode && bestCount >= MIN_GROUP_SHAPES ? bestNode : null
 }
 
+/**
+ * Подпись набрана `tspan`-ами: перенос строки в экспорте — это другой `y`, а
+ * свежая выгрузка дополнительно режет строку на фрагменты по стилям глифов.
+ * Пробелы стоят внутри фрагментов (`…OOD CIT…`), поэтому фрагменты одной строки
+ * склеиваются без разделителя, а строки — через пробел. Иначе «ЯРМАРКА FOOD CITY»
+ * читается как «Я Р МАРК А F OOD CIT Y».
+ */
 function collectTextContent(node: SchemeSvgNode): string {
-  return decodeEntities([node.text, ...node.children.map(collectTextContent)].join(' '))
+  const spans = node.children.filter((child) => child.name === 'tspan')
+
+  if (!spans.length || !spans.every((span) => coordinateAttr(span, 'y') !== null)) {
+    return decodeEntities([node.text, ...node.children.map(collectTextContent)].join(' '))
+  }
+
+  const runs: Array<{ y: number | null; text: string }> = []
+  collectTextRuns(node, null, runs)
+
+  const lines: Array<{ y: number | null; text: string }> = []
+  for (const run of runs) {
+    const last = lines[lines.length - 1]
+    const breaksLine =
+      last && run.y !== null && last.y !== null && Math.abs(run.y - last.y) > LABEL_LINE_TOLERANCE
+
+    if (!last || breaksLine) {
+      lines.push({ y: run.y, text: run.text })
+      continue
+    }
+
+    last.text += run.text
+  }
+
+  return decodeEntities(lines.map((line) => line.text).join(' '))
+}
+
+function coordinateAttr(node: SchemeSvgNode, name: 'x' | 'y'): number | null {
+  const raw = node.attributes[name]
+  if (raw === undefined || raw === '') {
+    return null
+  }
+
+  const value = Number(raw)
+  return Number.isFinite(value) ? value : null
+}
+
+/** Фрагменты подписи в порядке документа, с унаследованным `y` строки. */
+function collectTextRuns(
+  node: SchemeSvgNode,
+  lineY: number | null,
+  runs: Array<{ y: number | null; text: string }>,
+): void {
+  const y = node.name === 'tspan' ? (coordinateAttr(node, 'y') ?? lineY) : lineY
+
+  // Пробел между словами экспортируется отдельным `tspan`-ом — его терять нельзя.
+  if (node.text) {
+    runs.push({ y, text: node.text })
+  }
+
+  for (const child of node.children) {
+    collectTextRuns(child, y, runs)
+  }
 }
 
 /** Схлопывает подпись в одну строку: tspan-ы через пробел, сущности раскрыты. */
@@ -847,6 +1031,54 @@ export function buildSchemeUnits(
   report.unlabeledShapes = shapes
     .filter((shape) => !usedShapeIndexes.has(shape.index))
     .map((shape) => ({ index: shape.index, bbox: roundBBox(shape.bbox) }))
+
+  return { units, report }
+}
+
+/**
+ * Помещения, заданные вручную: подпись и точка внутри нужной фигуры.
+ *
+ * Так собирают парковки — там фигуры это сотни машиномест, и автосопоставление
+ * подписи с фигурой дало бы попап «13 DETAILING» на случайной стоянке. Фигура
+ * берётся наименьшая из содержащих точку: зона лежит внутри общего контура этажа.
+ */
+export function buildCuratedSchemeUnits(
+  markup: string,
+  options: BuildCuratedSchemeUnitsOptions,
+): BuildCuratedSchemeUnitsResult {
+  const styles = parseSchemeStyles(markup)
+  const shapes = collectDocumentShapes(parseSchemeSvg(markup), styles)
+  const report: BuildCuratedSchemeUnitsResult['report'] = {
+    shapeCount: shapes.length,
+    appliedMarks: [],
+    missedMarks: [],
+  }
+  const used = new Set<number>()
+  const units: SchemeUnit[] = []
+
+  for (const mark of options.marks) {
+    const label = normalizeSchemeLabel(mark.label)
+    const [x, y] = mark.at
+    const shape = shapes
+      .filter((candidate) => !used.has(candidate.index))
+      .filter((candidate) => shapeContainsPoint(candidate, x, y))
+      .sort((a, b) => bboxArea(a.bbox) - bboxArea(b.bbox))[0]
+
+    if (!shape) {
+      report.missedMarks.push(label)
+      continue
+    }
+
+    used.add(shape.index)
+    report.appliedMarks.push(label)
+    units.push({
+      id: `f${options.floorId}-${units.length + (options.idOffset ?? 0) + 1}`,
+      name: displayName(label),
+      path: shape.path,
+      bbox: roundBBox(shape.bbox),
+      status: isComingSoonLabel(label) ? 'coming-soon' : 'open',
+    })
+  }
 
   return { units, report }
 }
