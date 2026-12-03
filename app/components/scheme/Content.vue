@@ -157,6 +157,31 @@ function onKeydown(event: KeyboardEvent): void {
   }
 }
 
+/** Режим схемы, в котором лежит этаж: зоны паркинга открываются на своём режиме. */
+function modeOfFloor(floorId: string): SchemeMode {
+  return props.content.parkingFloors.some((floor) => floor.id === floorId) ? 'parking' : 'mall'
+}
+
+/**
+ * Открывает найденное помещение. Смена режима сбрасывает этаж и выделение
+ * (`watch(mode)`), поэтому в этом случае этаж ставим после наблюдателя.
+ */
+function revealUnit(match: { floorId: string; unit: SchemeUnit }): void {
+  const apply = (): void => {
+    activeFloorId.value = match.floorId
+    selectUnit(match.unit)
+  }
+  const targetMode = modeOfFloor(match.floorId)
+
+  if (mode.value === targetMode) {
+    apply()
+    return
+  }
+
+  mode.value = targetMode
+  void nextTick(apply)
+}
+
 function applyTenantFromQuery(): void {
   const raw = route.query.tenant
   const tenantId = typeof raw === 'string' ? raw : Array.isArray(raw) ? raw[0] : ''
@@ -165,7 +190,7 @@ function applyTenantFromQuery(): void {
   }
 
   const match = findSchemeUnitByTenant(
-    props.content.mallFloors,
+    [...props.content.mallFloors, ...props.content.parkingFloors],
     tenantId,
     tenantIndex.value,
   )
@@ -178,9 +203,7 @@ function applyTenantFromQuery(): void {
   }
 
   appliedTenantQuery.value = tenantId
-  mode.value = 'mall'
-  activeFloorId.value = match.floorId
-  selectUnit(match.unit)
+  revealUnit(match)
 }
 
 watch(mode, (next) => {

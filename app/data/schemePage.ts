@@ -28,7 +28,7 @@ function mallFloor(id: string): SchemeFloorPlan {
 
 /**
  * Этаж паркинга: помещения кураторские — зоны услуг поверх машиномест.
- * Маше́номеста кликабельными не бывают, поэтому их в данных нет.
+ * Машиноместа кликабельными не бывают, поэтому их в данных нет.
  */
 function parkingFloor(id: string, label: string): SchemeFloorPlan {
   return {

@@ -287,4 +287,17 @@ describe('попап арендаторов паркинга', () => {
 
     expect(info).toMatchObject({ name, floorLabel, status: 'open', to })
   })
+
+  /** Ссылка `/map?tenant=…` ищет помещение и по id, и по slug каталога. */
+  it.each([['f-2-1'], ['black-star-detailing-car-wash']])(
+    'ссылка ?tenant=%s открывает зону на паркинге',
+    (tenantId) => {
+      const parkingFloor = floor('-2', [{ ...unit, id: 'f-2-1', name: '13 DETAILING & CAR WASH' }])
+
+      expect(findSchemeUnitByTenant([parkingFloor], tenantId, index)).toMatchObject({
+        floorId: '-2',
+        unit: { id: 'f-2-1', name: '13 DETAILING & CAR WASH' },
+      })
+    },
+  )
 })

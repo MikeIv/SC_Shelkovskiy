@@ -203,6 +203,17 @@ describe('buildCuratedSchemeUnits', () => {
     // Точка в пустом коридоре не должна превращать подложку этажа в помещение.
     expect(report.missedMarks).toEqual(['НЕТ ТАКОГО'])
   })
+
+  it('угол габарита круга попаданием не считается', () => {
+    const { units, report } = buildCuratedSchemeUnits(schemeWithZones(), {
+      floorId: '-2',
+      // Круг `cx=1500, cy=800, r=40`: точка внутри bbox, но вне окружности.
+      marks: [{ label: 'КАРУСЕЛЬ', at: [1462, 762] }],
+    })
+
+    expect(units).toEqual([])
+    expect(report.missedMarks).toEqual(['КАРУСЕЛЬ'])
+  })
 })
 
 describe('normalizeSchemeLabel', () => {
@@ -264,6 +275,19 @@ describe('подпись из tspan-ов', () => {
       schemeWithSpans(
         '<tspan x="0" y="0">РУССКИЙ</tspan><tspan x="0" y="17">СТАНДАРТ</tspan>' +
           '<tspan x="0" y="34">БАНК</tspan>',
+      ),
+      { floorId: '0' },
+    )
+
+    expect(units.map((unit) => unit.name)).toEqual(['РУССКИЙ СТАНДАРТ БАНК'])
+  })
+
+  it('не склеивает строки, если экспорт отформатирован отступами', () => {
+    const { units } = buildSchemeUnits(
+      schemeWithSpans(
+        '\n        <tspan x="0" y="0">РУССКИЙ</tspan>\n' +
+          '        <tspan x="0" y="17">СТАНДАРТ</tspan>\n' +
+          '        <tspan x="0" y="34">БАНК</tspan>\n      ',
       ),
       { floorId: '0' },
     )

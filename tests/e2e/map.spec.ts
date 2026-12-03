@@ -40,7 +40,7 @@ test.describe('Схема ТРЦ', () => {
     )
   })
 
-  test('этажи меняют набор помещений, парковка остаётся статичной', async ({ page }) => {
+  test('этажи меняют набор помещений, нижний уровень парковки без помещений', async ({ page }) => {
     await page.goto('/map')
 
     await expect(async () => {
@@ -50,5 +50,51 @@ test.describe('Схема ТРЦ', () => {
 
     await page.getByRole('button', { name: 'Схема парковки' }).click()
     await expect(page.locator('[data-unit]')).toHaveCount(0)
+  })
+
+  test('зона услуг на паркинге открывает свой попап', async ({ page }) => {
+    await page.goto('/map')
+
+    // Клик до гидратации теряется — повторяем, пока не переключится режим.
+    await expect(async () => {
+      await page.getByRole('button', { name: 'Схема парковки' }).click()
+      await expect(page.getByRole('button', { name: '-2', exact: true })).toBeVisible({
+        timeout: 1_000,
+      })
+    }).toPass({ timeout: 15_000 })
+
+    await expect(async () => {
+      await page.getByRole('button', { name: '-2', exact: true }).click()
+      await expect(page.locator('[data-unit]')).toHaveCount(1, { timeout: 1_000 })
+    }).toPass({ timeout: 15_000 })
+
+    const dialog = page.getByRole('dialog', { name: '13 DETAILING & CAR WASH' })
+
+    await expect(async () => {
+      await page.locator('[data-unit]').first().click()
+      await expect(dialog).toBeVisible({ timeout: 1_000 })
+    }).toPass({ timeout: 15_000 })
+
+    await expect(dialog).toContainText('-2 этаж')
+
+    await page.getByRole('button', { name: 'Схема ТРЦ' }).click()
+    await expect(page.getByRole('button', { name: '2', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await expect(dialog).toHaveCount(0)
+  })
+
+  test('ссылка ?tenant= на зону паркинга открывает режим и этаж', async ({ page }) => {
+    await page.goto('/map?tenant=f-2-1')
+
+    const dialog = page.getByRole('dialog', { name: '13 DETAILING & CAR WASH' })
+
+    await expect(dialog).toBeVisible()
+    await expect(dialog).toContainText('-2 этаж')
+    await expect(page.getByRole('button', { name: '-2', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
   })
 })

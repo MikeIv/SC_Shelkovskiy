@@ -36,6 +36,8 @@ export type SchemeSvgShape = {
   bbox: SchemeBBox
   /** Углы фигуры для точной проверки попадания (у path — только bbox). */
   points?: Array<[number, number]>
+  /** Окружность: попадание считается по радиусу, bbox здесь груб. */
+  circle?: { cx: number; cy: number; radius: number }
 }
 
 /** Подпись на схеме: текст и точка привязки (левый край строки). */
@@ -543,6 +545,15 @@ function shapePoints(node: SchemeSvgNode): Array<[number, number]> | undefined {
   return undefined
 }
 
+function shapeCircle(node: SchemeSvgNode): SchemeSvgShape['circle'] {
+  if (node.name !== 'circle') {
+    return undefined
+  }
+
+  const radius = numberAttr(node, 'r')
+  return radius > 0 ? { cx: numberAttr(node, 'cx'), cy: numberAttr(node, 'cy'), radius } : undefined
+}
+
 function isCandidateShape(
   node: SchemeSvgNode,
   styles: SchemeSvgStyles,
@@ -584,6 +595,7 @@ function collectShapes(
       path,
       bbox,
       points: shapePoints(child),
+      circle: shapeCircle(child),
     })
   })
 
@@ -614,6 +626,7 @@ function collectDocumentShapes(root: SchemeSvgNode, styles: SchemeSvgStyles): Sc
           path,
           bbox,
           points: shapePoints(node),
+          circle: shapeCircle(node),
         })
       }
     }
@@ -722,7 +735,9 @@ function collectTextRuns(
   const y = node.name === 'tspan' ? (coordinateAttr(node, 'y') ?? lineY) : lineY
 
   // Пробел между словами экспортируется отдельным `tspan`-ом — его терять нельзя.
-  if (node.text) {
+  // А отступы форматирования между тегами (`<text>` → перевод строки → `<tspan>`)
+  // текстом подписи не являются: их фрагмент с `y: null` склеил бы все строки.
+  if (node.text && (node.name === 'tspan' || node.text.trim())) {
     runs.push({ y, text: node.text })
   }
 
@@ -810,6 +825,9 @@ function pointInPolygon(points: ReadonlyArray<[number, number]>, x: number, y: n
 }
 
 function shapeContainsPoint(shape: SchemeSvgShape, x: number, y: number): boolean {
+  if (shape.circle) {
+    return Math.hypot(x - shape.circle.cx, y - shape.circle.cy) <= shape.circle.radius
+  }
   if (!shape.points) {
     return containsPoint(shape.bbox, x, y)
   }
