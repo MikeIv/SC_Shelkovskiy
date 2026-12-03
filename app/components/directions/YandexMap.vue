@@ -31,10 +31,13 @@ const markerSettings = computed(() => ({
  * Маршрут строим на стороне Яндекс.Карт, а не панелью JS API: маршрутизация там
  * отдельный продукт, и ключ одной карты отвечает «Route requests is not allowed».
  * Точка назначения уже в ссылке — пользователю остаётся указать, откуда он едет.
+ *
+ * `rtext` берём адресом, а не координатами: по координате Карты подписывают конец
+ * маршрута обратным геокодированием («3-й микрорайон»), по адресу — домом.
  */
 const routeHref = computed(() => {
-  const [lng, lat] = props.place.coordinates
-  return `https://yandex.ru/maps/?rtext=~${lat},${lng}&rtt=auto`
+  const destination = props.place.address.trim() || props.place.coordinates.join(',')
+  return `https://yandex.ru/maps/?rtext=~${encodeURIComponent(destination)}&rtt=auto`
 })
 </script>
 
