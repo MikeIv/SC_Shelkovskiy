@@ -77,6 +77,11 @@ e2e:
   variables:
     NUXT_PUBLIC_API_BASE: https://schelkovsky-backend-main.grandfs-develop.ru/api/v1
     NUXT_REQUIRE_API_SOURCE: '1'
+    # Ключ JS API 3.0. Публичный — уезжает в клиентский бандл и лежит открытым
+    # на старом сайте; защита ключа — ограничение по Referer в кабинете Яндекса.
+    # Модуль `vue-yandex-maps` подключается только при непустом значении,
+    # поэтому переменная нужна именно на сборке (см. nuxt.config.ts).
+    NUXT_PUBLIC_YANDEX_MAPS_APIKEY: 7fd77c97-6046-4745-bc55-b9257feb1d49
 
 build:
   extends:
