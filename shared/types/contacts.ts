@@ -17,6 +17,9 @@ export type ContactsDepartment = {
   emailHref: string
 }
 
+/** Отдел «Реклама» в `layout.contacts.departments`: его контакты стоят у вкладки заявки. */
+export const ADS_DEPARTMENT_ID = 'ads' as const
+
 export type ContactsPageContent = {
   title: string
   address: string

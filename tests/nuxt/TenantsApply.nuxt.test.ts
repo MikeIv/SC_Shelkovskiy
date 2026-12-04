@@ -20,6 +20,19 @@ const contactCard: PageContactCardBlock = {
   fileNote: 'Вы можете скачать нашу презентацию и ознакомиться с нашим ТЦ подробнее',
 }
 
+/** Карточка отдела «Реклама» из настроек сайта: вкладка берёт контакты оттуда. */
+const adsContactCard: PageContactCardBlock = {
+  title: 'Контакты для связи',
+  phone: '+7 (499) 677-88-88',
+  phoneExt: '(4779)',
+  phoneHref: 'tel:+74996778888',
+  email: 'reklama@schelkovsky-trc.ru',
+  emailHref: 'mailto:reklama@schelkovsky-trc.ru',
+  file: '',
+  fileLabel: '',
+  fileNote: '',
+}
+
 /** Пропсы секции заявки: блок `form` плюс `contact_card` из админки. */
 function applyProps(contact: PageContactCardBlock | null = contactCard) {
   return {
@@ -27,6 +40,7 @@ function applyProps(contact: PageContactCardBlock | null = contactCard) {
     privacyHref: '/rules',
     kind: 'lease',
     contact,
+    adsContact: adsContactCard,
     contactsDecorSrc: '/images/tenants/contacts-decor.svg',
     tradeProfiles: tenantsTradeProfiles,
   } as const
@@ -188,6 +202,58 @@ describe('TenantsApply — карточка контактов', () => {
 
     expect(withFile.text()).toContain('Скачать презентацию')
     expect(withFile.find('a[href="https://cdn.example/presentation.pdf"]').exists()).toBe(true)
+  })
+})
+
+describe('TenantsApply — контакты по вкладкам', () => {
+  /** Клик по вкладке: кнопки `UiTab` ищем по подписи. */
+  async function openTab(
+    wrapper: Awaited<ReturnType<typeof mountApply>>,
+    label: string,
+  ): Promise<void> {
+    const tab = wrapper.findAll('button').find((item) => item.text() === label)
+
+    await tab!.trigger('click')
+  }
+
+  it('на «Аренде» оставляет contact_card страницы', async () => {
+    const wrapper = await mountApply()
+
+    expect(wrapper.text()).toContain('Контакты для связи')
+    expect(wrapper.text()).not.toContain('reklama@schelkovsky-trc.ru')
+  })
+
+  it('на «Рекламе» берёт контакты отдела из настроек сайта', async () => {
+    const wrapper = await mountApply()
+
+    await openTab(wrapper, 'Реклама')
+
+    expect(wrapper.text()).toContain('Контакты для связи')
+    expect(wrapper.text()).toContain('добавочные: (4779)')
+    expect(wrapper.find('a[href="mailto:reklama@schelkovsky-trc.ru"]').exists()).toBe(true)
+    expect(wrapper.text()).not.toContain('arenda@schelkovsky-trc.ru')
+    expect(wrapper.text()).not.toContain('добавочные: 5151, 4779, 5181')
+  })
+
+  it('без карточки страницы на «Аренде» контактов нет, на «Рекламе» они есть', async () => {
+    const wrapper = await mountApply(null)
+
+    expect(wrapper.text()).not.toContain('Контакты для связи')
+
+    await openTab(wrapper, 'Реклама')
+
+    expect(wrapper.text()).toContain('reklama@schelkovsky-trc.ru')
+  })
+
+  it('без отдела рекламы карточка на вкладке не выводится', async () => {
+    const wrapper = await mountSuspended(TenantsApply, {
+      props: { ...applyProps(), adsContact: null },
+    })
+
+    await openTab(wrapper, 'Реклама')
+
+    expect(wrapper.text()).not.toContain('Контакты для связи')
+    expect(wrapper.text()).not.toContain('reklama@schelkovsky-trc.ru')
   })
 })
 

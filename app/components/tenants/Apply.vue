@@ -34,6 +34,7 @@ const {
   privacyHref,
   kind = 'lease',
   contact,
+  adsContact,
   contactsDecorSrc,
   tradeProfiles,
 } = defineProps<{
@@ -41,8 +42,10 @@ const {
   privacyHref: string
   /** Блок `form`: какая вкладка открыта первой. */
   kind?: PageFormBlock['kind']
-  /** Блок `contact_card`: без карточки форма занимает всю ширину. */
+  /** Блок `contact_card`: карточка вкладки «Аренда»; без неё форма занимает всю ширину. */
   contact: PageContactCardBlock | null
+  /** Вкладка «Реклама»: контакты отдела из `layout.contacts.departments`. */
+  adsContact: PageContactCardBlock | null
   contactsDecorSrc: string
   tradeProfiles: TenantsTradeProfile[]
 }>()
@@ -62,6 +65,15 @@ const amountFormatError = 'Некорректное число'
 const areaRangeError = '«От» не может быть больше «До»'
 
 const activeTab = ref<TenantsFormTab>(kind === 'ads' ? 'ads' : 'lease')
+
+/**
+ * Контакты рядом с формой зависят от вкладки: аренда берёт `contact_card` страницы,
+ * реклама — отдел «Реклама» из настроек сайта.
+ */
+const asideContact = computed<PageContactCardBlock | null>(() =>
+  activeTab.value === 'ads' ? adsContact : contact,
+)
+
 const form = reactive({
   fullName: '',
   position: '',
@@ -868,9 +880,9 @@ async function onSubmit(): Promise<void> {
       </form>
 
       <aside
-        v-if="contact"
+        v-if="asideContact"
         :class="$style.contacts"
-        aria-labelledby="tenants-contacts-title"
+        :aria-labelledby="asideContact.title ? 'tenants-contacts-title' : undefined"
       >
         <img
           :class="$style.contactsDecor"
@@ -884,12 +896,12 @@ async function onSubmit(): Promise<void> {
         <div :class="$style.contactsFade" aria-hidden="true" />
 
         <div :class="$style.contactsBody">
-          <h3 id="tenants-contacts-title" :class="$style.contactsTitle">
-            {{ contact.title }}
+          <h3 v-if="asideContact.title" id="tenants-contacts-title" :class="$style.contactsTitle">
+            {{ asideContact.title }}
           </h3>
 
           <ul :class="$style.contactsList">
-            <li v-if="contact.phone" :class="$style.contactsItem">
+            <li v-if="asideContact.phone" :class="$style.contactsItem">
               <div :class="$style.contactsMeta">
                 <UIcon
                   name="local:phone"
@@ -899,17 +911,17 @@ async function onSubmit(): Promise<void> {
                 <span>{{ CONTACT_LABELS.phone }}</span>
               </div>
               <component
-                :is="contact.phoneHref ? 'a' : 'span'"
+                :is="asideContact.phoneHref ? 'a' : 'span'"
                 :class="$style.contactsValue"
-                :href="contact.phoneHref || undefined"
+                :href="asideContact.phoneHref || undefined"
               >
-                {{ contact.phone }}
-                <span v-if="contact.phoneExt" :class="$style.contactsExt">
-                  добавочные: {{ contact.phoneExt }}
+                {{ asideContact.phone }}
+                <span v-if="asideContact.phoneExt" :class="$style.contactsExt">
+                  добавочные: {{ asideContact.phoneExt }}
                 </span>
               </component>
             </li>
-            <li v-if="contact.email" :class="$style.contactsItem">
+            <li v-if="asideContact.email" :class="$style.contactsItem">
               <div :class="$style.contactsMeta">
                 <UIcon
                   name="local:message"
@@ -919,26 +931,26 @@ async function onSubmit(): Promise<void> {
                 <span>{{ CONTACT_LABELS.email }}</span>
               </div>
               <component
-                :is="contact.emailHref ? 'a' : 'span'"
+                :is="asideContact.emailHref ? 'a' : 'span'"
                 :class="$style.contactsValue"
-                :href="contact.emailHref || undefined"
+                :href="asideContact.emailHref || undefined"
               >
-                {{ contact.email }}
+                {{ asideContact.email }}
               </component>
             </li>
           </ul>
         </div>
 
         <!-- Файла нет — блок презентации не выводится: кнопка без ссылки бесполезна. -->
-        <div v-if="contact.file" :class="$style.presentation">
+        <div v-if="asideContact.file" :class="$style.presentation">
           <p :class="$style.presentationNote">
-            {{ contact.fileNote }}
+            {{ asideContact.fileNote }}
           </p>
           <UiButton
             :class="$style.presentationBtn"
-            :to="contact.file"
+            :to="asideContact.file"
           >
-            {{ contact.fileLabel }}
+            {{ asideContact.fileLabel }}
           </UiButton>
         </div>
       </aside>

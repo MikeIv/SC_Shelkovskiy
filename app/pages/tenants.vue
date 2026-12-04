@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { ADS_DEPARTMENT_ID } from '#shared/types/contacts'
+import { toContactCard } from '#shared/utils/mappers/contactCard'
 import {
   tenantsContactsDecorSrc,
   tenantsPrivacyHref,
@@ -9,7 +11,16 @@ definePageMeta({
   headerOverlay: true,
 })
 
+const layout = useLayoutStore()
 const { page } = await useTenantsPage()
+
+/** Вкладка «Реклама»: контакты отдела из настроек сайта, а не карточка страницы. */
+const adsContact = computed(() => {
+  const department = layout.contacts.departments.find((item) => item.id === ADS_DEPARTMENT_ID)
+  if (!department) return null
+
+  return toContactCard(department, page.value.contactCard?.title ?? '')
+})
 
 const breadcrumbItems = computed(() => [
   { label: 'Главная', to: '/' },
@@ -50,6 +61,7 @@ useSeoMeta({
           :kind="page.form.kind"
           :privacy-href="tenantsPrivacyHref"
           :contact="page.contactCard"
+          :ads-contact="adsContact"
           :contacts-decor-src="tenantsContactsDecorSrc"
           :trade-profiles="tenantsTradeProfiles"
         />
