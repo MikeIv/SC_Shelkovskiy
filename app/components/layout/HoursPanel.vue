@@ -117,6 +117,16 @@ const todayIndex = computed(() => layoutTodayIndex(layout.hours))
   .tenants {
     gap: var(--fs-space-4) rem(56);
   }
+
+  /**
+   * Ширина левой колонки по самой длинной подписи («Аптека Доктор Столетов»),
+   * остальное — правой: имя арендатора встаёт в одну строку, как в макете.
+   */
+  @include from-mobile {
+    .tenants {
+      grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+    }
+  }
 }
 
 .embedded {

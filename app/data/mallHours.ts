@@ -2,15 +2,21 @@
 export const mallHoursTenants = [
   {
     name: 'Перекресток',
-    ranges: [{ label: 'Пн-Вс', open: '07:00', close: '23:00' }],
+    ranges: [{ label: 'Пн-Вс', open: '07:30', close: '23:00' }],
   },
   {
-    name: 'КиноОККО',
-    ranges: [{ label: 'Пн-Вс', open: '10:00', close: '02:00' }],
+    name: 'Кино ОККО',
+    ranges: [
+      { label: 'Вс-Чт', open: '10:00', close: '01:00' },
+      { label: 'Пт-Сб', open: '10:00', close: '02:00' },
+    ],
   },
   {
     name: 'Аптека Доктор Столетов',
-    ranges: [{ label: 'Пн-Вс', open: '09:00', close: '23:00' }],
+    ranges: [
+      { label: 'Вс-Чт', open: '09:00', close: '22:00' },
+      { label: 'Пт, Сб', open: '09:00', close: '23:00' },
+    ],
   },
   {
     name: 'World class',
