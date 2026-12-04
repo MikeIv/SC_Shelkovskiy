@@ -65,6 +65,12 @@ describe('readLeasePayload', () => {
     })
   })
 
+  it('принимает профиль «Другое» — значение `other` из справочника API', () => {
+    const body = readLeasePayload({ ...lease, trade_profile: ['other'] })
+
+    expect(body.trade_profile).toEqual(['other'])
+  })
+
   it('отбивает 400 битое тело до обращения к API', () => {
     const broken: unknown[] = [
       null,

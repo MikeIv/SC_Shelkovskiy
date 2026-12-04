@@ -28,6 +28,7 @@ export const tenantsTradeProfiles: TenantsTradeProfile[] = [
   { id: 'shop', label: 'Магазин' },
   { id: 'cafe', label: 'Ресторан/Кафе' },
   { id: 'entertainment', label: 'Развлечения/Услуги' },
+  { id: 'other', label: 'Другое' },
 ]
 
 const tenantsHero: PageHeroBlock = {

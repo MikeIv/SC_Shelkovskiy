@@ -63,12 +63,13 @@ export type FeedbackFormPayload = {
 }
 
 /** Торговый профиль заявки на аренду: те же значения, что в справочнике API. */
-export type LeaseTradeProfile = 'shop' | 'cafe' | 'entertainment'
+export type LeaseTradeProfile = 'shop' | 'cafe' | 'entertainment' | 'other'
 
 export const LEASE_TRADE_PROFILES: readonly LeaseTradeProfile[] = [
   'shop',
   'cafe',
   'entertainment',
+  'other',
 ] as const
 
 export function isLeaseTradeProfile(value: string): value is LeaseTradeProfile {

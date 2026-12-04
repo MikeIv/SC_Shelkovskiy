@@ -738,19 +738,19 @@ async function onSubmit(): Promise<void> {
 
             <div :class="$style.fieldGroup">
               <p :class="$style.fieldLabel">
-                В каких ТЦ представлены:
+                В каких ТРЦ представлены:
               </p>
               <UiInput
                 v-model="form.malls"
                 name="malls"
-                placeholder="Перечислите названия ТЦ"
-                label="В каких ТЦ представлены"
+                placeholder="Перечислите названия ТРЦ"
+                label="В каких ТРЦ представлены"
               />
             </div>
 
             <div :class="$style.fieldGroup">
               <p :class="$style.fieldLabel">
-                Размер интересующей торговой площади в ТЦ (кв.м)
+                Размер интересующей торговой площади в ТРЦ (кв.м)
               </p>
               <div :class="[$style.row, $style.rowTriple]">
                 <UiInput
