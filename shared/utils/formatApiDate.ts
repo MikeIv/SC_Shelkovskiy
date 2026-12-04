@@ -13,6 +13,34 @@ export const MONTHS_GENITIVE = [
   'декабря',
 ] as const
 
+/** Подпись месяца над лентой дней расписания — именительный падеж («Декабрь»). */
+const MONTHS_NOMINATIVE = [
+  'Январь',
+  'Февраль',
+  'Март',
+  'Апрель',
+  'Май',
+  'Июнь',
+  'Июль',
+  'Август',
+  'Сентябрь',
+  'Октябрь',
+  'Ноябрь',
+  'Декабрь',
+] as const
+
+/** Короткий день недели в чипе расписания: `getUTCDay()` → 0 = воскресенье. */
+const WEEKDAYS_SHORT = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'] as const
+
+export type ApiScheduleDayLabel = {
+  /** «Чт». */
+  weekday: string
+  /** «3» — число без ведущего нуля. */
+  day: string
+  /** «Декабрь» — месяц в именительном падеже. */
+  month: string
+}
+
 export type ApiDateParts = {
   year: number
   month: number
@@ -69,4 +97,23 @@ export function formatApiDate(
 
   const label = `${parts.day} ${MONTHS_GENITIVE[parts.month - 1]}`
   return options?.withYear ? `${label} ${parts.year}` : label
+}
+
+/**
+ * Подпись дня расписания для чипа и месяца над ним. Считается по UTC-полуночи той же
+ * календарной даты, поэтому результат не зависит от часового пояса рендера.
+ */
+export function formatApiScheduleDay(
+  value: string | null | undefined,
+): ApiScheduleDayLabel | undefined {
+  const parts = parseApiDate(value)
+  if (!parts) return undefined
+
+  const weekday = new Date(Date.UTC(parts.year, parts.month - 1, parts.day)).getUTCDay()
+
+  return {
+    weekday: WEEKDAYS_SHORT[weekday] ?? '',
+    day: String(parts.day),
+    month: MONTHS_NOMINATIVE[parts.month - 1] ?? '',
+  }
 }

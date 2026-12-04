@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatApiDate } from '#shared/utils/formatApiDate'
+import { formatApiDate, formatApiScheduleDay } from '#shared/utils/formatApiDate'
 import { formatApiPeriodRange, formatApiPeriodUntil } from '#shared/utils/formatApiPeriod'
 
 describe('formatApiDate', () => {
@@ -25,6 +25,36 @@ describe('formatApiDate', () => {
 
   it('високосный день принимается', () => {
     expect(formatApiDate('2024-02-29')).toBe('29 февраля')
+  })
+})
+
+describe('formatApiScheduleDay', () => {
+  it('будень, число без ведущего нуля и месяц в именительном падеже', () => {
+    expect(formatApiScheduleDay('2026-12-04')).toEqual({
+      weekday: 'Пт',
+      day: '4',
+      month: 'Декабрь',
+    })
+    expect(formatApiScheduleDay('2026-12-31')).toEqual({
+      weekday: 'Чт',
+      day: '31',
+      month: 'Декабрь',
+    })
+  })
+
+  it('день недели не зависит от часового пояса рендера', () => {
+    expect(formatApiScheduleDay('2024-02-29')?.weekday).toBe('Чт')
+    expect(formatApiScheduleDay('2026-01-01')).toEqual({
+      weekday: 'Чт',
+      day: '1',
+      month: 'Январь',
+    })
+  })
+
+  it('невалидная дата — undefined, а не ISO на экране', () => {
+    expect(formatApiScheduleDay('2026-02-31')).toBeUndefined()
+    expect(formatApiScheduleDay('')).toBeUndefined()
+    expect(formatApiScheduleDay(null)).toBeUndefined()
   })
 })
 

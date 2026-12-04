@@ -1,23 +1,36 @@
 <script setup lang="ts">
-const pageTitle = 'Кино'
+definePageMeta({
+  patternSide: 'left',
+  patternSideDesktop: 'right',
+})
+
+/** Кинотеатр в ТРЦ; пункт меню и крошки — «Кино». */
+const pageTitle = 'Кино Окко Щелковский'
 
 const breadcrumbItems = [
   { label: 'Главная', to: '/' },
-  { label: pageTitle },
+  { label: 'Кино' },
 ]
 
-const { items, isDemo } = useCinema()
+const { items, days, isDemo, pending } = useCinema()
 
 /** Виджет Афиши не поднялся — оставляем странице пустое состояние. */
 const widgetFailed = ref(false)
 
-/**
- * Расписание из `days` появится отдельной задачей. Пока карточек от API нет — показываем
- * встроенное расписание Афиши, оно же остаётся запасным вариантом страницы.
- */
-const showWidget = computed(
-  () => !widgetFailed.value && (isDemo.value || items.value.length === 0),
+/** Выбранный день; пустая строка — активен первый день, пришедший от API. */
+const selectedDate = ref('')
+
+const activeDay = computed(
+  () => days.value.find((day) => day.date === selectedDate.value) ?? days.value[0],
 )
+
+const films = computed(() => activeDay.value?.items ?? items.value)
+
+/**
+ * Встроенное расписание Афиши — только когда API окончательно не ответил: на клиентском
+ * переходе запрос ещё идёт, и тяжёлый iframe поднимать незачем.
+ */
+const showWidget = computed(() => !widgetFailed.value && !pending.value && isDemo.value)
 </script>
 
 <template>
@@ -36,9 +49,16 @@ const showWidget = computed(
       <CinemaWidget @failed="widgetFailed = true" />
     </section>
 
-    <p v-else :class="$style.empty">
-      Расписание сеансов появится позже.
-    </p>
+    <template v-else>
+      <CinemaDays
+        v-if="days.length"
+        :days="days"
+        :active-date="activeDay?.date ?? ''"
+        @select="selectedDate = $event"
+      />
+
+      <CinemaCatalog :items="films" />
+    </template>
   </LayoutInnerPage>
 </template>
 
@@ -54,10 +74,5 @@ const showWidget = computed(
   margin: 0;
   @include fs-h2;
   color: var(--fs-color-black);
-}
-
-.empty {
-  margin: 0;
-  @include fs-copy(var(--fs-color-gray));
 }
 </style>

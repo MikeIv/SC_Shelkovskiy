@@ -98,12 +98,41 @@ describe('parseCinemaResponse', () => {
     expect(item?.sessions).toBeUndefined()
   })
 
-  it('обрезает ленту дня до десяти фильмов', () => {
+  it('обрезает ленту главной до десяти фильмов', () => {
     const entries = Array.from({ length: 12 }, (_, index) =>
       film({ id: String(index), title: `Фильм ${index}` }),
     )
 
     expect(parseCinemaResponse(response(entries)).items).toHaveLength(10)
+  })
+
+  it('день расписания не обрезается до десяти фильмов', () => {
+    const entries = Array.from({ length: 20 }, (_, index) =>
+      film({ id: String(index), title: `Фильм ${index}` }),
+    )
+
+    const days = [{ date: '2026-12-04', items: entries }]
+
+    expect(parseCinemaResponse(response([], { days })).days[0]?.items).toHaveLength(20)
+  })
+
+  it('у дня свой жёсткий предел — шестьдесят фильмов', () => {
+    const entries = Array.from({ length: 70 }, (_, index) =>
+      film({ id: String(index), title: `Фильм ${index}` }),
+    )
+
+    const days = [{ date: '2026-12-04', items: entries }]
+
+    expect(parseCinemaResponse(response([], { days })).days[0]?.items).toHaveLength(60)
+  })
+
+  it('сеансы дня доезжают вместе с фильмом', () => {
+    const days = [{ date: '2026-12-04', items: [film({ sessions: ['10:00', '21:15'] })] }]
+
+    expect(parseCinemaResponse(response([], { days })).days[0]?.items[0]?.sessions).toEqual([
+      '10:00',
+      '21:15',
+    ])
   })
 
   it('числовой id становится строкой', () => {

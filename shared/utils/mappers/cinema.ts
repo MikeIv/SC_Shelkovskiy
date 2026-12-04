@@ -7,14 +7,17 @@ import { parseApiDate } from '#shared/utils/formatApiDate'
 /**
  * Ответ Laravel `GET /cinema` → карточки фильмов и расписание раздела «Кино».
  *
- * Карточка витрины — постер, название, жанры и возраст. `sessions` и `days` мапятся для
- * страницы «Кино» (её наполнение — отдельная задача). Цену, продажу и ссылку на Афишу
- * бэкенд по-прежнему отдаёт, но в карточку они не попадают; без названия, id или постера
+ * Карточка — постер, название, жанры и возраст. `sessions` и `days` мапятся для страницы
+ * «Кино»: там сетка строится по выбранному дню. Цену, продажу и ссылку на Афишу бэкенд
+ * по-прежнему отдаёт, но в карточку они не попадают; без названия, id или постера
  * карточка не выводится.
  */
 
-/** Сколько фильмов выводит лента: весь прокат — на странице «Кино». */
+/** Сколько фильмов выводит лента главной. */
 const MAX_ITEMS = 10
+
+/** Предел проката киносуток: на странице «Кино» нужен весь день (в нём 15–20 фильмов). */
+const MAX_DAY_ITEMS = 60
 
 /** Подпись жанров, если бэкенд их не прислал. */
 const FALLBACK_GENRES = 'Фильм'
@@ -51,16 +54,16 @@ function mapDays(value: unknown): CinemaDay[] {
     const date = text(record?.date)
     if (!record || !parseApiDate(date)) return []
 
-    const items = mapFilms(record.items)
+    const items = mapFilms(record.items, MAX_DAY_ITEMS)
 
     return items.length ? [{ date, items }] : []
   })
 }
 
-function mapFilms(value: unknown): HomeCinemaFilm[] {
+function mapFilms(value: unknown, limit: number = MAX_ITEMS): HomeCinemaFilm[] {
   if (!Array.isArray(value)) return []
 
-  return value.flatMap(mapFilm).slice(0, MAX_ITEMS)
+  return value.flatMap(mapFilm).slice(0, limit)
 }
 
 function mapFilm(entry: unknown): HomeCinemaFilm[] {

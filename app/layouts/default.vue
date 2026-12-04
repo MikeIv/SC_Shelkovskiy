@@ -45,8 +45,13 @@ const patternSide = computed<'left' | 'right' | null>(() => {
   return null
 })
 
-/** Только desktop: «Новости и акции» и «Мероприятия» зеркалят орнамент вправо. */
+/** Только desktop: «Новости и акции» и «Мероприятия» зеркалят орнамент вправо; meta — override. */
 const patternSideDesktop = computed<'left' | 'right' | null>(() => {
+  const metaSide = route.meta.patternSideDesktop
+  if (metaSide === 'left' || metaSide === 'right') {
+    return metaSide
+  }
+
   const path = route.path
 
   return isSiteNavPath(path) ? (siteNavPatternDesktopSide[path] ?? null) : null

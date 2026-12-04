@@ -153,8 +153,8 @@ function isLayoutResponseDto(value: unknown): value is LayoutResponseDto {
 }
 
 /**
- * Кино на главной: карточки расписания кинотеатра ТРЦ (`GET /cinema`).
- * Данные для карточек готовит Laravel, поэтому контракт один на оба режима:
+ * Кино: карточки фильмов и расписание по дням (`GET /cinema`) — лента главной и страница
+ * «Кино». Данные для карточек готовит Laravel, поэтому контракт один на оба режима:
  * прокси Nitro `/api/cinema` и прямой запрос со статического стенда.
  */
 export const cinemaEndpoint: ApiEndpoint<NoParams, CinemaListData> = {
