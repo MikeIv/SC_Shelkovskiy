@@ -337,10 +337,12 @@ const metaItems = computed(() => {
 .poster {
   width: 100%;
   min-width: 0;
+  max-width: rem(503);
 
   @include from-desktop {
     position: sticky;
     top: var(--fs-space-5);
+    justify-self: end;
     order: 2;
   }
 }
@@ -348,7 +350,8 @@ const metaItems = computed(() => {
 .posterImage {
   display: block;
   width: 100%;
-  aspect-ratio: 372 / 560;
+  max-height: rem(714);
+  aspect-ratio: 503 / 714;
   border-radius: var(--fs-radius-2xl);
   object-fit: cover;
 
