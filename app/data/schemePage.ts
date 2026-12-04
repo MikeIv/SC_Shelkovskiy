@@ -1,4 +1,5 @@
 import type { SchemeFloorPlan, SchemePageContent, SchemeUnit } from '#shared/types/scheme'
+import { schemeAmenityTypes, schemeFloorAmenities } from './schemeAmenities'
 import { schemeFloorUnits } from './schemeUnits'
 
 /** Координатное пространство схем этажей — как в SVG-экспорте из Figma. */
@@ -23,6 +24,7 @@ function mallFloor(id: string): SchemeFloorPlan {
     backgroundSrc: `/images/scheme/floor-${id}.svg`,
     backgroundAlt: floorAlt(id),
     units: schemeFloorUnits[id] ?? [],
+    amenities: schemeFloorAmenities[id] ?? [],
   }
 }
 
@@ -39,6 +41,7 @@ function parkingFloor(id: string, label: string): SchemeFloorPlan {
     backgroundSrc: parkingBackgrounds[id] ?? '',
     backgroundAlt: `Схема парковки, этаж ${label}`,
     units: schemeFloorUnits[id] ?? [],
+    amenities: schemeFloorAmenities[id] ?? [],
   }
 }
 
@@ -53,6 +56,7 @@ export const schemePage: SchemePageContent = {
     { id: 'mall', label: 'Схема ТРЦ' },
     { id: 'parking', label: 'Схема парковки' },
   ],
+  amenityTypes: [...schemeAmenityTypes],
   mallFloors: ['6', '5', '4', '3', '2', '1', '0'].map(mallFloor),
   parkingFloors: [parkingFloor('-2', '-2'), parkingFloor('-3', '-3'), parkingFloor('-4', '-4')],
   defaultMallFloorId: '2',

@@ -119,4 +119,62 @@ describe('SchemeContent', () => {
 
     expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
   })
+
+  it('показывает ряд удобств и маркеры выбранного вида', async () => {
+    const wrapper = await mountSuspended(SchemeContent, { props: { content: schemePage } })
+
+    const chips = wrapper.findAll('[aria-label="Удобства на схеме"] button')
+
+    expect(chips).toHaveLength(schemePage.amenityTypes.length)
+    expect(chips[0]?.attributes('aria-pressed')).toBe('true')
+    expect(wrapper.findAll('[data-amenity="toilet"]')).toHaveLength(1)
+  })
+
+  it('переключает маркеры по чипу удобства', async () => {
+    const wrapper = await mountSuspended(SchemeContent, { props: { content: schemePage } })
+
+    const firstFloorButton = wrapper.findAll('button').find((button) => button.text() === '1')
+    await firstFloorButton?.trigger('click')
+    await nextTick()
+
+    const entrances = wrapper
+      .findAll('[aria-label="Удобства на схеме"] button')
+      .find((chip) => chip.text().trim() === 'Вход и выходы')
+    await entrances?.trigger('click')
+    await nextTick()
+
+    expect(wrapper.findAll('[data-amenity="toilet"]')).toHaveLength(0)
+    expect(wrapper.findAll('[data-amenity="entrance"]')).toHaveLength(2)
+  })
+
+  it('подсвечивает выбранную точку и снимает подсветку по клику мимо', async () => {
+    const wrapper = await mountSuspended(SchemeContent, { props: { content: schemePage } })
+
+    const toilet = wrapper.find('[data-amenity="toilet"]')
+
+    await toilet.trigger('click')
+    await nextTick()
+
+    expect(toilet.attributes('data-active')).toBe('true')
+
+    document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    await nextTick()
+
+    expect(wrapper.find('[data-amenity][data-active]').exists()).toBe(false)
+  })
+
+  it('смена чипа удобства снимает подсветку точки', async () => {
+    const wrapper = await mountSuspended(SchemeContent, { props: { content: schemePage } })
+
+    await wrapper.find('[data-amenity="toilet"]').trigger('click')
+    await nextTick()
+
+    const atmChip = wrapper
+      .findAll('[aria-label="Удобства на схеме"] button')
+      .find((chip) => chip.text().trim() === 'Банкоматы')
+    await atmChip?.trigger('click')
+    await nextTick()
+
+    expect(wrapper.find('[data-amenity][data-active]').exists()).toBe(false)
+  })
 })

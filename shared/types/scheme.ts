@@ -4,6 +4,34 @@ export type SchemeMode = 'mall' | 'parking'
 /** Статус помещения на схеме. */
 export type SchemeUnitStatus = 'open' | 'coming-soon'
 
+/** Вид удобства на схеме; код совпадает с `amenity_types[].code` из `GET /map`. */
+export type SchemeAmenityCode =
+  'toilet' | 'mother-child' | 'cloakroom' | 'atm' | 'entrance' | 'parking'
+
+/** Вид удобства: подпись и иконка для чипа-фильтра. */
+export type SchemeAmenityType = {
+  code: SchemeAmenityCode
+  label: string
+  /** Имя иконки `UIcon`, например `local:toilet`. */
+  icon: string
+}
+
+/** Точка удобства в координатах подложки этажа (viewBox). */
+export type SchemeAmenity = {
+  id: string
+  code: SchemeAmenityCode
+  x: number
+  y: number
+  /** Уточнение точки: название банка, номер входа; нет — подпись вида. */
+  label?: string
+}
+
+/** Маркер удобства, готовый к выводу на схеме: точка плюс подпись и иконка вида. */
+export type SchemeAmenityMarker = SchemeAmenity & {
+  label: string
+  icon: string
+}
+
 /** Габарит помещения в координатах этажа (viewBox). */
 export type SchemeUnitBBox = {
   x: number
@@ -45,6 +73,8 @@ export type SchemeFloorPlan = {
   backgroundAlt: string
   /** Кликабельные помещения; пусто — статичная схема этажа. */
   units: SchemeUnit[]
+  /** Точки удобств: туалеты, банкоматы, входы и т.п. */
+  amenities?: SchemeAmenity[]
 }
 
 /** Контент страницы «Схема» до контракта API. */
@@ -52,6 +82,8 @@ export type SchemePageContent = {
   title: string
   searchPlaceholder: string
   modes: Array<{ id: SchemeMode; label: string }>
+  /** Виды удобств для ряда фильтров под схемой. */
+  amenityTypes: SchemeAmenityType[]
   mallFloors: SchemeFloorPlan[]
   parkingFloors: SchemeFloorPlan[]
   defaultMallFloorId: string

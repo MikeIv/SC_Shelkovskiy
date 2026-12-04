@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import type { UiSearchOption } from '~/components/ui/Search.vue'
 import type {
+  SchemeAmenityCode,
+  SchemeAmenityMarker,
   SchemeMode,
   SchemePageContent,
   SchemeUnit,
   SchemeUnitInfo,
 } from '#shared/types/scheme'
+import { getSchemeAmenityMarkers } from '~/data/schemeAmenities'
 import { flattenSchemeUnits } from '~/data/schemePage'
 import {
   buildSchemeTenantIndex,
@@ -28,6 +31,9 @@ const activeFloorId = ref(props.content.defaultMallFloorId)
 const selectedUnitId = ref<string | null>(null)
 const appliedTenantQuery = ref<string | null>(null)
 const mapScrollRef = ref<HTMLElement | null>(null)
+/** Выбранный вид удобств: по макету под схемой всегда подсвечен один чип. */
+const amenityCode = ref<SchemeAmenityCode>(props.content.amenityTypes[0]?.code ?? 'toilet')
+const selectedAmenityId = ref<string | null>(null)
 
 const floors = computed(() =>
   mode.value === 'mall' ? props.content.mallFloors : props.content.parkingFloors,
@@ -43,6 +49,10 @@ const selectedUnitInfo = computed((): SchemeUnitInfo | null => {
     ? getSchemeUnitInfo(unit, `${activeFloor.value.label} этаж`, tenantIndex.value)
     : null
 })
+
+const amenityMarkers = computed(() =>
+  getSchemeAmenityMarkers(activeFloor.value, props.content.amenityTypes, amenityCode.value),
+)
 
 const searchOptions = computed((): UiSearchOption[] =>
   flattenSchemeUnits(floors.value)
@@ -128,6 +138,21 @@ function onFloorSelect(floorId: string): void {
 
   activeFloorId.value = floorId
   selectedUnitId.value = null
+  selectedAmenityId.value = null
+}
+
+/** Точка удобства выбирается как помещение: повторный клик снимает подсветку. */
+function onAmenitySelect(marker: SchemeAmenityMarker): void {
+  selectedAmenityId.value = selectedAmenityId.value === marker.id ? null : marker.id
+}
+
+function onAmenityCodeSelect(code: SchemeAmenityCode): void {
+  if (amenityCode.value === code) {
+    return
+  }
+
+  amenityCode.value = code
+  selectedAmenityId.value = null
 }
 
 function onSearchSelect(option: UiSearchOption): void {
@@ -135,7 +160,7 @@ function onSearchSelect(option: UiSearchOption): void {
 }
 
 function onDocumentClick(event: MouseEvent): void {
-  if (!selectedUnitId.value) {
+  if (!selectedUnitId.value && !selectedAmenityId.value) {
     return
   }
 
@@ -144,15 +169,29 @@ function onDocumentClick(event: MouseEvent): void {
     return
   }
 
-  if (target.closest('[data-scheme-popup]') || target.closest('[data-unit]')) {
+  if (
+    target.closest('[data-scheme-popup]') ||
+    target.closest('[data-unit]') ||
+    target.closest('[data-amenity]')
+  ) {
     return
   }
 
-  closeUnit()
+  selectedAmenityId.value = null
+
+  if (selectedUnitId.value) {
+    closeUnit()
+  }
 }
 
 function onKeydown(event: KeyboardEvent): void {
-  if (event.key === 'Escape' && selectedUnitId.value) {
+  if (event.key !== 'Escape') {
+    return
+  }
+
+  selectedAmenityId.value = null
+
+  if (selectedUnitId.value) {
     closeUnit()
   }
 }
@@ -212,6 +251,7 @@ watch(mode, (next) => {
       ? props.content.defaultMallFloorId
       : props.content.defaultParkingFloorId
   selectedUnitId.value = null
+  selectedAmenityId.value = null
   query.value = ''
 })
 
@@ -277,7 +317,10 @@ onBeforeUnmount(() => {
           <SchemeMap
             :floor="activeFloor"
             :highlighted-unit-id="selectedUnitId"
+            :amenities="amenityMarkers"
+            :selected-amenity-id="selectedAmenityId"
             @select-unit="selectUnit"
+            @select-amenity="onAmenitySelect"
           />
         </div>
 
@@ -305,6 +348,18 @@ onBeforeUnmount(() => {
             {{ floor.label }}
           </button>
         </div>
+      </div>
+
+      <div :class="$style.amenities" role="group" aria-label="Удобства на схеме">
+        <UiTab
+          v-for="type in content.amenityTypes"
+          :key="type.code"
+          :selected="amenityCode === type.code"
+          :icon="type.icon"
+          @click="onAmenityCodeSelect(type.code)"
+        >
+          {{ type.label }}
+        </UiTab>
       </div>
     </div>
   </section>
@@ -362,6 +417,34 @@ onBeforeUnmount(() => {
 
   @include from-desktop {
     gap: var(--fs-space-3);
+  }
+}
+
+.amenities {
+  display: flex;
+  gap: rem(8);
+  min-width: 0;
+  padding-bottom: rem(2);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Автоотступы центрируют ряд, пока чипы влезают, и не срезают край при прокрутке. */
+  > * {
+    flex-shrink: 0;
+
+    &:first-child {
+      margin-inline-start: auto;
+    }
+
+    &:last-child {
+      margin-inline-end: auto;
+    }
   }
 }
 

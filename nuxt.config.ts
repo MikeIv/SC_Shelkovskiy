@@ -164,6 +164,13 @@ export default defineNuxtConfig({
         'local:social-rutube',
         'local:social-telegram',
         'local:social-vk',
+        /** Удобства схемы: иконки приходят из `schemeAmenityTypes`, а не из шаблона. */
+        'local:toilet',
+        'local:mother-child',
+        'local:cloakroom',
+        'local:atm',
+        'local:entrance',
+        'local:parking',
       ],
     },
   },

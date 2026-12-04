@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
-import type { SchemeFloorPlan, SchemeUnit } from '#shared/types/scheme'
+import type { SchemeAmenityMarker, SchemeFloorPlan, SchemeUnit } from '#shared/types/scheme'
 import SchemeMap from '~/components/scheme/Map.vue'
 
 const unit: SchemeUnit = {
@@ -28,6 +28,15 @@ const floor: SchemeFloorPlan = {
       status: 'coming-soon',
     },
   ],
+}
+
+const marker: SchemeAmenityMarker = {
+  id: 'a2-toilet',
+  code: 'toilet',
+  x: 50,
+  y: 25,
+  label: 'Туалет',
+  icon: 'local:toilet',
 }
 
 describe('SchemeMap', () => {
@@ -65,5 +74,42 @@ describe('SchemeMap', () => {
 
     expect(wrapper.findAll('g[data-unit]')).toHaveLength(0)
     expect(wrapper.find('img').exists()).toBe(true)
+  })
+
+  it('ставит маркеры удобств в координаты подложки', async () => {
+    const wrapper = await mountSuspended(SchemeMap, {
+      props: { floor, amenities: [marker] },
+    })
+
+    const element = wrapper.find('[data-amenity="toilet"]')
+
+    expect(element.element.tagName).toBe('BUTTON')
+    expect(element.attributes('aria-label')).toBe('Туалет')
+    expect(element.attributes('aria-pressed')).toBe('false')
+    expect(element.attributes('style')).toContain('left: 50%')
+    expect(element.attributes('style')).toContain('top: 50%')
+  })
+
+  it('отдаёт выбранную точку наружу и подсвечивает её', async () => {
+    const wrapper = await mountSuspended(SchemeMap, {
+      props: { floor, amenities: [marker] },
+    })
+
+    await wrapper.find('[data-amenity="toilet"]').trigger('click')
+
+    expect(wrapper.emitted('select-amenity')?.[0]).toEqual([marker])
+
+    await wrapper.setProps({ selectedAmenityId: marker.id })
+
+    const element = wrapper.find('[data-amenity="toilet"]')
+
+    expect(element.attributes('data-active')).toBe('true')
+    expect(element.attributes('aria-pressed')).toBe('true')
+  })
+
+  it('без удобств маркеров нет', async () => {
+    const wrapper = await mountSuspended(SchemeMap, { props: { floor } })
+
+    expect(wrapper.find('[data-amenity]').exists()).toBe(false)
   })
 })

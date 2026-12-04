@@ -1,18 +1,25 @@
 <script setup lang="ts">
-import type { SchemeFloorPlan, SchemeUnit } from '#shared/types/scheme'
+import type { SchemeAmenityMarker, SchemeFloorPlan, SchemeUnit } from '#shared/types/scheme'
 
 const props = withDefaults(
   defineProps<{
     floor: SchemeFloorPlan
     highlightedUnitId?: string | null
+    /** Точки выбранного вида удобств; пусто — маркеров на схеме нет. */
+    amenities?: SchemeAmenityMarker[]
+    /** Выбранная точка удобства — подсвечивается фоном, как помещение арендатора. */
+    selectedAmenityId?: string | null
   }>(),
   {
     highlightedUnitId: null,
+    amenities: () => [],
+    selectedAmenityId: null,
   },
 )
 
 const emit = defineEmits<{
   'select-unit': [unit: SchemeUnit]
+  'select-amenity': [marker: SchemeAmenityMarker]
 }>()
 
 const hasUnits = computed(() => props.floor.units.length > 0)
@@ -21,8 +28,20 @@ const rootStyle = computed(() => ({
   aspectRatio: `${props.floor.width} / ${props.floor.height}`,
 }))
 
+/** Позиция маркера — в процентах от подложки, чтобы масштабироваться вместе с ней. */
+function markerStyle(marker: SchemeAmenityMarker): Record<string, string> {
+  return {
+    left: `${(marker.x / props.floor.width) * 100}%`,
+    top: `${(marker.y / props.floor.height) * 100}%`,
+  }
+}
+
 function onUnitClick(unit: SchemeUnit): void {
   emit('select-unit', unit)
+}
+
+function onAmenityClick(marker: SchemeAmenityMarker): void {
+  emit('select-amenity', marker)
 }
 </script>
 
@@ -59,6 +78,22 @@ function onUnitClick(unit: SchemeUnit): void {
         <path :d="unit.path" />
       </g>
     </svg>
+
+    <button
+      v-for="marker in amenities"
+      :key="marker.id"
+      type="button"
+      :class="$style.marker"
+      :style="markerStyle(marker)"
+      :data-amenity="marker.code"
+      :data-active="selectedAmenityId === marker.id ? 'true' : undefined"
+      :aria-pressed="selectedAmenityId === marker.id"
+      :aria-label="marker.label"
+      :title="marker.label"
+      @click="onAmenityClick(marker)"
+    >
+      <UIcon :name="marker.icon" :class="$style.markerIcon" aria-hidden="true" />
+    </button>
   </div>
 </template>
 
@@ -93,6 +128,65 @@ function onUnitClick(unit: SchemeUnit): void {
   inset: 0;
   width: 100%;
   height: 100%;
+}
+
+.marker {
+  position: absolute;
+  z-index: z('default');
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: rem(32);
+  height: rem(32);
+  margin: 0;
+  padding: 0;
+  border: rem(2) solid var(--fs-color-beige);
+  border-radius: 50%;
+  color: var(--fs-color-black);
+  background-color: var(--fs-color-beige);
+  box-shadow: 0 rem(2) rem(8) color-mix(in srgb, var(--fs-color-black) 12%, transparent);
+  cursor: pointer;
+  appearance: none;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+  transform: translate(-50%, -50%);
+
+  @include from-desktop {
+    width: rem(44);
+    height: rem(44);
+  }
+
+  &[data-active='true'] {
+    border-color: var(--fs-color-black);
+    color: var(--fs-color-white);
+    background-color: var(--fs-color-black);
+  }
+
+  &:focus-visible {
+    @include fs-focus-outline;
+  }
+
+  @media (hover: hover) {
+    &:not([data-active='true']):hover {
+      border-color: var(--fs-color-black);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.markerIcon {
+  width: rem(20);
+  height: rem(20);
+
+  @include from-desktop {
+    width: rem(24);
+    height: rem(24);
+  }
 }
 
 .unit {
