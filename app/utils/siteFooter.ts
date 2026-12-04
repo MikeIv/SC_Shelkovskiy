@@ -27,7 +27,6 @@ export const footerNavPrimary: readonly FooterNavItem[] = [
   { label: 'Галерея', to: '/gallery' },
   { label: 'Социальная ответственность', to: '/responsibility' },
   { label: 'Партнерам', to: '/tenants' },
-  { label: 'Кабинет арендатора', to: '/login' },
 ]
 
 export const footerNavSecondary: readonly FooterNavItem[] = [
