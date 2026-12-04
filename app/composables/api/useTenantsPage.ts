@@ -11,14 +11,12 @@ import type { TenantsAdvantage, TenantsStat } from '#shared/types/tenants'
 import { resolveAlt } from '#shared/utils/resolveAlt'
 import { tenantsHeroImage, tenantsPageApi, tenantsPageTitle } from '~/data/tenantsPage'
 
-/** Пропсы героя «Арендаторам»: поля блока `hero` плюс подписи, которые экран берёт из мока. */
+/** Пропсы героя «Арендаторам»: заголовок, описание и картинка блока `hero`. */
 export type TenantsHeroView = {
   title: string
   description: string
   imageSrc: string
   imageAlt: string
-  ctaLabel: string
-  ctaTo: string
 }
 
 /** Секция «Цифры»: блок `stats`. */
@@ -86,18 +84,17 @@ function resolveTenantsPage(api: PageData): TenantsPageView {
   }
 }
 
-/** Картинка и кнопка — из CMS: без картинки остаётся фото макета, без кнопки CTA не выводится. */
+/**
+ * Картинка — из CMS: без картинки остаётся фото макета. Кнопка героя не выводится:
+ * `buttons` из CMS страница «Арендаторам» не читает.
+ */
 function resolveHero(hero: PageHeroBlock | null, pageTitle: string): TenantsHeroView {
-  const button = hero?.buttons[0]
-
   return {
     title: hero?.title || pageTitle,
     description: hero?.description ?? '',
     imageSrc: hero?.image || tenantsHeroImage.src,
     /** В админке нет поля `alt`: подпись берём из заголовка, у мока — своя. */
     imageAlt: hero?.image ? resolveAlt(hero.title || pageTitle) : tenantsHeroImage.alt,
-    ctaLabel: button?.label ?? '',
-    ctaTo: button?.url ?? '',
   }
 }
 

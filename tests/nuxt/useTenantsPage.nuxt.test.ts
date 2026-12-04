@@ -75,8 +75,6 @@ describe('useTenantsPage', () => {
     expect(wrapper.attributes('data-hero-title')).toBe('Арендаторам ТРЦ «Щёлковский»')
     expect(wrapper.attributes('data-hero-description')).toBe('Первый современный комплекс в ВАО')
     expect(wrapper.attributes('data-hero-alt')).toBe('Арендаторам ТРЦ «Щёлковский»')
-    expect(wrapper.attributes('data-cta-label')).toBe('Войти в личный кабинет')
-    expect(wrapper.attributes('data-cta-to')).toBe('/login')
     expect(wrapper.attributes('data-stats-title')).toBe('Цифры из CMS')
     expect(wrapper.attributes('data-stat-value')).toBe('157 000 м²')
     expect(wrapper.attributes('data-advantages-title')).toBe('Преимущества из CMS')
@@ -106,8 +104,6 @@ describe('useTenantsPage', () => {
     expect(wrapper.attributes('data-hero-alt')).toBe(
       'Ночной фасад торгово-развлекательного центра «Щёлковский»',
     )
-    expect(wrapper.attributes('data-cta-label')).toBe('Войти в личный кабинет')
-    expect(wrapper.attributes('data-cta-to')).toBe('/login')
     expect(wrapper.attributes('data-stats-title')).toBe('Цифры, которые говорят сами за себя')
     expect(wrapper.attributes('data-advantages-title')).toBe('Ключевые преимущества для бизнеса')
     expect(wrapper.attributes('data-form-title')).toBe('Присоединяйтесь к Щёлковскому')

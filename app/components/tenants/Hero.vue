@@ -6,8 +6,6 @@ defineProps<{
   description: string
   imageSrc: string
   imageAlt: string
-  ctaLabel: string
-  ctaTo?: string
   breadcrumbs: UiBreadcrumbItem[]
 }>()
 </script>
@@ -37,9 +35,6 @@ defineProps<{
         <p :class="$style.desc">
           {{ description }}
         </p>
-        <UiButton v-if="ctaLabel && ctaTo" :to="ctaTo">
-          {{ ctaLabel }}
-        </UiButton>
       </div>
     </div>
   </section>

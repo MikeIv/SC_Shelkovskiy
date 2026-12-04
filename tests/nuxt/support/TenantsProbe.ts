@@ -14,8 +14,6 @@ export const TenantsProbe = defineComponent({
         'data-hero-description': page.value.hero.description,
         'data-hero-image': page.value.hero.imageSrc,
         'data-hero-alt': page.value.hero.imageAlt,
-        'data-cta-label': page.value.hero.ctaLabel,
-        'data-cta-to': page.value.hero.ctaTo,
         'data-stats-title': page.value.stats?.title ?? '',
         'data-stat-value': page.value.stats?.items[0]?.value ?? '',
         'data-advantages-title': page.value.advantages?.title ?? '',
