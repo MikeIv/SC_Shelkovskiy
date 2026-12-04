@@ -105,11 +105,20 @@ deploy develop:
   variables:
     PROJECT_TYPE: nuxt
   rules:
-    - if: $CI_COMMIT_REF_PROTECTED == "true"
+    - if: $CI_COMMIT_REF_PROTECTED == "true" && $CI_COMMIT_BRANCH != "main"
 
 destroy develop:
   stage: deploy
   extends: .stop
   needs: []
   rules:
-    - if: $CI_COMMIT_REF_PROTECTED == "true"
+    - if: $CI_COMMIT_REF_PROTECTED == "true" && $CI_COMMIT_BRANCH != "main"
+
+deploy prod:
+  stage: deploy
+  variables:
+    PROJECT_TYPE: nuxt
+  script:
+    - ~/deployer/deploy.sh start
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
