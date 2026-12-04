@@ -36,7 +36,10 @@ const visualVariant = computed<LayoutHeaderVariant>(() =>
 
 const headerRef = ref<HTMLElement | null>(null)
 const spacerHeight = ref(0)
+/** Высота шапки в потоке — в состоянии «сверху». Меряется только пока шапка не вынута из потока. */
+const restingHeight = ref(0)
 const HEADER_HEIGHT_VAR = '--fs-header-height'
+const HEADER_PINNED_HEIGHT_VAR = '--fs-header-pinned-height'
 const MENU_HEADER_OFFSET_VAR = '--fs-menu-header-offset'
 let measureTimer = 0
 
@@ -61,17 +64,23 @@ function measureHeaderHeight(): number {
   return Math.round(headerRef.value.getBoundingClientRect().height) || 80
 }
 
-function syncHeaderCssVars(heightPx: number): void {
+function syncHeaderCssVars(layoutHeight: number, liveHeight: number): void {
   if (!canTouchDom()) {
     return
   }
 
-  document.documentElement.style.setProperty(HEADER_HEIGHT_VAR, `${heightPx}px`)
+  // `--fs-header-height` — место шапки в потоке (баннеры считают от него первый экран),
+  // `--fs-header-pinned-height` — фактическая высота свёрнутой шапки для sticky-элементов.
+  document.documentElement.style.setProperty(HEADER_HEIGHT_VAR, `${layoutHeight}px`)
+  document.documentElement.style.setProperty(
+    HEADER_PINNED_HEIGHT_VAR,
+    `${liveHeight}px`,
+  )
 
   if (menuOpen.value) {
     document.documentElement.style.setProperty(
       MENU_HEADER_OFFSET_VAR,
-      `${heightPx}px`,
+      `${liveHeight}px`,
     )
     return
   }
@@ -84,13 +93,7 @@ function measureSpacer(): void {
     return
   }
 
-  const heightPx = measureHeaderHeight()
-  syncHeaderCssVars(heightPx)
-
-  if (props.overlay) {
-    spacerHeight.value = 0
-    return
-  }
+  const liveHeight = measureHeaderHeight()
 
   // Spacer держит место, только если бар вынут из потока.
   // Desktop-меню оставляет header в потоке (position: relative) —
@@ -100,7 +103,18 @@ function measureSpacer(): void {
     (menuOpen.value &&
       getComputedStyle(headerRef.value).position === 'fixed')
 
-  spacerHeight.value = takenOutOfFlow ? heightPx : 0
+  // Свёрнутая шапка вне потока не меняет геометрию страницы: `--fs-header-height`
+  // (её читают баннеры) и spacer держат высоту состояния «сверху». Иначе на первом
+  // скролле, когда шапка схлопывается, первый экран пересчитывается и дёргается.
+  if (!takenOutOfFlow) {
+    restingHeight.value = liveHeight
+  }
+
+  const layoutHeight = restingHeight.value || liveHeight
+  syncHeaderCssVars(layoutHeight, liveHeight)
+
+  spacerHeight.value =
+    props.overlay || !takenOutOfFlow ? 0 : layoutHeight
 }
 
 function scheduleMeasureSpacer(): void {
@@ -160,6 +174,13 @@ watch(menuOpen, scheduleMeasureSpacer)
 watch(() => props.overlay, scheduleMeasureSpacer)
 
 onMounted(() => {
+  // При загрузке страницы с уже прокрученным окном шапка пинится до первого замера:
+  // разметка в этот момент ещё в состоянии «сверху», поэтому высоту в потоке снимаем
+  // синхронно, пока `data-pinned` не появился.
+  if (headerRef.value && !headerRef.value.hasAttribute('data-pinned')) {
+    restingHeight.value = measureHeaderHeight()
+  }
+
   scheduleMeasureSpacer()
   window.addEventListener('resize', measureSpacer, { passive: true })
 })
@@ -172,6 +193,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', measureSpacer)
   window.clearTimeout(measureTimer)
   document.documentElement.style.removeProperty(HEADER_HEIGHT_VAR)
+  document.documentElement.style.removeProperty(HEADER_PINNED_HEIGHT_VAR)
   document.documentElement.style.removeProperty(MENU_HEADER_OFFSET_VAR)
 })
 </script>

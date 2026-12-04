@@ -9,6 +9,7 @@
   --fs-space-5: #{rem(40)};
   --fs-space-6: #{rem(48)};
   --fs-header-height: #{rem(80)};
+  --fs-header-pinned-height: #{rem(80)};
   --fs-space-section: #{rem(100)};
 
   @include from-desktop {

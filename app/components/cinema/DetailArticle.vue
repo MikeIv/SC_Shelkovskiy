@@ -379,7 +379,7 @@ const metaItems = computed(() => {
 
   @include from-tablet {
     position: sticky;
-    top: calc(var(--fs-header-height) + var(--fs-space-2));
+    top: calc(var(--fs-header-pinned-height) + var(--fs-space-2));
     grid-row: 2;
     grid-column: 2;
     align-self: start;
