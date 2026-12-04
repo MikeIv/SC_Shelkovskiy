@@ -122,3 +122,6 @@ deploy prod:
     - ~/deployer/deploy.sh start
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
+  tags:
+    - shell
+    - grand200
