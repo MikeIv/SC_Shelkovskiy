@@ -436,6 +436,7 @@ describe('mapPage', () => {
               title: ' Парковка ',
               description: ' Въезд по картам ',
               image: null,
+              image_mobile: ' https://cdn.example/hero-mobile.jpg ',
               buttons: [
                 { label: ' Правила парковки ', url: '/rules' },
                 { label: '', url: '/empty' },
@@ -462,6 +463,7 @@ describe('mapPage', () => {
       title: 'Парковка',
       description: 'Въезд по картам',
       image: '',
+      imageMobile: 'https://cdn.example/hero-mobile.jpg',
       buttons: [
         { label: 'Правила парковки', url: '/rules' },
         { label: 'Внешняя', url: 'https://example.invalid/rules' },

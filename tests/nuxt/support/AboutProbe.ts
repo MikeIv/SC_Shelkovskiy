@@ -10,6 +10,7 @@ export const AboutProbe = defineComponent({
     return () =>
       h('div', {
         'data-hero': `${page.value.hero.title}|${page.value.hero.imageSrc}`,
+        'data-hero-mobile': page.value.hero.imageSrcMobile,
         'data-lead': `${page.value.lead.title}|${page.value.lead.html}`,
         'data-design': `${page.value.design.title}|${page.value.design.stats.map((item) => item.value).join(',')}|${page.value.design.videoPosterSrc}`,
         'data-video': page.value.design.videoSrc,

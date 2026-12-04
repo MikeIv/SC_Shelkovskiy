@@ -95,12 +95,14 @@ export type PageHeroButton = {
 
 /**
  * Блок `hero`: заголовок, текст, картинка, кнопки, тарифы и сноски.
+ * `imageMobile` — кадр для телефона (`image_mobile`); пустая строка — отдельного кадра нет.
  * `note` — обычный текст: переносы строк в CMS значимы и сохраняются при выводе.
  */
 export type PageHeroBlock = {
   title: string
   description: string
   image: string
+  imageMobile: string
   buttons: PageHeroButton[]
   tariffs: PageHeroTariff[]
   note: string

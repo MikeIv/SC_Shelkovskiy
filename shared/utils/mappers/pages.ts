@@ -359,6 +359,7 @@ function mapHeroBlock(data: BlockData): PageHeroBlock | null {
     title: text(data.title),
     description: text(data.description),
     image: fileUrl(data.image),
+    imageMobile: fileUrl(data.image_mobile),
     buttons: mapHeroButtons(data.buttons),
     tariffs: mapHeroTariffs(data.tariffs),
     /** Сноски — обычный текст: `\n` из CMS выводится через `white-space: pre-line`. */
@@ -369,6 +370,7 @@ function mapHeroBlock(data: BlockData): PageHeroBlock | null {
     !hero.title &&
     !hero.description &&
     !hero.image &&
+    !hero.imageMobile &&
     !hero.buttons.length &&
     !hero.tariffs.length &&
     !hero.note

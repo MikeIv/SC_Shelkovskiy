@@ -19,6 +19,7 @@ const envelope = {
       title: 'Социальная ответственность',
       description: '',
       image: '/images/responsibility/hero.webp',
+      imageMobile: '/images/responsibility/hero-mobile.webp',
       buttons: [],
       tariffs: [],
       note: '',
@@ -60,6 +61,7 @@ describe('useResponsibilityPage', () => {
     await vi.waitFor(() => expect(wrapper.attributes('data-awards')).toBe('2'))
     expect(wrapper.attributes('data-hero-title')).toBe('Социальная ответственность')
     expect(wrapper.attributes('data-hero-image')).toBe('/images/responsibility/hero.webp')
+    expect(wrapper.attributes('data-hero-mobile')).toBe('/images/responsibility/hero-mobile.webp')
     expect(wrapper.attributes('data-features-title')).toBe('Комфорт для всех')
     expect(wrapper.attributes('data-features')).toBe('2')
     expect(wrapper.attributes('data-tabs-title')).toBe('Социальные инициативы')
@@ -78,6 +80,8 @@ describe('useResponsibilityPage', () => {
 
     await vi.waitFor(() => expect(wrapper.attributes('data-error')).toBe('true'))
     expect(wrapper.attributes('data-title')).toBe('Социальная ответственность')
+    expect(wrapper.attributes('data-hero-image')).toBe('/images/responsibility/hero.jpg')
+    expect(wrapper.attributes('data-hero-mobile')).toBe('/images/responsibility/hero.jpg')
     expect(wrapper.attributes('data-features-title')).toBe('Комфорт для всех и забота о будущем')
     expect(wrapper.attributes('data-features')).toBe('4')
     expect(wrapper.attributes('data-tabs-title')).toBe('Социальные инициативы')

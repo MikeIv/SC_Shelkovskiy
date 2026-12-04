@@ -10,8 +10,10 @@ export const ResponsibilityProbe = defineComponent({
     return () =>
       h('div', {
         'data-title': page.value.title,
-        'data-hero-title': page.value.hero?.title ?? '',
-        'data-hero-image': page.value.hero?.image ?? '',
+        'data-hero-title': page.value.hero.title,
+        'data-hero-image': page.value.hero.imageSrc,
+        'data-hero-mobile': page.value.hero.imageSrcMobile,
+        'data-hero-alt': page.value.hero.imageAlt,
         'data-features-title': page.value.features?.title ?? '',
         'data-features': String(page.value.features?.items.length ?? 0),
         'data-tabs-title': page.value.tabsPoints?.title ?? '',

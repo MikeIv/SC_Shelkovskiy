@@ -24,6 +24,7 @@ const giftCardsHero: PageHeroBlock = {
   title: giftCardsInfo.title,
   description: 'Подарочная карта ТРЦ «Щёлковский» — универсальный подарок для любого повода!',
   image: giftCardsInfo.heroImageSrc,
+  imageMobile: '',
   buttons: [],
   tariffs: [],
   note: '',

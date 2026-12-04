@@ -85,6 +85,7 @@ describe('useAboutPage', () => {
           title: 'Герой CMS',
           description: 'Описание CMS',
           image: 'https://cdn.example/hero.jpg',
+          imageMobile: 'https://cdn.example/hero-mobile.jpg',
           buttons: [],
           tariffs: [],
           note: '',
@@ -116,6 +117,7 @@ describe('useAboutPage', () => {
     await vi.waitFor(() =>
       expect(wrapper.attributes('data-hero')).toBe('Герой CMS|https://cdn.example/hero.jpg'),
     )
+    expect(wrapper.attributes('data-hero-mobile')).toBe('https://cdn.example/hero-mobile.jpg')
     expect(wrapper.attributes('data-design')).toBe('Цифры CMS|35 м|https://cdn.example/poster.jpg')
     expect(wrapper.attributes('data-video')).toBe('')
     expect(wrapper.attributes('data-features')).toBe('Направления CMS|Кинотеатр')
@@ -158,6 +160,7 @@ describe('useAboutPage', () => {
 
     await vi.waitFor(() => expect(wrapper.attributes('data-error')).toBe('true'))
     expect(wrapper.attributes('data-hero')).toContain('ТРЦ «Щёлковский»')
+    expect(wrapper.attributes('data-hero-mobile')).toBe('/images/about/hero.jpg')
     expect(wrapper.attributes('data-design')).toContain('Дизайн от мирового бюро')
     expect(wrapper.attributes('data-features')).toContain('Кинотеатр')
     expect(wrapper.attributes('data-brands')).toContain('Acoola')
@@ -177,6 +180,7 @@ describe('useAboutPage', () => {
 
     await vi.waitFor(() => expect(wrapper.attributes('data-brands-demo')).toBe('true'))
     expect(wrapper.attributes('data-hero')).toContain('ТРЦ «Щёлковский»')
+    expect(wrapper.attributes('data-hero-mobile')).toBe('/images/about/hero.jpg')
     expect(wrapper.attributes('data-design')).toContain('60 000 м²')
     expect(wrapper.attributes('data-features')).toContain('Мы собрали лучшие бренды')
     expect(wrapper.attributes('data-brands')).toContain('Acoola')

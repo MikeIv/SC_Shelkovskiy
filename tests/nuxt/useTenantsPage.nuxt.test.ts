@@ -31,6 +31,7 @@ const envelope = {
       title: 'Арендаторам ТРЦ «Щёлковский»',
       description: 'Первый современный комплекс в ВАО',
       image: '/images/cms/tenants-hero.webp',
+      imageMobile: '/images/cms/tenants-hero-mobile.webp',
       buttons: [{ label: 'Войти в личный кабинет', url: '/login' }],
       tariffs: [],
       note: '',
@@ -74,6 +75,7 @@ describe('useTenantsPage', () => {
     expect(wrapper.attributes('data-title')).toBe('Арендаторам')
     expect(wrapper.attributes('data-hero-title')).toBe('Арендаторам ТРЦ «Щёлковский»')
     expect(wrapper.attributes('data-hero-description')).toBe('Первый современный комплекс в ВАО')
+    expect(wrapper.attributes('data-hero-mobile')).toBe('/images/cms/tenants-hero-mobile.webp')
     expect(wrapper.attributes('data-hero-alt')).toBe('Арендаторам ТРЦ «Щёлковский»')
     expect(wrapper.attributes('data-stats-title')).toBe('Цифры из CMS')
     expect(wrapper.attributes('data-stat-value')).toBe('157 000 м²')
@@ -101,6 +103,7 @@ describe('useTenantsPage', () => {
     expect(wrapper.attributes('data-hero-title')).toBe('Арендаторам ТРЦ «Щёлковский»')
     expect(wrapper.attributes('data-hero-description')).toContain('многофункциональный комплекс')
     expect(wrapper.attributes('data-hero-image')).toBe('/images/tenants/hero.jpg')
+    expect(wrapper.attributes('data-hero-mobile')).toBe('/images/tenants/hero.jpg')
     expect(wrapper.attributes('data-hero-alt')).toBe(
       'Ночной фасад торгово-развлекательного центра «Щёлковский»',
     )

@@ -3,6 +3,7 @@ import type { ApiEnvelope } from '#shared/types/api'
 import type { HomeBrandRow, HomeLoyaltyCard } from '#shared/types/home'
 import type { PageData, PageStatItem } from '#shared/types/page'
 import { toHomeLoyaltyCard } from '#shared/utils/mappers/promoCard'
+import { resolveHeroImage } from '#shared/utils/resolveHeroImage'
 import {
   aboutDesign,
   aboutFeatures,
@@ -28,6 +29,8 @@ export type AboutHeroView = {
   title: string
   description: string
   imageSrc: string
+  /** Кадр для телефона: `image_mobile` из CMS, без него — тот же кадр. */
+  imageSrcMobile: string
   imageAlt: string
 }
 
@@ -90,7 +93,7 @@ function resolveAboutPage(api: PageData): AboutPageView {
     hero: {
       title: api.hero?.title || aboutHero.title,
       description: api.hero?.description || aboutHero.description,
-      imageSrc: api.hero?.image || aboutHero.imageSrc,
+      ...resolveHeroImage(api.hero?.image, api.hero?.imageMobile, aboutHero.imageSrc),
       imageAlt: aboutHero.imageAlt,
     },
     lead: {

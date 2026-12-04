@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import type { UiBreadcrumbItem } from '~/components/ui/Breadcrumbs.vue'
 
-const { title, imageSrc, imageAlt, breadcrumbs } = defineProps<{
+const { title, imageSrc, imageSrcMobile, imageAlt, breadcrumbs } = defineProps<{
   title: string
   imageSrc: string
+  imageSrcMobile: string
   imageAlt: string
   breadcrumbs: UiBreadcrumbItem[]
 }>()
@@ -11,14 +12,18 @@ const { title, imageSrc, imageAlt, breadcrumbs } = defineProps<{
 
 <template>
   <section :class="$style.root" aria-labelledby="responsibility-hero-title">
-    <img
-      :class="$style.image"
-      :src="imageSrc"
-      :alt="imageAlt"
-      width="1280"
-      height="854"
-      fetchpriority="high"
-    >
+    <!-- 768px — планшет из `from-tablet`: отдельный кадр из CMS только для телефона. -->
+    <picture :class="$style.media">
+      <source media="(min-width: 768px)" :srcset="imageSrc">
+      <img
+        :class="$style.image"
+        :src="imageSrcMobile"
+        :alt="imageAlt"
+        width="1280"
+        height="854"
+        fetchpriority="high"
+      >
+    </picture>
     <div :class="$style.dim" aria-hidden="true" />
 
     <div :class="$style.chrome">
@@ -49,6 +54,11 @@ const { title, imageSrc, imageAlt, breadcrumbs } = defineProps<{
     border-end-start-radius: var(--fs-radius-4xl);
     border-end-end-radius: var(--fs-radius-4xl);
   }
+}
+
+.media {
+  position: absolute;
+  inset: 0;
 }
 
 .image {

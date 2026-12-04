@@ -17,6 +17,7 @@ export const loyaltySoonHero: PageHeroBlock = {
   title: 'Скоро! Программа лояльности ТРЦ «Щёлковский»',
   description: 'Следите за новостями',
   image: '/images/loyalty/soon-hero-desktop.jpg',
+  imageMobile: '',
   buttons: [],
   tariffs: [],
   note: '',

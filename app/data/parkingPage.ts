@@ -98,6 +98,7 @@ const parkingHero: PageHeroBlock = {
   title: parkingInfo.title,
   description: parkingInfo.description,
   image: '',
+  imageMobile: '',
   buttons: [{ label: parkingInfo.rulesLabel, url: parkingInfo.rulesHref }],
   tariffs: parkingTariffs.map(({ label, price }) => ({ label, price })),
   note: parkingInfo.notes,

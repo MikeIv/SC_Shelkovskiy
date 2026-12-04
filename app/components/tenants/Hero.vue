@@ -5,6 +5,7 @@ defineProps<{
   title: string
   description: string
   imageSrc: string
+  imageSrcMobile: string
   imageAlt: string
   breadcrumbs: UiBreadcrumbItem[]
 }>()
@@ -13,15 +14,19 @@ defineProps<{
 <template>
   <section :class="$style.root" aria-labelledby="tenants-hero-title">
     <div :class="$style.media">
-      <img
-        :class="$style.image"
-        :src="imageSrc"
-        :alt="imageAlt"
-        width="1920"
-        height="770"
-        decoding="async"
-        fetchpriority="high"
-      >
+      <!-- 768px — планшет из `from-tablet`: отдельный кадр из CMS только для телефона. -->
+      <picture :class="$style.picture">
+        <source media="(min-width: 768px)" :srcset="imageSrc">
+        <img
+          :class="$style.image"
+          :src="imageSrcMobile"
+          :alt="imageAlt"
+          width="1920"
+          height="770"
+          decoding="async"
+          fetchpriority="high"
+        >
+      </picture>
       <div :class="$style.dim" aria-hidden="true" />
     </div>
 
@@ -63,6 +68,12 @@ defineProps<{
 .media {
   position: absolute;
   inset: 0;
+}
+
+.picture {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .image {

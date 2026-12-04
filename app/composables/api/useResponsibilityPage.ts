@@ -6,12 +6,27 @@ import type {
   PageHeroBlock,
   PageTabsPointsBlock,
 } from '#shared/types/page'
-import { responsibilityPageApi, responsibilityPageTitle } from '~/data/responsibilityPage'
+import { resolveAlt } from '#shared/utils/resolveAlt'
+import { resolveHeroImage } from '#shared/utils/resolveHeroImage'
+import {
+  responsibilityHeroImage,
+  responsibilityPageApi,
+  responsibilityPageTitle,
+} from '~/data/responsibilityPage'
+
+/** Герой страницы: заголовок и кадры блока `hero` либо фото макета. */
+export type ResponsibilityHeroView = {
+  title: string
+  imageSrc: string
+  /** Кадр для телефона: `image_mobile` из CMS, без него — тот же кадр. */
+  imageSrcMobile: string
+  imageAlt: string
+}
 
 /** Что читает страница «Социальная ответственность»: герой, принципы, инициативы и SEO. */
 export type ResponsibilityPageView = {
   title: string
-  hero: PageHeroBlock | null
+  hero: ResponsibilityHeroView
   features: PageFeaturesBlock | null
   tabsPoints: PageTabsPointsBlock | null
   awards: PageAwardsBlock | null
@@ -46,12 +61,24 @@ function resolveResponsibilityPage(api: PageData): ResponsibilityPageView {
 
   return {
     title,
-    hero: api.hero,
+    hero: resolveHero(api.hero, title),
     features: api.features,
     tabsPoints: api.tabsPoints,
     awards: api.awards,
     seoTitle: api.seo?.title || title,
     seoDescription: api.seo?.description || undefined,
     seoOgImage: api.seo?.ogImage || undefined,
+  }
+}
+
+/**
+ * Кадр героя: картинка из CMS, без неё — фото макета. Подпись в админке не хранится:
+ * у фото CMS она собирается из заголовка, у кадра макета — своя.
+ */
+function resolveHero(hero: PageHeroBlock | null, pageTitle: string): ResponsibilityHeroView {
+  return {
+    title: hero?.title || pageTitle,
+    ...resolveHeroImage(hero?.image, hero?.imageMobile, responsibilityHeroImage.src),
+    imageAlt: hero?.image ? resolveAlt(pageTitle) : responsibilityHeroImage.alt,
   }
 }

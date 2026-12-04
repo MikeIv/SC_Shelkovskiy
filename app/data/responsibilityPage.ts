@@ -4,6 +4,12 @@ import { awardsItems } from '~/data/awardsPage'
 /** Заголовок страницы, пока ручка `/pages/responsibility` недоступна. */
 export const responsibilityPageTitle = 'Социальная ответственность'
 
+/** Кадр героя из макета: в CMS картинки нет, подпись в админке не хранится. */
+export const responsibilityHeroImage = {
+  src: '/images/responsibility/hero.jpg',
+  alt: 'Белый котёнок с голубыми глазами на руках у человека',
+} as const
+
 /**
  * Ответ `/pages/responsibility`, когда ручка пуста или недоступна: страница остаётся на моке,
  * а блок наград собирается из демо-списка `awardsPage`.
@@ -27,6 +33,7 @@ export const responsibilityPageApi: PageData = {
     title: responsibilityPageTitle,
     description: '',
     image: '',
+    imageMobile: '',
     buttons: [],
     tariffs: [],
     note: '',
