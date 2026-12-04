@@ -19,13 +19,13 @@ const metaItems = computed(() => {
 
 <template>
   <article :class="$style.root">
-    <div :class="$style.primary">
-      <header :class="$style.header">
-        <h1 :class="$style.title">{{ item.title }}</h1>
-        <p :class="$style.genres">{{ item.genres }}</p>
-      </header>
+    <div :class="$style.copy">
+    <header :class="$style.header">
+      <h1 :class="$style.title">{{ item.title }}</h1>
+      <p :class="$style.genres">{{ item.genres }}</p>
+    </header>
 
-      <div :class="$style.info">
+    <div :class="$style.info">
         <NuxtLink :class="$style.mapCard" :to="item.venue.mapUrl">
           <div :class="$style.logo">
             <img
@@ -87,8 +87,9 @@ const metaItems = computed(() => {
             </a>
           </div>
         </div>
-      </div>
+    </div>
 
+    <div :class="$style.body">
       <p v-if="item.description" :class="$style.description">{{ item.description }}</p>
 
       <div v-if="metaItems.length || item.cast" :class="$style.metaBlock">
@@ -113,14 +114,15 @@ const metaItems = computed(() => {
         :days="item.schedule"
       />
     </div>
+    </div>
 
     <div :class="$style.poster">
       <img
         :class="$style.posterImage"
         :src="item.posterSrc"
         :alt="item.posterAlt"
-        width="372"
-        height="560"
+        width="343"
+        height="487"
         loading="lazy"
         decoding="async"
       >
@@ -132,29 +134,49 @@ const metaItems = computed(() => {
 @use 'tools' as *;
 
 .root {
-  @include fs-stack(var(--fs-space-6));
+  display: flex;
+  flex-direction: column;
+  gap: var(--fs-space-4);
   width: 100%;
 
-  @include from-desktop {
+  @include from-tablet {
     display: grid;
-    grid-template-columns: minmax(0, rem(768)) minmax(0, rem(768));
-    gap: var(--fs-space-3);
+    grid-template-columns: minmax(0, 1fr) rem(280);
+    column-gap: var(--fs-space-3);
     align-items: start;
     justify-content: space-between;
   }
-}
-
-.primary {
-  @include fs-stack(var(--fs-space-6));
-  min-width: 0;
 
   @include from-desktop {
-    order: 1;
+    grid-template-columns: minmax(0, rem(768)) minmax(0, rem(503));
+  }
+}
+
+.copy {
+  display: contents;
+
+  @include from-tablet {
+    display: flex;
+    flex-direction: column;
+    grid-row: 1;
+    grid-column: 1;
+    gap: var(--fs-space-4);
+    min-width: 0;
+  }
+
+  @include from-desktop {
+    gap: var(--fs-space-6);
   }
 }
 
 .header {
   @include fs-stack(var(--fs-space-2));
+  order: 1;
+  min-width: 0;
+
+  @include from-tablet {
+    order: unset;
+  }
 }
 
 .title {
@@ -171,19 +193,23 @@ const metaItems = computed(() => {
 .info {
   @include fs-stack(var(--fs-space-3));
   align-items: flex-start;
+  order: 3;
+  min-width: 0;
 
   @include from-tablet {
     flex-direction: row;
     flex-wrap: wrap;
     gap: var(--fs-space-5);
     align-items: center;
+    order: unset;
   }
 }
 
 .mapCard {
-  display: inline-flex;
+  display: flex;
   gap: var(--fs-space-2);
   align-items: center;
+  width: 100%;
   max-width: 100%;
   padding: var(--fs-space-2) var(--fs-space-3) var(--fs-space-2) var(--fs-space-2);
   border-radius: rem(24);
@@ -191,6 +217,10 @@ const metaItems = computed(() => {
   text-decoration: none;
   background-color: var(--fs-color-light);
   overflow: clip;
+
+  @include from-tablet {
+    width: auto;
+  }
 
   @include from-desktop {
     border-radius: rem(32);
@@ -291,15 +321,27 @@ const metaItems = computed(() => {
 
 .metaGrid {
   display: grid;
-  gap: var(--fs-space-3);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--fs-space-2) var(--fs-space-1);
   margin: 0;
 
   @include from-tablet {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--fs-space-3);
+  }
+}
+
+.body {
+  @include fs-stack(var(--fs-space-5));
+  order: 4;
+  min-width: 0;
+
+  @include from-tablet {
+    order: unset;
   }
 
   @include from-desktop {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--fs-space-6);
   }
 }
 
@@ -330,32 +372,36 @@ const metaItems = computed(() => {
   color: var(--fs-color-black);
 }
 
-.schedule {
-  padding-top: var(--fs-space-2);
-}
-
 .poster {
+  order: 2;
   width: 100%;
   min-width: 0;
-  max-width: rem(503);
+
+  @include from-tablet {
+    position: sticky;
+    top: calc(var(--fs-header-height) + var(--fs-space-2));
+    grid-row: 1;
+    grid-column: 2;
+    align-self: start;
+    justify-self: end;
+    order: unset;
+    width: rem(280);
+  }
 
   @include from-desktop {
-    position: sticky;
-    top: var(--fs-space-5);
-    justify-self: end;
-    order: 2;
+    width: 100%;
   }
 }
 
 .posterImage {
   display: block;
   width: 100%;
-  max-height: rem(714);
-  aspect-ratio: 503 / 714;
+  aspect-ratio: 343 / 487;
   border-radius: var(--fs-radius-2xl);
   object-fit: cover;
 
   @include from-desktop {
+    aspect-ratio: 503 / 714;
     border-radius: var(--fs-radius-3xl);
   }
 }

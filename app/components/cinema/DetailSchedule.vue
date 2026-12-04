@@ -46,12 +46,11 @@ defineProps<{
 
 .title {
   margin: 0;
-  @include fs-h1;
+  @include fs-h2;
   color: var(--fs-color-black);
 }
 
 .list {
-  @include fs-stack(var(--fs-space-5));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -62,9 +61,18 @@ defineProps<{
   gap: var(--fs-space-3);
   align-items: start;
 
+  & + & {
+    margin-top: var(--fs-space-4);
+    padding-top: var(--fs-space-4);
+    border-top: rem(1) solid var(--fs-color-light);
+  }
+
   @include from-tablet {
+    grid-template-columns: rem(160) minmax(0, 1fr);
+  }
+
+  @include from-desktop {
     grid-template-columns: rem(200) minmax(0, 1fr);
-    gap: var(--fs-space-3);
   }
 }
 
@@ -74,7 +82,7 @@ defineProps<{
 
 .dateTitle {
   margin: 0;
-  @include fs-h3;
+  @include fs-h4;
   color: var(--fs-color-black);
 }
 
@@ -102,10 +110,14 @@ defineProps<{
 .times {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--fs-space-2);
+  gap: rem(12);
   margin: 0;
   padding: 0;
   list-style: none;
+
+  @include from-desktop {
+    gap: var(--fs-space-2);
+  }
 }
 
 .time {
