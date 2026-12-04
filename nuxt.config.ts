@@ -85,6 +85,32 @@ async function assertApiBaseReachable(): Promise<void> {
   }
 }
 
+/**
+ * Vite 8.4 перенёс `css.devSourcemap` в `dev.sourcemap.css` и предупреждает на сам факт
+ * наличия старого ключа — даже когда значение `false`. `@nuxt/vite-builder` 4.7.1 пишет его
+ * безусловно (`css: { devSourcemap: !!nuxt.options.sourcemap.client }` в конфигах client и
+ * server), поэтому warning появляется на каждом `dev`/`build`. Плагин с `enforce: 'post'`
+ * снимает ключ после конфигурационных хуков, перенося значение в новый адрес: поведение
+ * (CSS-sourcemap в dev) сохраняется.
+ *
+ * Убрать, когда `@nuxt/vite-builder` перейдёт на `dev.sourcemap`.
+ */
+const viteDevSourcemapCompat = {
+  name: 'nuxt:vite-dev-sourcemap-compat',
+  enforce: 'post' as const,
+  config(config: { css?: { devSourcemap?: boolean }; dev?: { sourcemap?: unknown } }) {
+    const devSourcemap = config.css?.devSourcemap
+
+    if (devSourcemap === undefined) return
+
+    delete config.css?.devSourcemap
+
+    if (config.dev?.sourcemap === undefined) {
+      config.dev = { ...config.dev, sourcemap: { css: devSourcemap } }
+    }
+  },
+}
+
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
 
@@ -242,6 +268,7 @@ export default defineNuxtConfig({
   },
 
   vite: {
+    plugins: [viteDevSourcemapCompat],
     css: {
       preprocessorOptions: {
         scss: {

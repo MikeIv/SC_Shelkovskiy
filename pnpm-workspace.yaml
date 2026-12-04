@@ -8,6 +8,11 @@ supportedArchitectures:
     - x64
     - arm64
 
+# stylelint-config-recommended-vue объявляет стильконфиг «>=6.0.0» без верхней границы,
+# и резолвер тянет линию под stylelint 18. Держим 18-ю линию до отдельного перехода на stylelint 18.
+overrides:
+  stylelint-config-recommended: ^18.0.0
+
 allowBuilds:
   '@parcel/watcher': true
   esbuild: true
