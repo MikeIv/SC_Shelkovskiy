@@ -11,7 +11,7 @@ stages:
 variables:
   # Версия образа Playwright обязана совпадать с `@playwright/test` в package.json:
   # в образе лежат браузеры ровно этой ревизии, поэтому скачивать их не нужно.
-  PLAYWRIGHT_VERSION: '1.64.0'
+  PLAYWRIGHT_VERSION: '1.65.2'
 
 .nodejs:
   image: node:22
