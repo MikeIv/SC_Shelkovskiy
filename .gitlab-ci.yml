@@ -116,6 +116,9 @@ destroy develop:
 
 deploy prod:
   stage: deploy
+  environment:
+    name: prod
+    url: https://schelkovsky-trc.ru
   variables:
     PROJECT_TYPE: nuxt
   script:
