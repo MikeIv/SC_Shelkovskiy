@@ -19,13 +19,25 @@ const metaItems = computed(() => {
 
 <template>
   <article :class="$style.root">
-    <div :class="$style.copy">
     <header :class="$style.header">
       <h1 :class="$style.title">{{ item.title }}</h1>
       <p :class="$style.genres">{{ item.genres }}</p>
     </header>
 
-    <div :class="$style.info">
+    <div :class="$style.poster">
+      <img
+        :class="$style.posterImage"
+        :src="item.posterSrc"
+        :alt="item.posterAlt"
+        width="343"
+        height="487"
+        loading="lazy"
+        decoding="async"
+      >
+    </div>
+
+    <div :class="$style.copy">
+      <div :class="$style.info">
         <NuxtLink :class="$style.mapCard" :to="item.venue.mapUrl">
           <div :class="$style.logo">
             <img
@@ -87,45 +99,29 @@ const metaItems = computed(() => {
             </a>
           </div>
         </div>
-    </div>
-
-    <div :class="$style.body">
-      <p v-if="item.description" :class="$style.description">{{ item.description }}</p>
-
-      <div v-if="metaItems.length || item.cast" :class="$style.metaBlock">
-        <dl v-if="metaItems.length" :class="$style.metaGrid">
-          <template v-for="row in metaItems" :key="row.label">
-            <div :class="$style.metaItem">
-              <dt :class="$style.metaLabel">{{ row.label }}</dt>
-              <dd :class="$style.metaValue">{{ row.value }}</dd>
-            </div>
-          </template>
-        </dl>
-
-        <div v-if="item.cast" :class="$style.cast">
-          <p :class="$style.metaLabel">Актерский состав</p>
-          <p :class="$style.castValue">{{ item.cast }}</p>
-        </div>
       </div>
 
-      <CinemaDetailSchedule
-        v-if="item.schedule.length"
-        :class="$style.schedule"
-        :days="item.schedule"
-      />
-    </div>
-    </div>
+      <div :class="$style.body">
+        <p v-if="item.description" :class="$style.description">{{ item.description }}</p>
 
-    <div :class="$style.poster">
-      <img
-        :class="$style.posterImage"
-        :src="item.posterSrc"
-        :alt="item.posterAlt"
-        width="343"
-        height="487"
-        loading="lazy"
-        decoding="async"
-      >
+        <div v-if="metaItems.length || item.cast" :class="$style.metaBlock">
+          <dl v-if="metaItems.length" :class="$style.metaGrid">
+            <template v-for="row in metaItems" :key="row.label">
+              <div :class="$style.metaItem">
+                <dt :class="$style.metaLabel">{{ row.label }}</dt>
+                <dd :class="$style.metaValue">{{ row.value }}</dd>
+              </div>
+            </template>
+          </dl>
+
+          <div v-if="item.cast" :class="$style.cast">
+            <p :class="$style.metaLabel">Актерский состав</p>
+            <p :class="$style.castValue">{{ item.cast }}</p>
+          </div>
+        </div>
+
+        <CinemaDetailSchedule v-if="item.schedule.length" :days="item.schedule" />
+      </div>
     </div>
   </article>
 </template>
@@ -142,6 +138,7 @@ const metaItems = computed(() => {
   @include from-tablet {
     display: grid;
     grid-template-columns: minmax(0, 1fr) rem(280);
+    row-gap: var(--fs-space-4);
     column-gap: var(--fs-space-3);
     align-items: start;
     justify-content: space-between;
@@ -149,6 +146,7 @@ const metaItems = computed(() => {
 
   @include from-desktop {
     grid-template-columns: minmax(0, rem(768)) minmax(0, rem(503));
+    row-gap: var(--fs-space-6);
   }
 }
 
@@ -158,7 +156,7 @@ const metaItems = computed(() => {
   @include from-tablet {
     display: flex;
     flex-direction: column;
-    grid-row: 1;
+    grid-row: 2;
     grid-column: 1;
     gap: var(--fs-space-4);
     min-width: 0;
@@ -171,11 +169,11 @@ const metaItems = computed(() => {
 
 .header {
   @include fs-stack(var(--fs-space-2));
-  order: 1;
   min-width: 0;
 
   @include from-tablet {
-    order: unset;
+    grid-row: 1;
+    grid-column: 1;
   }
 }
 
@@ -376,16 +374,20 @@ const metaItems = computed(() => {
   order: 2;
   width: 100%;
   min-width: 0;
+  max-width: rem(503);
+  margin-inline: auto;
 
   @include from-tablet {
     position: sticky;
     top: calc(var(--fs-header-height) + var(--fs-space-2));
-    grid-row: 1;
+    grid-row: 2;
     grid-column: 2;
     align-self: start;
     justify-self: end;
     order: unset;
     width: rem(280);
+    max-width: none;
+    margin-inline: 0;
   }
 
   @include from-desktop {
