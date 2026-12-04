@@ -1,21 +1,22 @@
 <script setup lang="ts">
-withDefaults(
-  defineProps<{
-    id: string
-    title: string
-    genres: string
-    posterSrc: string
-    posterAlt: string
-    ageRating?: string
-  }>(),
-  {
-    ageRating: undefined,
-  },
-)
+import { cinemaFilmPath } from '#shared/utils/cinemaFilmPath'
+
+defineProps<{
+  id: string
+  title: string
+  genres: string
+  posterSrc: string
+  posterAlt: string
+  ageRating?: string
+}>()
 </script>
 
 <template>
-  <article :id="id" :class="$style.root">
+  <NuxtLink
+    :to="cinemaFilmPath(id)"
+    :class="$style.root"
+    :aria-label="`Фильм «${title}»`"
+  >
     <div :class="$style.poster">
       <img
         :class="$style.posterImage"
@@ -36,7 +37,7 @@ withDefaults(
       <h3 :class="$style.title">{{ title }}</h3>
       <p :class="$style.genres">{{ genres }}</p>
     </div>
-  </article>
+  </NuxtLink>
 </template>
 
 <style module lang="scss">
@@ -45,10 +46,16 @@ withDefaults(
 .root {
   @include fs-stack(rem(12));
   width: 100%;
+  color: inherit;
+  text-decoration: none;
 
   @include from-desktop {
     gap: var(--fs-space-2);
     height: auto;
+  }
+
+  &:focus-visible {
+    @include fs-focus-outline;
   }
 }
 

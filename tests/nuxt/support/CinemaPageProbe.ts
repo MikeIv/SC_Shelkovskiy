@@ -1,5 +1,5 @@
 import { defineComponent, h } from 'vue'
-import CinemaPage from '~/pages/cinema.vue'
+import CinemaPage from '~/pages/cinema/index.vue'
 
 /**
  * Пробник страницы `/cinema`: сбрасывает payload `useFetch` перед рендером, иначе соседний

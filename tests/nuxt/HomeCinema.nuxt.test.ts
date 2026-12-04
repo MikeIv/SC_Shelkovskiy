@@ -32,7 +32,7 @@ describe('HomeCinema', () => {
       props: { items: homeCinemaItems, isDemo: true },
     })
 
-    expect(wrapper.findAll('article')).toHaveLength(0)
+    expect(wrapper.findAll('a[href^="/cinema/"]')).toHaveLength(0)
   })
 
   it('с данными из API показывает ленту карточек', async () => {
@@ -40,13 +40,13 @@ describe('HomeCinema', () => {
       props: { items: homeCinemaItems },
     })
 
-    expect(wrapper.findAll('article')).toHaveLength(homeCinemaItems.length)
+    expect(wrapper.findAll('a[href^="/cinema/"]')).toHaveLength(homeCinemaItems.length)
     expect(wrapper.text()).not.toContain('Демо-данные')
 
     /** «Смотреть все» ведёт на страницу раздела, а не открывает виджет Афиши. */
-    const showAll = wrapper.find('a[href="/cinema"]')
-    expect(showAll.exists()).toBe(true)
-    expect(showAll.text()).toContain('Смотреть все')
+    const showAll = wrapper.findAll('a').find((link) => link.attributes('href') === '/cinema')
+    expect(showAll).toBeTruthy()
+    expect(showAll?.text()).toContain('Смотреть все')
   })
 
   it('карточка по макету: без сеансов, цены и кнопки покупки', async () => {

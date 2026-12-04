@@ -1,0 +1,359 @@
+<script setup lang="ts">
+import type { CinemaFilmDetail } from '#shared/types/cinemaDetail'
+
+const props = defineProps<{
+  item: CinemaFilmDetail
+}>()
+
+const metaItems = computed(() => {
+  const rows = [
+    { label: 'Длительность', value: props.item.duration },
+    { label: 'Страна', value: props.item.country },
+    { label: 'Режиссер', value: props.item.director },
+    { label: 'Ограничение', value: props.item.ageRating },
+  ]
+
+  return rows.filter((row) => row.value)
+})
+</script>
+
+<template>
+  <article :class="$style.root">
+    <div :class="$style.primary">
+      <header :class="$style.header">
+        <h1 :class="$style.title">{{ item.title }}</h1>
+        <p :class="$style.genres">{{ item.genres }}</p>
+      </header>
+
+      <div :class="$style.info">
+        <NuxtLink :class="$style.mapCard" :to="item.venue.mapUrl">
+          <div :class="$style.logo">
+            <img
+              :class="$style.logoImage"
+              :src="item.venue.logoSrc"
+              :alt="item.venue.logoAlt"
+              width="100"
+              height="100"
+              loading="lazy"
+              decoding="async"
+            >
+          </div>
+
+          <div :class="$style.mapInfo">
+            <UiTag variant="other">{{ item.venue.floor }}</UiTag>
+            <UiIconLink icon="local:map">Смотреть на схеме</UiIconLink>
+          </div>
+        </NuxtLink>
+
+        <div
+          v-if="item.venue.phone || item.venue.hours || item.venue.website"
+          :class="$style.contacts"
+        >
+          <div v-if="item.venue.phone" :class="$style.contact">
+            <span :class="$style.contactLabel">
+              <UIcon name="local:phone" :class="$style.contactIcon" aria-hidden="true" />
+              Телефон
+            </span>
+            <a
+              v-if="item.venue.phoneHref"
+              :class="$style.contactValue"
+              :href="item.venue.phoneHref"
+            >
+              {{ item.venue.phone }}
+            </a>
+            <span v-else :class="$style.contactValue">{{ item.venue.phone }}</span>
+          </div>
+
+          <div v-if="item.venue.hours" :class="$style.contact">
+            <span :class="$style.contactLabel">
+              <UIcon name="local:time" :class="$style.contactIcon" aria-hidden="true" />
+              Время работы
+            </span>
+            <span :class="$style.contactValue">{{ item.venue.hours }}</span>
+          </div>
+
+          <div v-if="item.venue.website && item.venue.websiteHref" :class="$style.contact">
+            <span :class="$style.contactLabel">
+              <UIcon name="local:globe" :class="$style.contactIcon" aria-hidden="true" />
+              Сайт
+            </span>
+            <a
+              :class="$style.contactValue"
+              :href="item.venue.websiteHref"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {{ item.venue.website }}
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <p v-if="item.description" :class="$style.description">{{ item.description }}</p>
+
+      <div v-if="metaItems.length || item.cast" :class="$style.metaBlock">
+        <dl v-if="metaItems.length" :class="$style.metaGrid">
+          <template v-for="row in metaItems" :key="row.label">
+            <div :class="$style.metaItem">
+              <dt :class="$style.metaLabel">{{ row.label }}</dt>
+              <dd :class="$style.metaValue">{{ row.value }}</dd>
+            </div>
+          </template>
+        </dl>
+
+        <div v-if="item.cast" :class="$style.cast">
+          <p :class="$style.metaLabel">Актерский состав</p>
+          <p :class="$style.castValue">{{ item.cast }}</p>
+        </div>
+      </div>
+
+      <CinemaDetailSchedule
+        v-if="item.schedule.length"
+        :class="$style.schedule"
+        :days="item.schedule"
+      />
+    </div>
+
+    <div :class="$style.poster">
+      <img
+        :class="$style.posterImage"
+        :src="item.posterSrc"
+        :alt="item.posterAlt"
+        width="372"
+        height="560"
+        loading="lazy"
+        decoding="async"
+      >
+    </div>
+  </article>
+</template>
+
+<style module lang="scss">
+@use 'tools' as *;
+
+.root {
+  @include fs-stack(var(--fs-space-6));
+  width: 100%;
+
+  @include from-desktop {
+    display: grid;
+    grid-template-columns: minmax(0, rem(768)) minmax(0, rem(768));
+    gap: var(--fs-space-3);
+    align-items: start;
+    justify-content: space-between;
+  }
+}
+
+.primary {
+  @include fs-stack(var(--fs-space-6));
+  min-width: 0;
+
+  @include from-desktop {
+    order: 1;
+  }
+}
+
+.header {
+  @include fs-stack(var(--fs-space-2));
+}
+
+.title {
+  margin: 0;
+  @include fs-h1;
+  color: var(--fs-color-black);
+}
+
+.genres {
+  margin: 0;
+  @include fs-copy(var(--fs-color-gray));
+}
+
+.info {
+  @include fs-stack(var(--fs-space-3));
+  align-items: flex-start;
+
+  @include from-tablet {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--fs-space-5);
+    align-items: center;
+  }
+}
+
+.mapCard {
+  display: inline-flex;
+  gap: var(--fs-space-2);
+  align-items: center;
+  max-width: 100%;
+  padding: var(--fs-space-2) var(--fs-space-3) var(--fs-space-2) var(--fs-space-2);
+  border-radius: rem(24);
+  color: inherit;
+  text-decoration: none;
+  background-color: var(--fs-color-light);
+  overflow: clip;
+
+  @include from-desktop {
+    border-radius: rem(32);
+  }
+
+  &:focus-visible {
+    @include fs-focus-outline;
+  }
+}
+
+.logo {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: rem(80);
+  height: rem(80);
+  border-radius: rem(16);
+  background-color: var(--fs-color-white);
+  overflow: clip;
+
+  @include from-desktop {
+    width: rem(100);
+    height: rem(100);
+  }
+}
+
+.logoImage {
+  display: block;
+  width: rem(68);
+  height: rem(68);
+  object-fit: contain;
+  object-position: center;
+
+  @include from-desktop {
+    width: rem(72);
+    height: rem(72);
+  }
+}
+
+.mapInfo {
+  @include fs-stack(rem(12));
+  align-items: flex-start;
+}
+
+.contacts {
+  @include fs-stack(var(--fs-space-3));
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fs-space-1);
+  align-items: center;
+}
+
+.contactLabel {
+  display: inline-flex;
+  gap: rem(4);
+  align-items: center;
+  @include fs-text-lg;
+  color: var(--fs-color-gray);
+}
+
+.contactIcon {
+  flex-shrink: 0;
+  width: rem(24);
+  height: rem(24);
+  color: inherit;
+}
+
+.contactValue {
+  @include fs-text-lg;
+  color: var(--fs-color-black);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+
+  &[href]:hover {
+    text-decoration: underline;
+  }
+
+  &[href]:focus-visible {
+    @include fs-focus-outline;
+  }
+}
+
+.description {
+  margin: 0;
+  @include fs-text-lg;
+  color: var(--fs-color-black);
+}
+
+.metaBlock {
+  @include fs-stack(var(--fs-space-3));
+}
+
+.metaGrid {
+  display: grid;
+  gap: var(--fs-space-3);
+  margin: 0;
+
+  @include from-tablet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include from-desktop {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.metaItem {
+  @include fs-stack(var(--fs-space-1));
+  margin: 0;
+}
+
+.metaLabel {
+  margin: 0;
+  @include fs-text-lg;
+  color: var(--fs-color-gray);
+}
+
+.metaValue {
+  margin: 0;
+  @include fs-text-lg;
+  color: var(--fs-color-black);
+}
+
+.cast {
+  @include fs-stack(var(--fs-space-1));
+}
+
+.castValue {
+  margin: 0;
+  @include fs-text-lg;
+  color: var(--fs-color-black);
+}
+
+.schedule {
+  padding-top: var(--fs-space-2);
+}
+
+.poster {
+  width: 100%;
+  min-width: 0;
+
+  @include from-desktop {
+    position: sticky;
+    top: var(--fs-space-5);
+    order: 2;
+  }
+}
+
+.posterImage {
+  display: block;
+  width: 100%;
+  aspect-ratio: 372 / 560;
+  border-radius: var(--fs-radius-2xl);
+  object-fit: cover;
+
+  @include from-desktop {
+    border-radius: var(--fs-radius-3xl);
+  }
+}
+</style>

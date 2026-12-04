@@ -1,5 +1,11 @@
 import type { HomeCinemaFilm } from '#shared/types/home'
 
+/** Сеансы одного формата показа. */
+export type CinemaSessionGroup = {
+  label: string
+  times: string[]
+}
+
 /** Киносутки расписания: дата и те же карточки фильмов, что в `items`, с сеансами этого дня. */
 export type CinemaDay = {
   /** `YYYY-MM-DD`; сеансы после полуночи до 05:59 относятся к этой дате. */

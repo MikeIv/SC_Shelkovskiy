@@ -1,5 +1,5 @@
 import { invalidPayload } from '#shared/api/errors'
-import type { CinemaDay, CinemaListData } from '#shared/types/cinema'
+import type { CinemaDay, CinemaListData, CinemaSessionGroup } from '#shared/types/cinema'
 import type { HomeCinemaFilm } from '#shared/types/home'
 import { asRecord, text } from '#shared/utils/apiRecord'
 import { parseApiDate } from '#shared/utils/formatApiDate'
@@ -77,6 +77,12 @@ function mapFilm(entry: unknown): HomeCinemaFilm[] {
 
   const ageRating = ageLabel(record.ageRating)
   const sessions = sessionTimes(record.sessions)
+  const sessionGroups = mapSessionGroups(record.sessionGroups)
+  const description = text(record.description)
+  const duration = durationLabel(record.duration ?? record.durationMinutes)
+  const country = text(record.country)
+  const director = text(record.director)
+  const cast = text(record.cast ?? record.actors)
 
   return [
     {
@@ -87,6 +93,12 @@ function mapFilm(entry: unknown): HomeCinemaFilm[] {
       posterAlt: text(record.posterAlt) || `Постер фильма «${title}»`,
       ...(ageRating ? { ageRating } : {}),
       ...(sessions.length ? { sessions } : {}),
+      ...(sessionGroups.length ? { sessionGroups } : {}),
+      ...(description ? { description } : {}),
+      ...(duration ? { duration } : {}),
+      ...(country ? { country } : {}),
+      ...(director ? { director } : {}),
+      ...(cast ? { cast } : {}),
     },
   ]
 }
@@ -112,6 +124,30 @@ function ageLabel(value: unknown): string {
   const label = text(value)
 
   return AGE_RATINGS.has(label) ? label : ''
+}
+
+function durationLabel(value: unknown): string {
+  if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
+    return `${Math.trunc(value)} мин.`
+  }
+
+  const label = text(value)
+  if (!label) return ''
+
+  return /\d/.test(label) ? (label.includes('мин') ? label : `${label} мин.`) : label
+}
+
+function mapSessionGroups(value: unknown): CinemaSessionGroup[] {
+  if (!Array.isArray(value)) return []
+
+  return value.flatMap((entry) => {
+    const record = asRecord(entry)
+    const label = text(record?.label) || text(record?.format)
+    const times = sessionTimes(record?.times ?? record?.sessions)
+    if (!label || !times.length) return []
+
+    return [{ label, times }]
+  })
 }
 
 /** Сеансы дня `["17:35", "18:00"]`: мусор и повторы отбрасываем, порядок бэкенда сохраняем. */

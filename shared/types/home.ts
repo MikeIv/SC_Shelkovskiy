@@ -91,6 +91,13 @@ export type HomeCinemaFilm = {
    * до 05:59 бэкенд относит к предыдущему дню — своего пересчёта не делаем.
    */
   sessions?: string[]
+  /** Сеансы по форматам показа на детальной странице; без поля — один блок «2D». */
+  sessionGroups?: { label: string; times: string[] }[]
+  description?: string
+  duration?: string
+  country?: string
+  director?: string
+  cast?: string
 }
 
 export type HomeGalleryAlbum = {
