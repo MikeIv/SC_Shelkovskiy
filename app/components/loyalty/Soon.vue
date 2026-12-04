@@ -132,7 +132,7 @@ function onCtaClick(): void {
 .note {
   max-width: rem(1022);
   margin: 0;
-  overflow-wrap: break-word;
+  @include fs-plain-text;
   @include fs-text;
 }
 .copy .cta {

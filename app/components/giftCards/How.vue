@@ -143,6 +143,6 @@ const { title, watermarkSrc, steps } = defineProps<{
   margin: 0;
   text-align: center;
   @include fs-text;
-  overflow-wrap: break-word;
+  @include fs-plain-text;
 }
 </style>

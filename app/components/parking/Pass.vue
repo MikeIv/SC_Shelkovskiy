@@ -122,7 +122,7 @@ function vehicleImage(item: PageTariffItem): string {
 .desc {
   margin: 0;
   @include fs-text;
-  overflow-wrap: break-word;
+  @include fs-plain-text;
 
   @include from-desktop {
     @include fs-h4;

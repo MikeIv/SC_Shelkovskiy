@@ -209,7 +209,7 @@ const rulesIsDocument = computed(() => /^https?:\/\//i.test(rulesHref))
 .desc {
   margin: 0;
   @include fs-text-lg;
-  overflow-wrap: break-word;
+  @include fs-plain-text;
 
   @include from-desktop {
     @include fs-text;

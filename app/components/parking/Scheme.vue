@@ -111,7 +111,7 @@ onMounted(centerMapScroll)
 .caption {
   max-width: rem(844);
   margin: 0;
-  overflow-wrap: break-word;
+  @include fs-plain-text;
   @include fs-text-lg;
 }
 

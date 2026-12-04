@@ -108,7 +108,7 @@ const { blocks } = defineProps<{
 .specialDesc {
   margin: 0;
   @include fs-text-lg;
-  overflow-wrap: break-word;
+  @include fs-plain-text;
 }
 
 .rates {
@@ -145,6 +145,6 @@ const { blocks } = defineProps<{
 
 .note {
   @include fs-copy(var(--fs-color-gray));
-  overflow-wrap: break-word;
+  @include fs-plain-text;
 }
 </style>

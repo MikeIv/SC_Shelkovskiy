@@ -123,7 +123,7 @@ defineProps<{
 .desc {
   max-width: rem(1022);
   margin: 0;
-  overflow-wrap: break-word;
+  @include fs-plain-text;
   @include fs-text;
 
   @include from-desktop {

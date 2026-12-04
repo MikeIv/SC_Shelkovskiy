@@ -146,7 +146,7 @@ function tone(index: number): 'light' | 'beige' {
 
 .lead {
   margin: 0;
-  overflow-wrap: break-word;
+  @include fs-plain-text;
 
   @include fs-text-lg;
 

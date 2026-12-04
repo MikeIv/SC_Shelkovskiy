@@ -107,7 +107,7 @@ const { title, description, stats, videoPosterSrc, videoPosterAlt, videoSrc } =
 
 .desc {
   margin: 0;
-  overflow-wrap: break-word;
+  @include fs-plain-text;
   @include fs-text-lg;
 }
 

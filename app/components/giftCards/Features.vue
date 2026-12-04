@@ -112,7 +112,7 @@ const { title, imageSrc, imageAlt, items } = defineProps<{
 .itemText {
   margin: 0;
   @include fs-text-lg;
-  overflow-wrap: break-word;
+  @include fs-plain-text;
 }
 
 .media {

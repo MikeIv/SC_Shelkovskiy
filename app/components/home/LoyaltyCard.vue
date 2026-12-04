@@ -132,6 +132,7 @@ $loyalty-hover-duration: 0.65s;
 }
 
 .description {
+  @include fs-plain-text;
   @include fs-copy;
 }
 

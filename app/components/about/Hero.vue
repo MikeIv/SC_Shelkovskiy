@@ -117,7 +117,7 @@ const { title, description, imageSrc, imageSrcMobile, imageAlt, breadcrumbs } = 
 .desc {
   max-width: rem(715);
   margin: 0;
-  overflow-wrap: break-word;
+  @include fs-plain-text;
   @include fs-text;
 
   @include from-desktop {

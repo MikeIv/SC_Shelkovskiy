@@ -154,6 +154,7 @@ const {
 
 .desc {
   margin: 0;
+  @include fs-plain-text;
   @include fs-text;
 }
 

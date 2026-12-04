@@ -141,7 +141,7 @@ const {
 .desc {
   max-width: rem(564);
   margin: 0;
-  overflow-wrap: break-word;
+  @include fs-plain-text;
   @include fs-text-lg;
 }
 

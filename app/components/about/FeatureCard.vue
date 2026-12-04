@@ -115,7 +115,7 @@ const { feature } = defineProps<{
 .desc {
   margin: 0;
   @include fs-text-lg;
-  overflow-wrap: break-word;
+  @include fs-plain-text;
 }
 
 .stats {

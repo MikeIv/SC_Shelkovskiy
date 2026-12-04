@@ -94,7 +94,7 @@ const { title, description, itemsTitle, items } = defineProps<PageStepsBlock>()
 .desc {
   margin: 0;
   @include fs-text-lg;
-  overflow-wrap: break-word;
+  @include fs-plain-text;
 }
 
 .listBlock {
@@ -153,6 +153,6 @@ const { title, description, itemsTitle, items } = defineProps<PageStepsBlock>()
 .text {
   margin: 0;
   @include fs-text-lg;
-  overflow-wrap: break-word;
+  @include fs-plain-text;
 }
 </style>

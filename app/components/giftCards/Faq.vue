@@ -126,7 +126,7 @@ function toggle(id: string) {
   @include fs-h2;
   flex: 1 1 auto;
   min-width: 0;
-  overflow-wrap: break-word;
+  @include fs-plain-text;
 }
 
 .iconWrap {
