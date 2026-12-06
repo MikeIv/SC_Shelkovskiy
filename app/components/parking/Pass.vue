@@ -152,6 +152,11 @@ function vehicleImage(item: PageTariffItem): string {
   }
 }
 
+/**
+ * Карточка — контейнер запросов: на широком экране она 768 (как в макете), на узком
+ * десктопе уже, а картинка плашки сжимается вместе с ней. Типографику поэтому считаем
+ * в `cqw` от ширины карточки, иначе текст остаётся макетного кегля и заезжает на машину.
+ */
 .card {
   position: relative;
   width: 100%;
@@ -159,6 +164,7 @@ function vehicleImage(item: PageTariffItem): string {
   aspect-ratio: 768 / 306;
   border-radius: rem(24);
   overflow: clip;
+  container-type: inline-size;
 
   @include from-desktop {
     border-radius: rem(32);
@@ -192,6 +198,16 @@ function vehicleImage(item: PageTariffItem): string {
   background-color: transparent;
 }
 
+/**
+ * Текст держим на светлой плашке картинки (61 % ширины), не заходя на круг и машину.
+ * 52 % карточки — те же 68.9 % панели у варианта без картинки.
+ */
+.card[data-media='cms'] .copy {
+  @include from-desktop {
+    max-width: 52%;
+  }
+}
+
 .copy {
   position: relative;
   @include fs-stack(rem(4));
@@ -201,9 +217,9 @@ function vehicleImage(item: PageTariffItem): string {
   padding: var(--fs-space-2);
 
   @include from-desktop {
-    gap: var(--fs-space-2);
-    max-width: 55%;
-    padding-inline: var(--fs-space-5);
+    gap: 2.08cqw;
+    max-width: 68.9%;
+    padding-inline: 5.21cqw;
   }
 }
 
@@ -213,6 +229,7 @@ function vehicleImage(item: PageTariffItem): string {
 
   @include from-desktop {
     @include fs-h4;
+    font-size: clamp(#{rem(16)}, 3.13cqw, #{rem(24)});
     font-weight: 400;
   }
 }
@@ -225,17 +242,27 @@ function vehicleImage(item: PageTariffItem): string {
 
   @include from-desktop {
     flex-direction: row;
-    gap: rem(6);
+    flex-wrap: wrap;
+    gap: 0.78cqw;
     align-items: baseline;
   }
 }
 
 .amount {
   @include fs-h2;
+  white-space: nowrap;
+
+  @include from-desktop {
+    font-size: clamp(#{rem(26)}, 5.99cqw, #{rem(46)});
+  }
 }
 
 .unit {
   @include fs-h3;
+
+  @include from-desktop {
+    font-size: clamp(#{rem(22)}, 3.65cqw, #{rem(28)});
+  }
 }
 
 .accent {
