@@ -41,7 +41,17 @@ const restingHeight = ref(0)
 const HEADER_HEIGHT_VAR = '--fs-header-height'
 const HEADER_PINNED_HEIGHT_VAR = '--fs-header-pinned-height'
 const MENU_HEADER_OFFSET_VAR = '--fs-menu-header-offset'
+const NAV_TRANSITION_MS = 300
 let measureTimer = 0
+let releaseTimer = 0
+
+/**
+ * Возврат наверх: шапка остаётся вне потока, пока раскрывается nav. Вернувшись в поток
+ * со свёрнутой полосой, она мгновенно сдвинула бы контент вверх на высоту nav и потом
+ * плавно вернула — из-за этого вторая часть шапки дёргалась.
+ */
+const releasing = ref(false)
+const outOfFlow = computed(() => pinned.value || releasing.value)
 
 /**
  * Отложенный замер живёт дольше теста: `mountSuspended` не размонтирует компонент
@@ -99,7 +109,7 @@ function measureSpacer(): void {
   // Desktop-меню оставляет header в потоке (position: relative) —
   // иначе полоса сверху сдвигает шапку вниз, и она пропадает с верха.
   const takenOutOfFlow =
-    pinned.value ||
+    outOfFlow.value ||
     (menuOpen.value &&
       getComputedStyle(headerRef.value).position === 'fixed')
 
@@ -169,7 +179,24 @@ function closeSearch(): void {
   searchOpen.value = false
 }
 
-watch(pinned, scheduleMeasureSpacer)
+watch(pinned, (isPinned) => {
+  if (canTouchDom()) {
+    window.clearTimeout(releaseTimer)
+
+    // Пинимся и открываем меню — шапка вынута из потока по своим правилам, отпускать нечего.
+    if (isPinned || props.overlay) {
+      releasing.value = false
+    } else {
+      releasing.value = true
+      releaseTimer = window.setTimeout(() => {
+        releasing.value = false
+        measureSpacer()
+      }, NAV_TRANSITION_MS + 20)
+    }
+  }
+
+  scheduleMeasureSpacer()
+})
 watch(menuOpen, scheduleMeasureSpacer)
 watch(() => props.overlay, scheduleMeasureSpacer)
 
@@ -192,6 +219,7 @@ onBeforeUnmount(() => {
 
   window.removeEventListener('resize', measureSpacer)
   window.clearTimeout(measureTimer)
+  window.clearTimeout(releaseTimer)
   document.documentElement.style.removeProperty(HEADER_HEIGHT_VAR)
   document.documentElement.style.removeProperty(HEADER_PINNED_HEIGHT_VAR)
   document.documentElement.style.removeProperty(MENU_HEADER_OFFSET_VAR)
@@ -201,7 +229,7 @@ onBeforeUnmount(() => {
 <template>
   <div :class="$style.shell" :data-menu-open="menuOpen || undefined">
     <div
-      v-show="!overlay && (pinned || menuOpen)"
+      v-show="!overlay && (outOfFlow || menuOpen)"
       :class="$style.spacer"
       :style="{ height: `${spacerHeight}px` }"
       aria-hidden="true"
@@ -211,6 +239,7 @@ onBeforeUnmount(() => {
       :class="$style.root"
       :data-variant="visualVariant"
       :data-overlay="overlay || undefined"
+      :data-out-of-flow="outOfFlow || undefined"
       :data-pinned="pinned || undefined"
       :data-menu-open="menuOpen || undefined"
       :data-hidden="hidden || undefined"
@@ -403,12 +432,15 @@ onBeforeUnmount(() => {
     width: 100%;
   }
 
-  &[data-pinned] {
+  &[data-out-of-flow] {
     position: fixed;
     top: 0;
     right: 0;
     left: 0;
     width: 100%;
+  }
+
+  &[data-pinned] {
     padding-top: rem(24);
     padding-bottom: rem(24);
     border-bottom-right-radius: rem(32);
@@ -508,6 +540,7 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: space-between;
   padding-bottom: var(--fs-space-2);
+  transition: padding 0.25s ease;
 
   @include from-desktop {
     display: grid;
@@ -518,6 +551,10 @@ onBeforeUnmount(() => {
 
   .root[data-pinned] & {
     padding-bottom: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 }
 
