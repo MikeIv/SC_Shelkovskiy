@@ -18,17 +18,19 @@ const cardImage = computed(() => mediaSrc(props.item.imageSrc, 960))
     :to="linkTarget"
     :class="$style.root"
   >
-    <div v-if="item.dateStart" :class="$style.dates">
-      <p :class="$style.date">
-        <span :class="$style.day">{{ item.dateStart.day }}</span>
-        <span :class="$style.month">{{ item.dateStart.month }}</span>
-      </p>
-      <template v-if="item.dateEnd">
-        <span :class="$style.dash">—</span>
+    <div :class="[$style.dates, !item.dateStart && $style.datesEmpty]">
+      <template v-if="item.dateStart">
         <p :class="$style.date">
-          <span :class="$style.day">{{ item.dateEnd.day }}</span>
-          <span :class="$style.month">{{ item.dateEnd.month }}</span>
+          <span :class="$style.day">{{ item.dateStart.day }}</span>
+          <span :class="$style.month">{{ item.dateStart.month }}</span>
         </p>
+        <template v-if="item.dateEnd">
+          <span :class="$style.dash">—</span>
+          <p :class="$style.date">
+            <span :class="$style.day">{{ item.dateEnd.day }}</span>
+            <span :class="$style.month">{{ item.dateEnd.month }}</span>
+          </p>
+        </template>
       </template>
     </div>
 
@@ -92,6 +94,18 @@ const cardImage = computed(() => mediaSrc(props.item.imageSrc, 960))
 
   @include from-desktop {
     width: rem(240);
+  }
+}
+
+/**
+ * Без даты (подборки, многодневные) колонка пустая, но место держит: с планшета карточка
+ * идёт в строку, и картинка иначе уезжает влево от соседних. На мобильном скрыта.
+ */
+.datesEmpty {
+  display: none;
+
+  @include from-tablet {
+    display: flex;
   }
 }
 

@@ -25,7 +25,7 @@ describe('EventsAfisha', () => {
     expect(image.attributes('alt')).toBe('Концерт в атриуме')
   })
 
-  it('без даты начала не выводит колонку с числом', async () => {
+  it('без даты начала не выводит число, но колонку даты держит в разметке', async () => {
     const { dateStart: _dateStart, ...withoutDate } = item
 
     const wrapper = await mountSuspended(EventsAfisha, { props: { item: withoutDate } })
@@ -33,5 +33,7 @@ describe('EventsAfisha', () => {
     expect(wrapper.text()).not.toContain('29')
     expect(wrapper.text()).not.toContain('сентября')
     expect(wrapper.find('img').exists()).toBe(true)
+    // Пустая колонка даты нужна сетке: иначе картинка уезжает влево от соседних строк.
+    expect(wrapper.element.children).toHaveLength(3)
   })
 })
