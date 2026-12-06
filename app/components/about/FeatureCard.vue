@@ -73,8 +73,11 @@ const { feature } = defineProps<{
   overflow: clip;
 
   @include from-desktop {
-    width: rem(382);
-    height: rem(380);
+    flex: 0 0 44%;
+    width: auto;
+    min-width: 0;
+    height: auto;
+    aspect-ratio: 382 / 380;
     border-radius: rem(32);
   }
 }
