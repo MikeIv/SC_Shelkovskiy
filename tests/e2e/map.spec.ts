@@ -40,6 +40,39 @@ test.describe('Схема ТРЦ', () => {
     )
   })
 
+  test('6 этаж: локация World Class открывает попап и ведёт на арендатора', async ({ page }) => {
+    await page.goto('/map')
+
+    // Клик до гидратации теряется — повторяем, пока не переключится этаж.
+    await expect(async () => {
+      await page.getByRole('button', { name: '6', exact: true }).click()
+      await expect(page.locator('[data-unit]')).toHaveCount(1, { timeout: 1_000 })
+    }).toPass({ timeout: 15_000 })
+
+    const dialog = page.getByRole('dialog', { name: 'WORLD CLASS' })
+
+    await expect(async () => {
+      await page.locator('[data-unit]').first().click()
+      await expect(dialog).toBeVisible({ timeout: 1_000 })
+    }).toPass({ timeout: 15_000 })
+
+    await expect(dialog).toContainText('6 этаж')
+    await expect(dialog.getByRole('link')).toHaveAttribute('href', '/entertainment/world-class')
+  })
+
+  test('ссылка ?tenant= открывает 6 этаж с попапом World Class', async ({ page }) => {
+    await page.goto('/map?tenant=world-class')
+
+    const dialog = page.getByRole('dialog', { name: 'WORLD CLASS' })
+
+    await expect(dialog).toBeVisible()
+    await expect(dialog.getByRole('link')).toHaveAttribute('href', '/entertainment/world-class')
+    await expect(page.getByRole('button', { name: '6', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+  })
+
   test('этажи меняют набор помещений, нижний уровень парковки без помещений', async ({ page }) => {
     await page.goto('/map')
 

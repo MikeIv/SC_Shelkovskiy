@@ -51,7 +51,7 @@ const OUTPUT_FILES = {
 }
 
 /** Этажи без кликабельных помещений: план показывается как статичная схема. */
-const STATIC_FLOORS = new Set(['6', '-4'])
+const STATIC_FLOORS = new Set(['-4'])
 
 /** Этажи, где помещений кроме кураторских нет: автосопоставления не будет. */
 const CURATED_ONLY_FLOORS = new Set(['-2', '-3'])
@@ -64,10 +64,15 @@ const CURATED_ONLY_FLOORS = new Set(['-2', '-3'])
  * на 5 этаже тоже кураторская: аттракцион нарисован окружностью, которой нет в
  * группе помещений.
  *
+ * 6 этаж целиком занят фитнес-клубом: на плане одна подпись, а его помещения
+ * нарисованы детально, без группы залитых фигур. Контур клуба берётся по точке
+ * в его белой области — она же подпись «WORLD CLASS».
+ *
  * @type {Record<string, Array<{ label: string; at: [number, number] }>>}
  */
 const CURATED_UNITS = {
   5: [{ label: 'КАРУСЕЛЬ', at: [2121, 804] }],
+  6: [{ label: 'WORLD CLASS', at: [450, 700] }],
   '-2': [{ label: '13 DETAILING & CAR WASH', at: [384, 867] }],
   '-3': [
     { label: 'ЦЕНТР ДООСНАЩЕНИЯ', at: [1941, 416] },
@@ -263,7 +268,7 @@ function renderDataFile(floors) {
     ' */',
     "import type { SchemeUnit } from '#shared/types/scheme'",
     '',
-    '/** Помещения по id этажей (`0`…`6`, парковки `-2`/`-3`; 6 этаж и `-4` — статичные схемы). */',
+    '/** Помещения по id этажей (`0`…`6`, парковки `-2`/`-3`; `-4` — статичная схема). */',
     `export const schemeFloorUnits: Record<string, SchemeUnit[]> = ${JSON.stringify(floors, null, 2)}`,
     '',
   ].join('\n')

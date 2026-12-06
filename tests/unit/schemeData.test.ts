@@ -16,11 +16,24 @@ const PARKING_ZONES = [
 ]
 
 describe('schemeFloorUnits', () => {
-  it('содержит помещения этажей 0–5 и кураторские зоны паркинга', () => {
-    expect(Object.keys(schemeFloorUnits).sort()).toEqual(['-2', '-3', '0', '1', '2', '3', '4', '5'])
+  it('содержит помещения этажей 0–6 и кураторские зоны паркинга', () => {
+    expect(Object.keys(schemeFloorUnits).sort()).toEqual([
+      '-2',
+      '-3',
+      '0',
+      '1',
+      '2',
+      '3',
+      '4',
+      '5',
+      '6',
+    ])
 
     for (const [floorId, units] of Object.entries(schemeFloorUnits)) {
-      expect(units.length, floorId).toBeGreaterThan(floorId.startsWith('-') ? 0 : 20)
+      /** 6 этаж занят одним арендатором, зоны паркинга заданы вручную. */
+      const minUnits = floorId === '6' || floorId.startsWith('-') ? 1 : 20
+
+      expect(units.length, floorId).toBeGreaterThanOrEqual(minUnits)
     }
   })
 
@@ -91,10 +104,11 @@ describe('schemePage', () => {
     }
   })
 
-  it('этаж 6 и -4 статичны, на паркинге кликабельны только зоны услуг', () => {
+  it('6 этаж занят одним арендатором, на паркинге кликабельны только зоны услуг', () => {
     const floor6 = schemePage.mallFloors.find((floor) => floor.id === '6')
 
-    expect(floor6?.units).toEqual([])
+    expect(floor6?.units.map((unit) => unit.name)).toEqual(['WORLD CLASS'])
+    expect(floor6?.units[0]?.status).toBe('open')
     expect(schemePage.parkingFloors.map((floor) => floor.id)).toEqual(['-2', '-3', '-4'])
 
     const zones = schemePage.parkingFloors.flatMap((floor) =>
