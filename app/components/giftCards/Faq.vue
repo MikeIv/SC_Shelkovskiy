@@ -1,18 +1,13 @@
 <script setup lang="ts">
 import type { GiftCardsFaqItem } from '#shared/types/giftCards'
 
-const props = withDefaults(
-  defineProps<{
-    title: string
-    items: GiftCardsFaqItem[]
-    defaultOpenId?: string
-  }>(),
-  {
-    defaultOpenId: '',
-  },
-)
+defineProps<{
+  title: string
+  items: GiftCardsFaqItem[]
+}>()
 
-const openId = ref(props.defaultOpenId || props.items[0]?.id || '')
+/** На открытии страницы все ответы свёрнуты: аккордеон раскрывается только кликом. */
+const openId = ref('')
 
 function toggle(id: string) {
   openId.value = openId.value === id ? '' : id

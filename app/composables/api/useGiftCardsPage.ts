@@ -33,11 +33,10 @@ export type GiftCardsHowView = {
   steps: GiftCardsStep[]
 }
 
-/** Секция «Ответы на вопросы»: блок `faq`; `defaultOpenId` раскрывает вопрос по умолчанию. */
+/** Секция «Ответы на вопросы»: блок `faq`; на открытии страницы все пункты свёрнуты. */
 export type GiftCardsFaqView = {
   title: string
   items: GiftCardsFaqItem[]
-  defaultOpenId: string
 }
 
 /** Что читает страница «Подарочные карты»: заголовок, блоки в порядке админки и SEO. */
@@ -136,21 +135,18 @@ function resolveHow(block: PageStepsBlock | null): GiftCardsHowView | null {
 }
 
 /**
- * Id пункта — ещё и id панели аккордеона. В кадре раскрыт второй вопрос; при одном
- * пункте компонент раскрывает первый сам.
+ * Id пункта — он же id панели аккордеона (`aria-controls`/`hidden`). Раскрытого по
+ * умолчанию пункта нет: на открытии страницы свёрнуты все.
  */
 function resolveFaq(block: PageFaqBlock | null): GiftCardsFaqView | null {
   if (!block?.items.length) return null
 
-  const items: GiftCardsFaqItem[] = block.items.map((item, index) => ({
-    id: `gift-faq-${index}`,
-    question: item.question,
-    answer: item.answer,
-  }))
-
   return {
     title: block.title,
-    items,
-    defaultOpenId: items[1]?.id ?? '',
+    items: block.items.map((item, index) => ({
+      id: `gift-faq-${index}`,
+      question: item.question,
+      answer: item.answer,
+    })),
   }
 }

@@ -20,22 +20,36 @@ const thirdItem = {
 const items = [firstItem, secondItem, thirdItem]
 
 describe('GiftCardsFaq', () => {
-  it('по умолчанию раскрывает второй вопрос и рендерит HTML ответа элементом', async () => {
+  it('на открытии страницы выводит все вопросы свёрнутыми', async () => {
     const wrapper = await mountSuspended(GiftCardsFaq, {
-      props: { title: 'Ответы на вопросы', items, defaultOpenId: secondItem.id },
+      props: { title: 'Ответы на вопросы', items },
     })
 
     expect(wrapper.findAll('button')).toHaveLength(3)
-    expect(wrapper.get(`button[aria-controls="${firstItem.id}"]`).attributes('aria-expanded')).toBe(
+    expect(wrapper.findAll('button').map((button) => button.attributes('aria-expanded'))).toEqual([
       'false',
-    )
-    const secondTrigger = wrapper.get(`button[aria-controls="${secondItem.id}"]`)
-    expect(secondTrigger.attributes('aria-expanded')).toBe('true')
+      'false',
+      'false',
+    ])
 
-    /** Панель — тот же id, что у `aria-controls`: второй ответ виден, остальные скрыты. */
+    /** Панель — тот же id, что у `aria-controls`: пока свёрнуто, все ответы скрыты. */
+    for (const item of items) {
+      expect(wrapper.get(`#${item.id}`).element.hasAttribute('hidden')).toBe(true)
+    }
+  })
+
+  it('клик раскрывает ответ и рендерит его HTML элементами', async () => {
+    const wrapper = await mountSuspended(GiftCardsFaq, {
+      props: { title: 'Ответы на вопросы', items },
+    })
+
+    await wrapper.get(`button[aria-controls="${secondItem.id}"]`).trigger('click')
+
+    expect(
+      wrapper.get(`button[aria-controls="${secondItem.id}"]`).attributes('aria-expanded'),
+    ).toBe('true')
     expect(wrapper.get(`#${secondItem.id}`).element.hasAttribute('hidden')).toBe(false)
     expect(wrapper.get(`#${firstItem.id}`).element.hasAttribute('hidden')).toBe(true)
-    expect(wrapper.get(`#${thirdItem.id}`).element.hasAttribute('hidden')).toBe(true)
 
     const paragraphs = wrapper.get(`#${secondItem.id}`).findAll('p')
     expect(paragraphs).toHaveLength(2)
@@ -45,7 +59,7 @@ describe('GiftCardsFaq', () => {
 
   it('клик по другому вопросу переключает панели, повторный клик закрывает', async () => {
     const wrapper = await mountSuspended(GiftCardsFaq, {
-      props: { title: 'Ответы на вопросы', items, defaultOpenId: secondItem.id },
+      props: { title: 'Ответы на вопросы', items },
     })
 
     const thirdTrigger = wrapper.get(`button[aria-controls="${thirdItem.id}"]`)
@@ -65,14 +79,13 @@ describe('GiftCardsFaq', () => {
     expect(wrapper.get(`#${thirdItem.id}`).element.hasAttribute('hidden')).toBe(true)
   })
 
-  it('при одном вопросе раскрывает первый', async () => {
+  it('при одном вопросе тоже ничего не раскрывает сам', async () => {
     const wrapper = await mountSuspended(GiftCardsFaq, {
       props: { title: 'Ответы на вопросы', items: [firstItem] },
     })
 
     expect(wrapper.findAll('button')).toHaveLength(1)
-    const trigger = wrapper.get(`button[aria-controls="${firstItem.id}"]`)
-    expect(trigger.attributes('aria-expanded')).toBe('true')
-    expect(wrapper.get(`#${firstItem.id} p`).text()).toBe('Указан на лицевой стороне')
+    expect(wrapper.get('button').attributes('aria-expanded')).toBe('false')
+    expect(wrapper.get(`#${firstItem.id}`).element.hasAttribute('hidden')).toBe(true)
   })
 })
