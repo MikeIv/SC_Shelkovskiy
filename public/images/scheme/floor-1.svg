@@ -665,22 +665,22 @@
     <line class="cls-41" x1="2606.99" y1="1127.12" x2="2606.99" y2="1220.99"/>
     <polygon class="cls-96" points="2595.74 1135.65 2606.99 1130.87 2618.24 1135.65 2606.99 1108.99 2595.74 1135.65"/>
   </g>
-  <text class="cls-13" transform="translate(2490.5415 1272.2642)"><tspan x="0" y="0">А</tspan><tspan class="cls-86" x="24.46" y="0">В</tspan><tspan class="cls-67" x="45.92" y="0">Т</tspan><tspan class="cls-65" x="65.07" y="0">ОВО</tspan><tspan class="cls-103" x="143.01" y="0">К</tspan><tspan class="cls-50" x="164.71" y="0">З</tspan><tspan x="183.96" y="0">АЛ</tspan></text>
+  <text class="cls-13" transform="translate(2490.5415 1272.2642)"><tspan x="0" y="0">А</tspan><tspan class="cls-86" y="0">В</tspan><tspan class="cls-67" y="0">Т</tspan><tspan class="cls-65" y="0">ОВО</tspan><tspan class="cls-103" y="0">К</tspan><tspan class="cls-50" y="0">З</tspan><tspan y="0">АЛ</tspan></text>
   <g>
     <line class="cls-41" x1="1582.4" y1="1127.12" x2="1582.4" y2="1220.99"/>
     <polygon class="cls-96" points="1571.15 1135.65 1582.4 1130.87 1593.65 1135.65 1582.4 1108.99 1571.15 1135.65"/>
   </g>
-  <text class="cls-13" transform="translate(1482.6293 1272.2642)"><tspan class="cls-58" x="0" y="0">В</tspan><tspan class="cls-68" x="21.36" y="0">Х</tspan><tspan class="cls-95" x="41.49" y="0">О</tspan><tspan x="68.75" y="0">Д В ТРЦ</tspan></text>
+  <text class="cls-13" transform="translate(1482.6293 1272.2642)"><tspan class="cls-58" x="0" y="0">В</tspan><tspan class="cls-68" y="0">Х</tspan><tspan class="cls-95" y="0">О</tspan><tspan y="0">Д В ТРЦ</tspan></text>
   <g>
     <line class="cls-41" x1="1231.29" y1="1127.12" x2="1231.29" y2="1220.99"/>
     <polygon class="cls-96" points="1220.04 1135.65 1231.29 1130.87 1242.53 1135.65 1231.29 1108.99 1220.04 1135.65"/>
   </g>
-  <text class="cls-13" transform="translate(1158.1754 1272.2642)"><tspan x="0" y="0">ФИТН</tspan><tspan class="cls-25" x="100.43" y="0">Е</tspan><tspan x="119.1" y="0">С</tspan></text>
+  <text class="cls-13" transform="translate(1158.1754 1272.2642)"><tspan x="0" y="0">ФИТН</tspan><tspan class="cls-25" y="0">Е</tspan><tspan y="0">С</tspan></text>
   <g>
     <line class="cls-41" x1="354.38" y1="778.85" x2="260.51" y2="778.85"/>
     <polygon class="cls-96" points="345.85 767.6 350.63 778.85 345.85 790.1 372.51 778.85 345.85 767.6"/>
   </g>
-  <text class="cls-13" transform="translate(228.15 878.61) rotate(-90)"><tspan class="cls-58" x="0" y="0">В</tspan><tspan class="cls-68" x="21.36" y="0">Х</tspan><tspan class="cls-95" x="41.49" y="0">О</tspan><tspan x="68.75" y="0">Д В ТРЦ</tspan></text>
+  <text class="cls-13" transform="translate(228.15 878.61) rotate(-90)"><tspan class="cls-58" x="0" y="0">В</tspan><tspan class="cls-68" y="0">Х</tspan><tspan class="cls-95" y="0">О</tspan><tspan y="0">Д В ТРЦ</tspan></text>
   <g>
     <g>
       <g>
@@ -755,59 +755,59 @@
       </g>
     </g>
   </g>
-  <text class="cls-14" transform="translate(1726.6143 1060.9248) rotate(-90)"><tspan x="0" y="0">585*З</tspan><tspan class="cls-108" x="40.36" y="0">О</tspan><tspan x="52.35" y="0">Л</tspan><tspan class="cls-75" x="63.69" y="0">ОТ</tspan><tspan class="cls-106" x="84.13" y="0">ОЙ</tspan></text>
-  <text class="cls-14" transform="translate(1761.7529 778.5159)"><tspan x="0" y="0">MILAN</tspan><tspan class="cls-89" x="49.18" y="0">A</tspan><tspan x="5.26" y="19">SI</tspan><tspan class="cls-52" x="19.22" y="19">L</tspan><tspan x="25.87" y="19">VER</tspan></text>
-  <text class="cls-14" transform="translate(1351.0166 877.9602)"><tspan x="0" y="0">G</tspan><tspan class="cls-84" x="11.96" y="0">R</tspan><tspan class="cls-1" x="21.78" y="0">A</tspan><tspan x="32.14" y="0">SSE</tspan><tspan class="cls-105" x="-17.44" y="19">P</tspan><tspan x="-8.94" y="19">ARF</tspan><tspan class="cls-23" x="19.77" y="19">U</tspan><tspan x="30.56" y="19">MERIE</tspan></text>
-  <text class="cls-14" transform="translate(1234.25 831.8469)"><tspan x="0" y="0">KA</tspan><tspan class="cls-84" x="20.61" y="0">R</tspan><tspan class="cls-4" x="30.43" y="0">A</tspan><tspan class="cls-75" x="40.2" y="0">T</tspan><tspan class="cls-31" x="48.63" y="0">O</tspan><tspan class="cls-45" x="60.54" y="0">V</tspan></text>
-  <text class="cls-14" transform="translate(1111.4922 889.467)"><tspan x="0" y="0">EYFE</tspan><tspan class="cls-36" x="34.98" y="0">L</tspan></text>
-  <text class="cls-14" transform="translate(985.04 795.6)"><tspan x="0" y="0">SI</tspan><tspan class="cls-52" x="13.96" y="0">L</tspan><tspan x="20.61" y="0">VER</tspan><tspan x="-4.84" y="19">&amp;SI</tspan><tspan class="cls-39" x="18.81" y="19">L</tspan><tspan class="cls-94" x="25.46" y="19">VER</tspan></text>
-  <text class="cls-14" transform="translate(1079.0986 780.2893)"><tspan x="0" y="0">585*З</tspan><tspan class="cls-108" x="40.36" y="0">О</tspan><tspan x="52.35" y="0">Л</tspan><tspan class="cls-75" x="63.69" y="0">ОТ</tspan><tspan class="cls-106" x="84.13" y="0">ОЙ</tspan></text>
+  <text class="cls-14" transform="translate(1726.6143 1060.9248) rotate(-90)"><tspan x="0" y="0">585*З</tspan><tspan class="cls-108" y="0">О</tspan><tspan y="0">Л</tspan><tspan class="cls-75" y="0">ОТ</tspan><tspan class="cls-106" y="0">ОЙ</tspan></text>
+  <text class="cls-14" transform="translate(1761.7529 778.5159)"><tspan x="0" y="0">MILAN</tspan><tspan class="cls-89" y="0">A</tspan><tspan x="5.26" y="19">SI</tspan><tspan class="cls-52" y="19">L</tspan><tspan y="19">VER</tspan></text>
+  <text class="cls-14" transform="translate(1351.0166 877.9602)"><tspan x="0" y="0">G</tspan><tspan class="cls-84" y="0">R</tspan><tspan class="cls-1" y="0">A</tspan><tspan y="0">SSE</tspan><tspan class="cls-105" x="-17.44" y="19">P</tspan><tspan y="19">ARF</tspan><tspan class="cls-23" y="19">U</tspan><tspan y="19">MERIE</tspan></text>
+  <text class="cls-14" transform="translate(1234.25 831.8469)"><tspan x="0" y="0">KA</tspan><tspan class="cls-84" y="0">R</tspan><tspan class="cls-4" y="0">A</tspan><tspan class="cls-75" y="0">T</tspan><tspan class="cls-31" y="0">O</tspan><tspan class="cls-45" y="0">V</tspan></text>
+  <text class="cls-14" transform="translate(1111.4922 889.467)"><tspan x="0" y="0">EYFE</tspan><tspan class="cls-36" y="0">L</tspan></text>
+  <text class="cls-14" transform="translate(985.04 795.6)"><tspan x="0" y="0">SI</tspan><tspan class="cls-52" y="0">L</tspan><tspan y="0">VER</tspan><tspan x="-4.84" y="19">&amp;SI</tspan><tspan class="cls-39" y="19">L</tspan><tspan class="cls-94" y="19">VER</tspan></text>
+  <text class="cls-14" transform="translate(1079.0986 780.2893)"><tspan x="0" y="0">585*З</tspan><tspan class="cls-108" y="0">О</tspan><tspan y="0">Л</tspan><tspan class="cls-75" y="0">ОТ</tspan><tspan class="cls-106" y="0">ОЙ</tspan></text>
   <text class="cls-14" transform="translate(895.44 777.79)"><tspan x="0" y="0">ЧЕХЛЫ</tspan></text>
-  <text class="cls-14" transform="translate(867.47 889.47)"><tspan x="0" y="0">ЮВЕЛИРОЧК</tspan><tspan class="cls-51" x="97.75" y="0">А</tspan></text>
-  <text class="cls-11" transform="translate(1466.2351 1182.1729) rotate(-90)"><tspan x="0" y="0">ВО</tspan><tspan class="cls-100" x="17.5" y="0">С</tspan><tspan class="cls-97" x="26.56" y="0">Т</tspan><tspan class="cls-35" x="33.27" y="0">ОЧНЫЙ</tspan><tspan x="6.34" y="11.94">Э</tspan><tspan class="cls-72" x="15.6" y="11.94">К</tspan><tspan x="22.97" y="11.94">СПР</tspan><tspan class="cls-99" x="48.03" y="11.94">Е</tspan><tspan class="cls-35" x="54.57" y="11.94">СС</tspan></text>
-  <text class="cls-17" transform="translate(1824.3423 1147.9688) rotate(-90)"><tspan x="0" y="0">SUNLIGH</tspan><tspan class="cls-8" x="133.51" y="0">T</tspan></text>
-  <text class="cls-10" transform="translate(1726.2632 1180.2051) rotate(-90)"><tspan x="0" y="0">BUKE</tspan><tspan class="cls-7" x="60.4" y="0">T</tspan><tspan class="cls-48" x="73.91" y="0">SI</tspan></text>
-  <text class="cls-10" transform="translate(1405.1729 1132.9639) rotate(-90)"><tspan x="0" y="0">RE</tspan><tspan class="cls-83" x="28.55" y="0">S</tspan><tspan class="cls-26" x="42.73" y="0">T</tspan><tspan class="cls-62" x="55.88" y="0">ORE:</tspan></text>
-  <text class="cls-10" transform="translate(1318.6406 1090.6396) rotate(-90)"><tspan class="cls-77" x="0" y="0">S</tspan><tspan x="13.95" y="0">AMSUNG</tspan></text>
-  <text class="cls-14" transform="translate(1128.2305 1009.8762)"><tspan class="cls-55" x="0" y="0">К</tspan><tspan class="cls-22" x="9.25" y="0">ОМ</tspan><tspan class="cls-94" x="36.02" y="0">ФОР</tspan><tspan class="cls-24" x="71.13" y="0">Т</tspan><tspan x="14.92" y="19">О</tspan><tspan class="cls-98" x="27.26" y="19">Б</tspan><tspan x="36.44" y="19">УВ</tspan><tspan class="cls-31" x="55.51" y="19">Ь</tspan></text>
-  <text class="cls-11" transform="translate(868.54 987.33)"><tspan x="0" y="0">С</tspan><tspan class="cls-90" x="9.21" y="0">В</tspan><tspan x="16.83" y="0">ЯЗЬ</tspan><tspan class="cls-33" x="39.29" y="0">.</tspan><tspan x="42.23" y="0">ON</tspan></text>
+  <text class="cls-14" transform="translate(867.47 889.47)"><tspan x="0" y="0">ЮВЕЛИРОЧК</tspan><tspan class="cls-51" y="0">А</tspan></text>
+  <text class="cls-11" transform="translate(1466.2351 1182.1729) rotate(-90)"><tspan x="0" y="0">ВО</tspan><tspan class="cls-100" y="0">С</tspan><tspan class="cls-97" y="0">Т</tspan><tspan class="cls-35" y="0">ОЧНЫЙ</tspan><tspan x="6.34" y="11.94">Э</tspan><tspan class="cls-72" y="11.94">К</tspan><tspan y="11.94">СПР</tspan><tspan class="cls-99" y="11.94">Е</tspan><tspan class="cls-35" y="11.94">СС</tspan></text>
+  <text class="cls-17" transform="translate(1824.3423 1147.9688) rotate(-90)"><tspan x="0" y="0">SUNLIGH</tspan><tspan class="cls-8" y="0">T</tspan></text>
+  <text class="cls-10" transform="translate(1726.2632 1180.2051) rotate(-90)"><tspan x="0" y="0">BUKE</tspan><tspan class="cls-7" y="0">T</tspan><tspan class="cls-48" y="0">SI</tspan></text>
+  <text class="cls-10" transform="translate(1405.1729 1132.9639) rotate(-90)"><tspan x="0" y="0">RE</tspan><tspan class="cls-83" y="0">S</tspan><tspan class="cls-26" y="0">T</tspan><tspan class="cls-62" y="0">ORE:</tspan></text>
+  <text class="cls-10" transform="translate(1318.6406 1090.6396) rotate(-90)"><tspan class="cls-77" x="0" y="0">S</tspan><tspan y="0">AMSUNG</tspan></text>
+  <text class="cls-14" transform="translate(1128.2305 1009.8762)"><tspan class="cls-55" x="0" y="0">К</tspan><tspan class="cls-22" y="0">ОМ</tspan><tspan class="cls-94" y="0">ФОР</tspan><tspan class="cls-24" y="0">Т</tspan><tspan x="14.92" y="19">О</tspan><tspan class="cls-98" y="19">Б</tspan><tspan y="19">УВ</tspan><tspan class="cls-31" y="19">Ь</tspan></text>
+  <text class="cls-11" transform="translate(868.54 987.33)"><tspan x="0" y="0">С</tspan><tspan class="cls-90" y="0">В</tspan><tspan y="0">ЯЗЬ</tspan><tspan class="cls-33" y="0">.</tspan><tspan y="0">ON</tspan></text>
   <text class="cls-10" transform="translate(866.7715 1137.4221)"><tspan x="0" y="0">TEZENIS</tspan></text>
-  <text class="cls-10" transform="translate(553.0754 1057.9814) rotate(-90)"><tspan x="0" y="0">АПТЕК</tspan><tspan class="cls-28" x="75.4" y="0">А</tspan><tspan x="23.05" y="25">36,6</tspan></text>
-  <text class="cls-10" transform="translate(317.6416 1032.6975)"><tspan x="0" y="0">Ш</tspan><tspan class="cls-30" x="22.79" y="0">Е</tspan><tspan class="cls-48" x="35.62" y="0">Ф </tspan><tspan class="cls-87" x="62.18" y="0">С</tspan><tspan x="79.94" y="0">ТЕЙ</tspan><tspan class="cls-92" x="124.03" y="0">К</tspan><tspan class="cls-56" x="22.83" y="25">&amp;</tspan><tspan x="37.32" y="25" xml:space="preserve"> КЕ</tspan><tspan class="cls-26" x="71.34" y="25">Б</tspan><tspan x="85.29" y="25">АБ</tspan></text>
-  <text class="cls-10" transform="translate(331.8 918.82)"><tspan class="cls-56" x="0" y="0">М</tspan><tspan class="cls-26" x="22.19" y="0">Т</tspan><tspan x="35.34" y="0">С</tspan></text>
-  <text class="cls-14" transform="translate(300.19 637.2)"><tspan x="0" y="0">АКАДЕМИЯ</tspan><tspan x="-14.33" y="19">БРИЛЛИАН</tspan><tspan class="cls-80" x="70.85" y="19">Т</tspan><tspan x="79.28" y="19">ОВ</tspan></text>
-  <text class="cls-10" transform="translate(309.94 568.6)"><tspan x="0" y="0">SIMPLE</tspan><tspan class="cls-3" x="84.46" y="0"> </tspan><tspan x="89.61" y="0">WINE</tspan></text>
-  <text class="cls-11" transform="translate(518.29 635.34)"><tspan x="0" y="0">ОБМЕН</tspan><tspan class="cls-79" x="-5.55" y="11.94">В</tspan><tspan x="1.93" y="11.94">АЛ</tspan><tspan class="cls-97" x="19.53" y="11.94">Ю</tspan><tspan x="31.94" y="11.94">ТЫ</tspan></text>
-  <text class="cls-11" transform="translate(619.93 588.79)"><tspan x="0" y="0">YVES</tspan><tspan class="cls-102" x="-9.78" y="11.94">R</tspan><tspan x="-1.95" y="11.94">OCHER</tspan></text>
-  <text class="cls-14" transform="translate(718.19 595.45) rotate(-90)"><tspan x="0" y="0">A</tspan><tspan class="cls-36" x="10.77" y="0">D</tspan><tspan x="21.43" y="0">AM</tspan><tspan class="cls-93" x="46.83" y="0">A</tspan><tspan x="57.19" y="0">S</tspan></text>
-  <text class="cls-14" transform="translate(758.8 566.28)"><tspan x="0" y="0">ЛИНЗМ</tspan><tspan class="cls-31" x="56.77" y="0">А</tspan><tspan class="cls-73" x="67.11" y="0">С</tspan><tspan class="cls-106" x="78.49" y="0">ТЕ</tspan><tspan class="cls-76" x="95.64" y="0">Р</tspan></text>
+  <text class="cls-10" transform="translate(553.0754 1057.9814) rotate(-90)"><tspan x="0" y="0">АПТЕК</tspan><tspan class="cls-28" y="0">А</tspan><tspan x="23.05" y="25">36,6</tspan></text>
+  <text class="cls-10" transform="translate(317.6416 1032.6975)"><tspan x="0" y="0">Ш</tspan><tspan class="cls-30" y="0">Е</tspan><tspan class="cls-48" y="0">Ф </tspan><tspan class="cls-87" y="0">С</tspan><tspan y="0">ТЕЙ</tspan><tspan class="cls-92" y="0">К</tspan><tspan class="cls-56" x="22.83" y="25">&amp;</tspan><tspan y="25" xml:space="preserve"> КЕ</tspan><tspan class="cls-26" y="25">Б</tspan><tspan y="25">АБ</tspan></text>
+  <text class="cls-10" transform="translate(331.8 918.82)"><tspan class="cls-56" x="0" y="0">М</tspan><tspan class="cls-26" y="0">Т</tspan><tspan y="0">С</tspan></text>
+  <text class="cls-14" transform="translate(300.19 637.2)"><tspan x="0" y="0">АКАДЕМИЯ</tspan><tspan x="-14.33" y="19">БРИЛЛИАН</tspan><tspan class="cls-80" y="19">Т</tspan><tspan y="19">ОВ</tspan></text>
+  <text class="cls-10" transform="translate(309.94 568.6)"><tspan x="0" y="0">SIMPLE</tspan><tspan class="cls-3" y="0"> </tspan><tspan y="0">WINE</tspan></text>
+  <text class="cls-11" transform="translate(518.29 635.34)"><tspan x="0" y="0">ОБМЕН</tspan><tspan class="cls-79" x="-5.55" y="11.94">В</tspan><tspan y="11.94">АЛ</tspan><tspan class="cls-97" y="11.94">Ю</tspan><tspan y="11.94">ТЫ</tspan></text>
+  <text class="cls-11" transform="translate(619.93 588.79)"><tspan x="0" y="0">YVES</tspan><tspan class="cls-102" x="-9.78" y="11.94">R</tspan><tspan y="11.94">OCHER</tspan></text>
+  <text class="cls-14" transform="translate(718.19 595.45) rotate(-90)"><tspan x="0" y="0">A</tspan><tspan class="cls-36" y="0">D</tspan><tspan y="0">AM</tspan><tspan class="cls-93" y="0">A</tspan><tspan y="0">S</tspan></text>
+  <text class="cls-14" transform="translate(758.8 566.28)"><tspan x="0" y="0">ЛИНЗМ</tspan><tspan class="cls-31" y="0">А</tspan><tspan class="cls-73" y="0">С</tspan><tspan class="cls-106" y="0">ТЕ</tspan><tspan class="cls-76" y="0">Р</tspan></text>
   <text class="cls-14" transform="translate(880.58 566.28)"><tspan x="0" y="0">БИЛАЙН</tspan></text>
-  <text class="cls-10" transform="translate(1005.8096 577.2883)"><tspan x="0" y="0">НИК</tspan><tspan class="cls-28" x="49.71" y="0">А</tspan></text>
-  <text class="cls-14" transform="translate(1147.2979 572.5344)"><tspan x="0" y="0">МЕ</tspan><tspan class="cls-43" x="23.01" y="0">Г</tspan><tspan class="cls-89" x="29.38" y="0">А</tspan><tspan x="39.73" y="0">ФОН</tspan><tspan class="cls-6" x="18.27" y="19">Y</tspan><tspan class="cls-75" x="27.61" y="19">O</tspan><tspan class="cls-4" x="39.63" y="19">T</tspan><tspan class="cls-89" x="47.38" y="19">A</tspan></text>
-  <text class="cls-14" transform="translate(1510.0396 603.4307) rotate(-90)"><tspan x="0" y="0">ЛО</tspan><tspan class="cls-29" x="23.68" y="0">К</tspan><tspan x="32.94" y="0">СИ</tspan><tspan class="cls-4" x="55.62" y="0">Т</tspan><tspan x="63.38" y="0">АН</tspan></text>
-  <text class="cls-14" transform="translate(1600.5391 566.5042)"><tspan x="0" y="0">Q </tspan><tspan class="cls-37" x="15.96" y="0">S</tspan><tspan class="cls-75" x="25.05" y="0">T</tspan><tspan x="33.48" y="0">ORE</tspan></text>
+  <text class="cls-10" transform="translate(1005.8096 577.2883)"><tspan x="0" y="0">НИК</tspan><tspan class="cls-28" y="0">А</tspan></text>
+  <text class="cls-14" transform="translate(1147.2979 572.5344)"><tspan x="0" y="0">МЕ</tspan><tspan class="cls-43" y="0">Г</tspan><tspan class="cls-89" y="0">А</tspan><tspan y="0">ФОН</tspan><tspan class="cls-6" x="18.27" y="19">Y</tspan><tspan class="cls-75" y="19">O</tspan><tspan class="cls-4" y="19">T</tspan><tspan class="cls-89" y="19">A</tspan></text>
+  <text class="cls-14" transform="translate(1510.0396 603.4307) rotate(-90)"><tspan x="0" y="0">ЛО</tspan><tspan class="cls-29" y="0">К</tspan><tspan y="0">СИ</tspan><tspan class="cls-4" y="0">Т</tspan><tspan y="0">АН</tspan></text>
+  <text class="cls-14" transform="translate(1600.5391 566.5042)"><tspan x="0" y="0">Q </tspan><tspan class="cls-37" y="0">S</tspan><tspan class="cls-75" y="0">T</tspan><tspan y="0">ORE</tspan></text>
   <text class="cls-10" transform="translate(1714.707 566.5042)"><tspan x="0" y="0">T2</tspan></text>
   <text class="cls-12" transform="translate(1897.0645 578.6475) rotate(-90)"><tspan x="0" y="0">KANZLER</tspan></text>
-  <text class="cls-12" transform="translate(2014.3594 578.3682) rotate(-90)"><tspan x="0" y="0">E</tspan><tspan class="cls-101" x="22.36" y="0">K</tspan><tspan x="47.04" y="0">ONIK</tspan><tspan class="cls-109" x="148.76" y="0">A</tspan></text>
+  <text class="cls-12" transform="translate(2014.3594 578.3682) rotate(-90)"><tspan x="0" y="0">E</tspan><tspan class="cls-101" y="0">K</tspan><tspan y="0">ONIK</tspan><tspan class="cls-109" y="0">A</tspan></text>
   <text class="cls-12" transform="translate(2125.2129 530.4163)"><tspan x="0" y="0">HENDERSON</tspan></text>
-  <text class="cls-12" transform="translate(2356.7793 714.9163)"><tspan x="0" y="0">РИВ </tspan><tspan class="cls-53" x="89.76" y="0">Г</tspan><tspan x="108.84" y="0">ОШ</tspan></text>
-  <text class="cls-12" transform="translate(2321.9492 858.7209)"><tspan x="0" y="0">RENDE</tspan><tspan class="cls-85" x="130.88" y="0">Z</tspan><tspan class="cls-44" x="153.6" y="0">-</tspan><tspan class="cls-81" x="169.6" y="0">V</tspan><tspan x="196.48" y="0">OUS</tspan></text>
-  <text class="cls-12" transform="translate(2197.1562 1080.1565)"><tspan class="cls-91" x="0" y="0">М</tspan><tspan class="cls-44" x="38.6" y="0">У</tspan><tspan x="61.8" y="0">-</tspan><tspan class="cls-91" x="79.76" y="0">М</tspan><tspan class="cls-82" x="118.36" y="0">У</tspan></text>
-  <text class="cls-14" transform="translate(2069.0229 1063.834) rotate(-90)"><tspan x="0" y="0">ЮВЕЛИРОЧК</tspan><tspan class="cls-51" x="97.75" y="0">А</tspan></text>
-  <text class="cls-12" transform="translate(1242.3887 429.7034)"><tspan x="0" y="0">Л</tspan><tspan class="cls-88" x="30.24" y="0">Э</tspan><tspan x="60.4" y="0">Т</tspan><tspan class="cls-66" x="83.76" y="0">У</tspan><tspan x="106.04" y="0">АЛ</tspan><tspan class="cls-78" x="165" y="0">Ь</tspan></text>
-  <text class="cls-10" transform="translate(807.2388 1111.126) rotate(-90)"><tspan class="cls-74" x="0" y="0">C</tspan><tspan x="17.5" y="0">ALZEDONI</tspan><tspan class="cls-64" x="134.75" y="0">A</tspan></text>
+  <text class="cls-12" transform="translate(2356.7793 714.9163)"><tspan x="0" y="0">РИВ </tspan><tspan class="cls-53" y="0">Г</tspan><tspan y="0">ОШ</tspan></text>
+  <text class="cls-12" transform="translate(2321.9492 858.7209)"><tspan x="0" y="0">RENDE</tspan><tspan class="cls-85" y="0">Z</tspan><tspan class="cls-44" y="0">-</tspan><tspan class="cls-81" y="0">V</tspan><tspan y="0">OUS</tspan></text>
+  <text class="cls-12" transform="translate(2197.1562 1080.1565)"><tspan class="cls-91" x="0" y="0">М</tspan><tspan class="cls-44" y="0">У</tspan><tspan y="0">-</tspan><tspan class="cls-91" y="0">М</tspan><tspan class="cls-82" y="0">У</tspan></text>
+  <text class="cls-14" transform="translate(2069.0229 1063.834) rotate(-90)"><tspan x="0" y="0">ЮВЕЛИРОЧК</tspan><tspan class="cls-51" y="0">А</tspan></text>
+  <text class="cls-12" transform="translate(1242.3887 429.7034)"><tspan x="0" y="0">Л</tspan><tspan class="cls-88" y="0">Э</tspan><tspan y="0">Т</tspan><tspan class="cls-66" y="0">У</tspan><tspan y="0">АЛ</tspan><tspan class="cls-78" y="0">Ь</tspan></text>
+  <text class="cls-10" transform="translate(807.2388 1111.126) rotate(-90)"><tspan class="cls-74" x="0" y="0">C</tspan><tspan y="0">ALZEDONI</tspan><tspan class="cls-64" y="0">A</tspan></text>
   <text class="cls-10" transform="translate(731.4956 1106.5391) rotate(-90)"><tspan x="0" y="0">INTIMISSIMI</tspan></text>
-  <text class="cls-10" transform="translate(650.9072 1040.6387) rotate(-90)"><tspan x="0" y="0">I</tspan><tspan class="cls-107" x="7.3" y="0">U</tspan><tspan x="24.13" y="0">MAN</tspan></text>
-  <text class="cls-9" transform="translate(669.0796 1103.9561) rotate(-90)"><tspan x="0" y="0">INTIMISIMI U</tspan><tspan class="cls-54" x="102.82" y="0">OM</tspan><tspan x="131.36" y="0">O</tspan></text>
-  <text class="cls-14" transform="translate(1085.9446 1054.9668) rotate(-90)"><tspan x="0" y="0">ВСЕ ОПТИК</tspan><tspan class="cls-89" x="85.8" y="0">А</tspan></text>
-  <text class="cls-16" transform="translate(979.124 1026.4502) rotate(-90)"><tspan class="cls-104" x="0" y="0">М</tspan><tspan x="8.98" y="0">ОС</tspan><tspan class="cls-60" x="23.76" y="0">К</tspan><tspan x="29.48" y="0">ОВСКИЙ</tspan><tspan x="-6.24" y="11.74">ЦЕПЕ</tspan><tspan class="cls-70" x="17.41" y="11.74">В</tspan><tspan class="cls-38" x="23.32" y="11.74">Я</tspan><tspan class="cls-27" x="29.48" y="11.74">З</tspan><tspan class="cls-38" x="34.72" y="11.74">АЛЬНЫЙ</tspan><tspan class="cls-47" x="18.84" y="23.49">З</tspan><tspan x="24.08" y="23.49">АВ</tspan><tspan class="cls-5" x="36.69" y="23.49">О</tspan><tspan x="44.11" y="23.49">Д</tspan></text>
-  <text class="cls-12" transform="translate(1901.7793 795.2061)"><tspan x="0" y="0">ЮПИТЕ</tspan><tspan class="cls-78" x="146" y="0">Р</tspan><tspan x="169.72" y="0" xml:space="preserve"> А</tspan><tspan class="cls-61" x="208" y="0">В</tspan><tspan class="cls-88" x="233.2" y="0">Т</tspan><tspan x="255.68" y="0">О</tspan></text>
+  <text class="cls-10" transform="translate(650.9072 1040.6387) rotate(-90)"><tspan x="0" y="0">I</tspan><tspan class="cls-107" y="0">U</tspan><tspan y="0">MAN</tspan></text>
+  <text class="cls-9" transform="translate(669.0796 1103.9561) rotate(-90)"><tspan x="0" y="0">INTIMISIMI U</tspan><tspan class="cls-54" y="0">OM</tspan><tspan y="0">O</tspan></text>
+  <text class="cls-14" transform="translate(1085.9446 1054.9668) rotate(-90)"><tspan x="0" y="0">ВСЕ ОПТИК</tspan><tspan class="cls-89" y="0">А</tspan></text>
+  <text class="cls-16" transform="translate(979.124 1026.4502) rotate(-90)"><tspan class="cls-104" x="0" y="0">М</tspan><tspan y="0">ОС</tspan><tspan class="cls-60" y="0">К</tspan><tspan y="0">ОВСКИЙ</tspan><tspan x="-6.24" y="11.74">ЦЕПЕ</tspan><tspan class="cls-70" y="11.74">В</tspan><tspan class="cls-38" y="11.74">Я</tspan><tspan class="cls-27" y="11.74">З</tspan><tspan class="cls-38" y="11.74">АЛЬНЫЙ</tspan><tspan class="cls-47" x="18.84" y="23.49">З</tspan><tspan y="23.49">АВ</tspan><tspan class="cls-5" y="23.49">О</tspan><tspan y="23.49">Д</tspan></text>
+  <text class="cls-12" transform="translate(1901.7793 795.2061)"><tspan x="0" y="0">ЮПИТЕ</tspan><tspan class="cls-78" y="0">Р</tspan><tspan y="0" xml:space="preserve"> А</tspan><tspan class="cls-61" y="0">В</tspan><tspan class="cls-88" y="0">Т</tspan><tspan y="0">О</tspan></text>
   <g>
     <rect class="cls-32" x="76.59" y="234.14" width="92.48" height="1132.23"/>
-    <text class="cls-15" transform="translate(133.73 946.18) rotate(-90)"><tspan x="0" y="0">У</tspan><tspan class="cls-49" x="21.43" y="0">Р</tspan><tspan x="40.74" y="0">АЛЬСК</tspan><tspan class="cls-42" x="161.07" y="0">А</tspan><tspan class="cls-18" x="185.25" y="0">Я </tspan><tspan class="cls-21" x="216.02" y="0">У</tspan><tspan x="235.06" y="0">ЛИЦ</tspan><tspan class="cls-2" x="310.82" y="0">А</tspan></text>
+    <text class="cls-15" transform="translate(133.73 946.18) rotate(-90)"><tspan x="0" y="0">У</tspan><tspan class="cls-49" y="0">Р</tspan><tspan y="0">АЛЬСК</tspan><tspan class="cls-42" y="0">А</tspan><tspan class="cls-18" y="0">Я </tspan><tspan class="cls-21" y="0">У</tspan><tspan y="0">ЛИЦ</tspan><tspan class="cls-2" y="0">А</tspan></text>
   </g>
   <g>
     <rect class="cls-59" x="1618.76" y="282.88" width="92.48" height="2194.69" transform="translate(3045.2247 -284.7753) rotate(90)"/>
-    <text class="cls-15" transform="translate(1389.44 1391.124)"><tspan x="0" y="0">ЩЁЛ</tspan><tspan class="cls-19" x="79.07" y="0">К</tspan><tspan x="100.09" y="0">ОВС</tspan><tspan class="cls-19" x="176.26" y="0">К</tspan><tspan class="cls-71" x="197.28" y="0">ОЕ ШОССЕ</tspan></text>
+    <text class="cls-15" transform="translate(1389.44 1391.124)"><tspan x="0" y="0">ЩЁЛ</tspan><tspan class="cls-19" y="0">К</tspan><tspan y="0">ОВС</tspan><tspan class="cls-19" y="0">К</tspan><tspan class="cls-71" y="0">ОЕ ШОССЕ</tspan></text>
   </g>
 </svg>

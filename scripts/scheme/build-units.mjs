@@ -135,6 +135,37 @@ function addFontFallback(markup) {
 }
 
 /**
+ * Illustrator режет подпись на `<tspan>`-ы и каждому ставит абсолютный `x`,
+ * посчитанный по метрикам Mont-Bold. В `<img>` этого шрифта нет — браузер
+ * рисует запасным, и абсолютные смещения дают разрывы между буквами.
+ * Оставляем `x` только у первой части строки: остальное браузер расставит сам.
+ *
+ * @param {string} markup
+ * @returns {string}
+ */
+function normalizeLabelRuns(markup) {
+  return markup.replace(/<text\b[\s\S]*?<\/text>/g, (block) => {
+    /** `y` текущей строки: новый `y` — новая строка, у неё свой левый край. */
+    let lineY = null
+
+    return block.replace(/<tspan\b[^>]*>/g, (tag) => {
+      const y = /\by="([^"]*)"/.exec(tag)
+
+      if (y) {
+        const startsLine = lineY === null || y[1] !== lineY
+        lineY = y[1]
+
+        if (startsLine) {
+          return tag
+        }
+      }
+
+      return tag.replace(/\s+x="[^"]*"/, '')
+    })
+  })
+}
+
+/**
  * @param {string} floorId
  * @param {number} count
  * @param {Awaited<ReturnType<typeof buildSchemeUnits>>} result
@@ -238,7 +269,7 @@ const floors = {}
 const summary = []
 
 for (const [floorId, sourceFile] of Object.entries(SOURCE_FILES)) {
-  const markup = addFontFallback(readFileSync(join(src, sourceFile), 'utf8'))
+  const markup = normalizeLabelRuns(addFontFallback(readFileSync(join(src, sourceFile), 'utf8')))
   const outputFile = OUTPUT_FILES[floorId]
   if (!outputFile) {
     throw new Error(`Не задано имя файла для этажа ${floorId}`)
