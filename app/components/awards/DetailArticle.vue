@@ -175,7 +175,9 @@ const imageSrc = computed(() => mediaSrc(props.item.imageSrc, 1536))
     position: sticky;
     top: var(--fs-space-4);
     flex-basis: rem(768);
-    max-width: rem(768);
+    /* Ширина правой колонки и без текста: картинка стоит там же и того же размера. */
+    max-width: min(rem(768), calc(50% - var(--fs-space-3) / 2));
+    margin-left: auto;
     border-radius: rem(60);
   }
 }
