@@ -12,7 +12,11 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { format, resolveConfig } from 'prettier'
-import { buildCuratedSchemeUnits, buildSchemeUnits } from '../../shared/utils/schemeUnits.ts'
+import {
+  buildCuratedSchemeUnits,
+  buildSchemeUnits,
+  SCHEME_EXCLUDED_LABELS,
+} from '../../shared/utils/schemeUnits.ts'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const OUT_DIR = join(root, 'public', 'images', 'scheme')
@@ -80,6 +84,17 @@ const CURATED_UNITS = {
 const MANUAL_UNITS = {
   // На 3 этаже подпись набрана с опечаткой («КРАСЛА») и не привязалась сама.
   3: [{ label: 'МАССАЖНЫЕ КРЕСЛА YAMAGUCHI', at: [1842, 788] }],
+}
+
+/**
+ * Подписи, которые на этаже не бывают помещением: легенды и указатели.
+ * Дополняют общий список `SCHEME_EXCLUDED_LABELS`.
+ *
+ * @type {Record<string, string[]>}
+ */
+const EXCLUDED_LABELS = {
+  // 4 этаж: список банкоматов у зоны банков — текст на плане, а не помещения.
+  4: ['АЛЬФА БАНК', 'Т-БАНК', 'СБЕР БАНК', 'ОЗОН БАНК', 'УРАЛСИБ БАНК', 'ВТБ БАНК'],
 }
 
 /**
@@ -293,6 +308,7 @@ for (const [floorId, sourceFile] of Object.entries(SOURCE_FILES)) {
 
   const result = buildSchemeUnits(markup, {
     floorId,
+    excludedLabels: [...SCHEME_EXCLUDED_LABELS, ...(EXCLUDED_LABELS[floorId] ?? [])],
     overrides: MANUAL_UNITS[floorId] ?? [],
     podiums: MANUAL_PODIUMS[floorId] ?? [],
   })

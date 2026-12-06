@@ -21,8 +21,14 @@ export const schemeAmenityTypes: readonly SchemeAmenityType[] = [
   { code: 'parking', label: 'Парковки', icon: 'local:parking' },
 ]
 
-/** Точка до появления id: вид, координаты подложки и уточняющая подпись. */
-type SchemeAmenitySeed = readonly [code: SchemeAmenityCode, x: number, y: number, label?: string]
+/** Точка до появления id: вид, координаты подложки, уточняющая подпись, компактность. */
+type SchemeAmenitySeed = readonly [
+  code: SchemeAmenityCode,
+  x: number,
+  y: number,
+  label?: string,
+  compact?: boolean,
+]
 
 /**
  * Координаты сняты с SVG-планов этажей (viewBox 3330×1494.43), поэтому лежат
@@ -33,8 +39,8 @@ type SchemeAmenitySeed = readonly [code: SchemeAmenityCode, x: number, y: number
  * - `mother-child` — центры бейджей «мать и ребёнок»;
  * - `cloakroom` — якорь подписи «ГАРДЕРОБ»;
  * - `entrance` — якоря подписей «ВХОД В ТРЦ»;
- * - `atm` — центры помещений банков: цветные точки у подписей банков это легенда,
- *   а не адреса банкоматов;
+ * - `atm` — центры помещений банков; на 0 и 4 этажах банкоматы стоят у зоны
+ *   банков рядом со строками легенды, поэтому метки там компактные;
  * - `parking` — подписи «ВЪЕЗД»/«ВЫЕЗД» на парковочных этажах (приблизительно).
  *
  * Это демо-данные: после заполнения `floors[].amenities` в админке они уступают место API.
@@ -42,8 +48,13 @@ type SchemeAmenitySeed = readonly [code: SchemeAmenityCode, x: number, y: number
 const amenitySeeds: Record<string, readonly SchemeAmenitySeed[]> = {
   '0': [
     ['cloakroom', 560, 506],
-    ['atm', 1514, 1055, 'Сбербанк'],
-    ['atm', 1974, 1013, 'Русский Стандарт'],
+    // Пять банкоматов у зоны банков в левой части плана: точки стоят рядом
+    // с подписями легенды, поэтому метки компактные.
+    ['atm', 574, 649, 'Альфа-Банк', true],
+    ['atm', 675, 648, 'ПСБ Банк', true],
+    ['atm', 759, 646, 'Райффайзен Банк', true],
+    ['atm', 574, 694, 'Т-Банк', true],
+    ['atm', 677, 693, 'Русский Стандарт', true],
   ],
   '1': [
     ['toilet', 1045, 439],
@@ -62,7 +73,12 @@ const amenitySeeds: Record<string, readonly SchemeAmenitySeed[]> = {
   '4': [
     ['toilet', 2163, 1126],
     ['mother-child', 2073, 1126],
-    ['atm', 2360, 746, 'Альфа-Банк'],
+    // Пять банкоматов у зоны банков: точки идут колонкой по строкам легенды.
+    ['atm', 2486, 739, 'Альфа-Банк', true],
+    ['atm', 2486, 784, 'Т-Банк', true],
+    ['atm', 2484, 818, 'Сбербанк', true],
+    ['atm', 2486, 857, 'Озон Банк', true],
+    ['atm', 2486, 904, 'Уралсиб', true],
   ],
   '5': [
     ['toilet', 1218, 643],
@@ -86,12 +102,13 @@ const amenitySeeds: Record<string, readonly SchemeAmenitySeed[]> = {
 export const schemeFloorAmenities: Record<string, SchemeAmenity[]> = Object.fromEntries(
   Object.entries(amenitySeeds).map(([floorId, seeds]) => [
     floorId,
-    seeds.map(([code, x, y, label]) => ({
+    seeds.map(([code, x, y, label, compact]) => ({
       id: `a${floorId}-${code}-${x}-${y}`,
       code,
       x,
       y,
       ...(label ? { label } : {}),
+      ...(compact ? { compact } : {}),
     })),
   ]),
 )

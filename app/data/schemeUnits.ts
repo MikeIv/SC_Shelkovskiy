@@ -1836,7 +1836,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
     },
     {
       id: 'f4-12',
-      name: 'АЛЬФА БАНК',
+      name: 'АВАНТАЖ',
       path: 'M2348.4,732.68h23.33v26h-23.33Z',
       bbox: {
         x: 2348.4,

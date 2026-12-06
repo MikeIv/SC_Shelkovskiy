@@ -86,6 +86,7 @@ function onAmenityClick(marker: SchemeAmenityMarker): void {
       :class="$style.marker"
       :style="markerStyle(marker)"
       :data-amenity="marker.code"
+      :data-compact="marker.compact ? 'true' : undefined"
       :data-active="selectedAmenityId === marker.id ? 'true' : undefined"
       :aria-pressed="selectedAmenityId === marker.id"
       :aria-label="marker.label"
@@ -164,6 +165,18 @@ function onAmenityClick(marker: SchemeAmenityMarker): void {
     background-color: var(--fs-color-black);
   }
 
+  /* Плотная колонка точек: обычная метка перекрывает соседние. */
+  &[data-compact='true'] {
+    width: rem(12);
+    height: rem(12);
+    border-width: rem(1);
+
+    @include from-desktop {
+      width: rem(14);
+      height: rem(14);
+    }
+  }
+
   &:focus-visible {
     @include fs-focus-outline;
   }
@@ -186,6 +199,16 @@ function onAmenityClick(marker: SchemeAmenityMarker): void {
   @include from-desktop {
     width: rem(24);
     height: rem(24);
+  }
+}
+
+.marker[data-compact='true'] .markerIcon {
+  width: rem(7);
+  height: rem(7);
+
+  @include from-desktop {
+    width: rem(8);
+    height: rem(8);
   }
 }
 

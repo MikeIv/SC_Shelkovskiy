@@ -91,13 +91,14 @@ describe('getSchemeAmenityMarkers', () => {
     const banksFloor = schemePage.mallFloors.find((item) => item.id === '0')
     const markers = getSchemeAmenityMarkers(banksFloor, schemeAmenityTypes, 'atm')
 
-    expect(markers).toHaveLength(2)
+    expect(markers).toHaveLength(5)
+    expect(markers.every((marker) => marker.compact)).toBe(true)
     expect(markers[0]).toMatchObject({
       code: 'atm',
-      label: 'Сбербанк',
+      label: 'Альфа-Банк',
       icon: 'local:atm',
-      x: 1514,
-      y: 1055,
+      x: 574,
+      y: 649,
     })
   })
 
