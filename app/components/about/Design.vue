@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { AboutStat } from '#shared/types/about'
+import { resolveVideoPlayback } from '#shared/utils/videoPlayback'
 
 const { title, description, stats, videoPosterSrc, videoPosterAlt, videoSrc } =
   defineProps<{
@@ -8,9 +9,41 @@ const { title, description, stats, videoPosterSrc, videoPosterAlt, videoSrc } =
     stats: AboutStat[]
     videoPosterSrc: string
     videoPosterAlt: string
-    /** Видео из CMS: кнопка play только при непустом значении. */
+    /** Ссылка из CMS: файл или страница Rutube / YouTube / VK. Пустая строка — без кнопки. */
     videoSrc: string
   }>()
+
+const playing = ref(false)
+const playerEl = ref<HTMLElement | null>(null)
+const playback = computed(() => resolveVideoPlayback(videoSrc))
+
+watch(
+  () => videoSrc,
+  () => {
+    playing.value = false
+  },
+)
+
+async function play(): Promise<void> {
+  if (!playback.value) {
+    window.open(videoSrc, '_blank', 'noopener,noreferrer')
+    return
+  }
+
+  playing.value = true
+  await nextTick()
+
+  const player = playerEl.value
+  if (player instanceof HTMLVideoElement) {
+    try {
+      await player.play()
+    } catch {
+      /** Жест уже был: если браузер всё же запретил звук, остаются controls. */
+    }
+  }
+
+  player?.focus({ preventScroll: true })
+}
 </script>
 
 <template>
@@ -35,23 +68,47 @@ const { title, description, stats, videoPosterSrc, videoPosterAlt, videoSrc } =
       </div>
 
       <div :class="$style.video">
-        <img
-          :class="$style.poster"
-          :src="videoPosterSrc"
-          :alt="videoPosterAlt"
+        <iframe
+          v-if="playing && playback?.kind === 'embed'"
+          ref="playerEl"
+          :class="$style.player"
+          :src="playback.src"
+          :title="`Видео: ${title}`"
+          allow="autoplay; fullscreen; picture-in-picture; encrypted-media; clipboard-write"
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin"
+        />
+        <video
+          v-else-if="playing && playback?.kind === 'file'"
+          ref="playerEl"
+          :class="$style.player"
+          :src="playback.src"
+          :poster="videoPosterSrc"
+          controls
+          playsinline
           width="1920"
           height="770"
-          loading="lazy"
-          decoding="async"
-        >
-        <button
-          v-if="videoSrc"
-          type="button"
-          :class="$style.play"
-          aria-label="Смотреть видео"
-        >
-          <UIcon name="local:play" :class="$style.playIcon" aria-hidden="true" />
-        </button>
+        />
+        <template v-else>
+          <img
+            :class="$style.poster"
+            :src="videoPosterSrc"
+            :alt="videoPosterAlt"
+            width="1920"
+            height="770"
+            loading="lazy"
+            decoding="async"
+          >
+          <button
+            v-if="videoSrc"
+            type="button"
+            :class="$style.play"
+            aria-label="Смотреть видео"
+            @click="play"
+          >
+            <UIcon name="local:play" :class="$style.playIcon" aria-hidden="true" />
+          </button>
+        </template>
       </div>
     </div>
   </section>
@@ -158,6 +215,17 @@ const { title, description, stats, videoPosterSrc, videoPosterAlt, videoSrc } =
 
 .poster {
   @include fs-media-cover;
+}
+
+.player {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background-color: var(--fs-color-black);
+  object-fit: contain;
 }
 
 .play {

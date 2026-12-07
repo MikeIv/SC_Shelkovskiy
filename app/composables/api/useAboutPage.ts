@@ -40,7 +40,7 @@ export type AboutDesignView = {
   description: string
   videoPosterSrc: string
   videoPosterAlt: string
-  /** Файл из CMS; пустая строка — секция без кнопки play. */
+  /** Ссылка из CMS: файл или страница плеера. Пустая строка — секция без кнопки play. */
   videoSrc: string
   stats: AboutStat[]
 }
