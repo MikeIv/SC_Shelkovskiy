@@ -82,27 +82,19 @@ build:
     - test
     - e2e
 
-.stand_branch:
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-      when: never
-    - if: $CI_COMMIT_REF_PROTECTED == "true" && $CI_COMMIT_BRANCH != "main"
-
 deploy develop:
   stage: deploy
-  extends:
-    - .start
-    - .nuxt_api
-    - .stand_branch
   variables:
     PROJECT_TYPE: nuxt
+  extends: .start
+  rules:
+    - if: $CI_COMMIT_REF_PROTECTED == "true" && $CI_COMMIT_BRANCH != "main"
 
 destroy develop:
   stage: deploy
-  extends:
-    - .stop
-    - .stand_branch
-  needs: []
+  extends: .stop
+  rules:
+    - if: $CI_COMMIT_REF_PROTECTED == "true" && $CI_COMMIT_BRANCH != "main"
 
 deploy prod:
   stage: deploy
