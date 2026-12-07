@@ -97,22 +97,31 @@ build:
     - test
     - e2e
 
+# Стенд деплоится только из branch-пайплайнов: шаблон devdeployer берёт
+# `environment.name` из `$CI_COMMIT_BRANCH`, а в merge request pipeline её нет —
+# GitLab не даёт создать окружение с пустым именем и роняет джобу до `script`
+# («would create an environment with an invalid parameter»).
+.stand_branch:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: never
+    - if: $CI_COMMIT_REF_PROTECTED == "true" && $CI_COMMIT_BRANCH != "main"
+
 deploy develop:
   stage: deploy
   extends:
     - .start
     - .nuxt_api
+    - .stand_branch
   variables:
     PROJECT_TYPE: nuxt
-  rules:
-    - if: $CI_COMMIT_REF_PROTECTED == "true" && $CI_COMMIT_BRANCH != "main"
 
 destroy develop:
   stage: deploy
-  extends: .stop
+  extends:
+    - .stop
+    - .stand_branch
   needs: []
-  rules:
-    - if: $CI_COMMIT_REF_PROTECTED == "true" && $CI_COMMIT_BRANCH != "main"
 
 deploy prod:
   stage: deploy
