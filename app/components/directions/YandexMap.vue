@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { DirectionsPlace } from '#shared/types/directions'
 import { getYandexRouteHref } from '#shared/utils/yandexRouteHref'
+import type { YandexMapSettings } from 'vue-yandex-maps'
 import {
   YandexMap,
   YandexMapControls,
@@ -15,11 +16,12 @@ const props = defineProps<{
   place: DirectionsPlace
 }>()
 
-const mapSettings = computed(() => ({
+const mapSettings = computed<YandexMapSettings>(() => ({
   location: {
     center: props.place.coordinates,
     zoom: 15,
   },
+  behaviors: ['drag', 'pinchZoom', 'dblClick', 'magnifier', 'oneFingerZoom'],
 }))
 
 const markerSettings = computed(() => ({
