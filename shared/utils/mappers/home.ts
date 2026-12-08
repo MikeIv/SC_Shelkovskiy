@@ -134,6 +134,9 @@ export function mapHomeBrands(items: readonly unknown[]): HomePageData['brands']
  * Плитки категорий: `slug`, `title` и пара картинок (`image_left` / `image_right`) —
  * в админке их две под два кадра блока. Плитка без slug или без одной из картинок
  * ломала бы кадр, поэтому пропускается: остальные показываются из API.
+ *
+ * Ссылка — `url` админки (каталог с фильтром); внешние адреса не проходят, и тогда
+ * плитка остаётся только переключателем картинок.
  */
 export function mapHomeCategories(items: readonly unknown[]): HomePageData['categories'] {
   return items.flatMap((item) => {
@@ -147,6 +150,7 @@ export function mapHomeCategories(items: readonly unknown[]): HomePageData['cate
 
     const title = text(record.title)
     const imageAlt = resolveAlt(title)
+    const to = sitePath(record.url)
 
     return [
       {
@@ -156,6 +160,7 @@ export function mapHomeCategories(items: readonly unknown[]): HomePageData['cate
         leftImageAlt: imageAlt,
         rightImageSrc,
         rightImageAlt: imageAlt,
+        ...(to ? { to } : {}),
       },
     ]
   })

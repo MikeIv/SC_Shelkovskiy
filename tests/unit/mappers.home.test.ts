@@ -380,7 +380,7 @@ describe('mapHomeCategories', () => {
     url: '/shops?category=zhenskaya-odezhda',
   }
 
-  it('маппит плитку в UI-тип: пара картинок и alt из title', () => {
+  it('маппит плитку в UI-тип: пара картинок, alt из title и ссылка на каталог', () => {
     expect(mapHomeCategories([category])).toEqual([
       {
         id: 'zhenskaya-odezhda',
@@ -389,11 +389,12 @@ describe('mapHomeCategories', () => {
         leftImageAlt: 'Женская одежда',
         rightImageSrc: 'https://stand.invalid/storage/categories/women-right.jpg',
         rightImageAlt: 'Женская одежда',
+        to: '/shops?category=zhenskaya-odezhda',
       },
     ])
   })
 
-  it('обрезает пробелы и не тащит url в UI-тип', () => {
+  it('обрезает пробелы и отдаёт ссылку как путь сайта, а не сырой url', () => {
     const [tile] = mapHomeCategories([
       { ...category, title: '  Женская одежда  ', image_left: '  https://stand.invalid/a.jpg  ' },
     ])
@@ -401,8 +402,21 @@ describe('mapHomeCategories', () => {
     expect(tile).toMatchObject({
       title: 'Женская одежда',
       leftImageSrc: 'https://stand.invalid/a.jpg',
+      to: '/shops?category=zhenskaya-odezhda',
     })
     expect(tile).not.toHaveProperty('url')
+  })
+
+  it('внешний адрес ссылкой не становится, плитка остаётся переключателем', () => {
+    const [external, protocolRelative, empty] = mapHomeCategories([
+      { ...category, slug: 'external', url: 'https://evil.example/shops' },
+      { ...category, slug: 'protocol-relative', url: '//evil.example/shops' },
+      { ...category, slug: 'empty', url: '   ' },
+    ])
+
+    expect(external?.to).toBeUndefined()
+    expect(protocolRelative?.to).toBeUndefined()
+    expect(empty?.to).toBeUndefined()
   })
 
   it('пропускает плитку без slug или без одной из картинок', () => {

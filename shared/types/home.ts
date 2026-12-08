@@ -73,6 +73,8 @@ export type HomeShopCategory = {
   rightImageSrc: string
   rightImageAlt: string
   leftImageCrop?: HomeShopCategoryImageCrop
+  /** Куда ведёт плитка: путь сайта из `url` админки (`/shops?category=…`). */
+  to?: string
 }
 
 /**

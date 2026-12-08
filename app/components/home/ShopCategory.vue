@@ -208,7 +208,20 @@ onUnmounted(() => {
           :key="item.id"
           :class="$style.item"
         >
+          <NuxtLink
+            v-if="item.to"
+            :to="item.to"
+            :class="[
+              $style.category,
+              activeIndex === index && $style.categoryActive,
+            ]"
+            @mouseenter="onCategoryEnter(index)"
+            @focus="onCategoryEnter(index)"
+          >
+            {{ item.title }}
+          </NuxtLink>
           <button
+            v-else
             type="button"
             :class="[
               $style.category,
@@ -429,6 +442,7 @@ $shop-category-pattern-bottom: $shop-category-right-bottom + ($shop-category-rig
   border: 0;
   @include fs-h2;
   color: var(--fs-color-gray);
+  text-decoration: none;
   white-space: nowrap;
   background: none;
   cursor: pointer;

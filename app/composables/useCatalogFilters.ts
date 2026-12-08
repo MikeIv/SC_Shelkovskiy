@@ -34,9 +34,13 @@ export interface UseCatalogFiltersOptions {
 /**
  * Фильтры раздела. Карточки и счётчики читает из `useCatalogStore` —
  * страница сначала вызывает `useCatalog`.
+ *
+ * Категория берётся ещё и из адреса (`/shops?category=…`): так на каталог ведут
+ * плитки категорий на главной и внешние ссылки.
  */
 export function useCatalogFilters(catalog: TenantCatalog, options: UseCatalogFiltersOptions = {}) {
   const { categoryPlaceholder = 'Все категории' } = options
+  const route = useRoute()
   const store = useCatalogStore()
   const source = computed(() => store.sections[catalog]?.items ?? [])
   const apiFilters = computed(() => store.sections[catalog]?.filters)
@@ -64,6 +68,30 @@ export function useCatalogFilters(catalog: TenantCatalog, options: UseCatalogFil
       categoryPlaceholder,
     )
   })
+
+  /**
+   * Категория из адреса (`/shops?category=…`) — так ведут плитки главной и внешние ссылки.
+   * Неизвестный slug игнорируем, иначе пользователь получит пустой каталог.
+   * Применяем после гидрации: в пререндеренной статике query-параметров нет.
+   */
+  const queryCategory = computed(() => {
+    const raw = route.query.category
+    if (typeof raw === 'string') return raw.trim()
+    if (Array.isArray(raw) && typeof raw[0] === 'string') return raw[0].trim()
+
+    return ''
+  })
+
+  function applyCategoryFromQuery(): void {
+    const value = queryCategory.value
+    if (!value || value === category.value) return
+    if (!categoryOptions.value.some((option) => option.value === value)) return
+
+    category.value = value
+  }
+
+  onMounted(applyCategoryFromQuery)
+  watch([queryCategory, categoryOptions], applyCategoryFromQuery)
 
   const floorOptions = computed(() => {
     const fromApi = apiFilters.value?.floors ?? []

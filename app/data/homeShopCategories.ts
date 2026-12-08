@@ -8,6 +8,7 @@ export const homeShopCategories: HomeShopCategory[] = [
     leftImageAlt: 'Женская одежда — модель в платье',
     rightImageSrc: '/images/home/categories/women-right.jpg',
     rightImageAlt: 'Женская одежда — модель в белом костюме',
+    to: '/shops?category=zhenskaya-odezhda',
   },
   {
     id: 'men',
@@ -16,6 +17,7 @@ export const homeShopCategories: HomeShopCategory[] = [
     leftImageAlt: 'Мужская одежда — модель в пиджаке',
     rightImageSrc: '/images/home/categories/men-right.jpg',
     rightImageAlt: 'Мужская одежда — модель у моря',
+    to: '/shops?category=muzhskaya-odezhda',
   },
   {
     id: 'shoes',
@@ -24,6 +26,7 @@ export const homeShopCategories: HomeShopCategory[] = [
     leftImageAlt: 'Обувь — кожаные туфли',
     rightImageSrc: '/images/home/categories/shoes-right.jpg',
     rightImageAlt: 'Сумка — кожаная модель полумесяц',
+    to: '/shops?category=obuv-sumki-i-aksessuary',
   },
   {
     id: 'home',
@@ -33,6 +36,7 @@ export const homeShopCategories: HomeShopCategory[] = [
     rightImageSrc: '/images/home/categories/home-right.jpg',
     rightImageAlt: 'Товары для дома — стопки полотенец',
     leftImageCrop: 'wide',
+    to: '/shops?category=tovary-dlya-doma',
   },
   {
     id: 'tech',
@@ -41,5 +45,6 @@ export const homeShopCategories: HomeShopCategory[] = [
     leftImageAlt: 'Техника — электрогриль',
     rightImageSrc: '/images/home/categories/tech-right.jpg',
     rightImageAlt: 'Техника — смартфоны',
+    to: '/shops?category=tehnika-i-mobilnaya-svyaz',
   },
 ]
