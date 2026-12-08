@@ -1,19 +1,20 @@
 <script setup lang="ts">
 import type { UiBreadcrumbItem } from '~/components/ui/Breadcrumbs.vue'
 
-const { title, imageSrc, imageSrcMobile, imageAlt, breadcrumbs } = defineProps<{
+const { title, imageSrc, imageSrcMobile, imageAlt, breadcrumbs, loading } = defineProps<{
   title: string
   imageSrc: string
   imageSrcMobile: string
   imageAlt: string
   breadcrumbs: UiBreadcrumbItem[]
+  loading?: boolean
 }>()
 </script>
 
 <template>
   <section :class="$style.root" aria-labelledby="responsibility-hero-title">
     <!-- 768px — планшет из `from-tablet`: отдельный кадр из CMS только для телефона. -->
-    <picture :class="$style.media">
+    <picture v-if="!loading" :class="$style.media">
       <source media="(min-width: 768px)" :srcset="imageSrc">
       <img
         :class="$style.image"
@@ -24,6 +25,7 @@ const { title, imageSrc, imageSrcMobile, imageAlt, breadcrumbs } = defineProps<{
         fetchpriority="high"
       >
     </picture>
+    <div v-else :class="$style.skeleton" aria-hidden="true" />
     <div :class="$style.dim" aria-hidden="true" />
 
     <div :class="$style.chrome">
@@ -59,6 +61,13 @@ const { title, imageSrc, imageSrcMobile, imageAlt, breadcrumbs } = defineProps<{
 .media {
   position: absolute;
   inset: 0;
+}
+
+.skeleton {
+  position: absolute;
+  inset: 0;
+  background-color: rgb(255 255 255 / 8%);
+  animation: skeleton-pulse 1.6s ease-in-out infinite;
 }
 
 .image {
@@ -104,6 +113,17 @@ const { title, imageSrc, imageSrcMobile, imageAlt, breadcrumbs } = defineProps<{
 
   @include from-desktop {
     max-width: rem(1335);
+  }
+}
+
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.45;
   }
 }
 </style>

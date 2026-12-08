@@ -3,7 +3,11 @@ definePageMeta({
   headerOverlay: true,
 })
 
-const { page } = await useResponsibilityPage()
+const { page, pending, error } = await useResponsibilityPage()
+
+const heroLoading = computed(
+  () => pending.value || (import.meta.server && error.value != null),
+)
 
 const breadcrumbItems = computed(() => [
   { label: 'Главная', to: '/' },
@@ -22,6 +26,7 @@ useSeoMeta({
     <ResponsibilityHero
       v-bind="page.hero"
       :breadcrumbs="breadcrumbItems"
+      :loading="heroLoading"
     />
     <ResponsibilityPrinciples
       v-if="page.features"
