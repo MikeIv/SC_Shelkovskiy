@@ -118,7 +118,7 @@ function toggle(id: string) {
 }
 
 .question {
-  @include fs-h2;
+  @include fs-h3;
   flex: 1 1 auto;
   min-width: 0;
   @include fs-plain-text;
