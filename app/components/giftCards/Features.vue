@@ -63,24 +63,20 @@ const { title, imageSrc, imageAlt, items } = defineProps<{
   min-width: 0;
 
   @include from-desktop {
-    flex-direction: row;
+    display: grid;
+    grid-template-columns: minmax(0, 753fr) minmax(0, 768fr);
     gap: rem(40);
-    align-items: flex-start;
+    align-items: start;
   }
 }
 
 .list {
   display: flex;
-  flex: 1 1 auto;
   flex-direction: column;
   min-width: 0;
   margin: 0;
   padding: 0;
   list-style: none;
-
-  @include from-desktop {
-    flex: 1 1 rem(640);
-  }
 }
 
 .item {
@@ -116,18 +112,12 @@ const { title, imageSrc, imageAlt, items } = defineProps<{
 }
 
 .media {
-  flex: 0 0 auto;
   min-width: 0;
   border-radius: rem(32);
   overflow: hidden;
 
   @include from-desktop {
-    flex: 0 0 rem(480);
     border-radius: rem(60);
-  }
-
-  @include from-wide {
-    flex-basis: rem(768);
   }
 }
 
