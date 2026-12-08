@@ -60,6 +60,10 @@ test.describe('Главная страница', () => {
     }
 
     await expect(page.getByRole('heading', { name: 'Кино' })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Женская одежда' })).toBeVisible()
+
+    /** Плитка категории ведёт в каталог с фильтром: ссылка, а не кнопка. */
+    const categoryLink = page.getByRole('link', { name: 'Женская одежда' })
+    await expect(categoryLink).toBeVisible()
+    await expect(categoryLink).toHaveAttribute('href', '/shops?category=zhenskaya-odezhda')
   })
 })
