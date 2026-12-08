@@ -62,6 +62,9 @@ const {
 
 .root {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  @include fs-banner-height($desktop: 900, $mobile: 750);
   color: var(--fs-color-black);
   background-image: linear-gradient(
     115deg,
@@ -109,28 +112,29 @@ const {
 .chrome {
   position: relative;
   z-index: z('default');
-  @include fs-stack(var(--fs-space-4));
-  padding-block: var(--fs-space-4);
-  padding-inline: max(
-    var(--fs-grid-margin),
-    calc((100% - var(--fs-grid-content-max)) / 2)
-  );
-
-  @include fs-banner-height($desktop: 780, $offset: var(--fs-header-height));
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--fs-space-4);
+  justify-content: space-between;
+  padding: calc(var(--fs-header-height) + var(--fs-space-3))
+    var(--fs-grid-margin) var(--fs-space-4);
 
   @include from-desktop {
     gap: var(--fs-space-5);
-    padding-top: var(--fs-space-5);
+    padding-top: rem(203);
     padding-bottom: rem(100);
+    padding-inline: max(
+      var(--fs-grid-margin),
+      calc((100% - var(--fs-grid-content-max)) / 2)
+    );
   }
 }
 
 .body {
   display: flex;
-  flex: 1;
   flex-direction: column;
   gap: var(--fs-space-5);
-  justify-content: flex-end;
   min-width: 0;
 
   @include from-desktop {

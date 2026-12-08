@@ -1,4 +1,10 @@
 <script setup lang="ts">
+/** Прозрачная шапка поверх героя (как `/tenants`); светлый фон — тёмная типографика в header. */
+definePageMeta({
+  headerOverlay: true,
+  headerVariant: 'black',
+})
+
 const { page } = await useGiftCardsPage()
 
 const breadcrumbItems = computed(() => [
