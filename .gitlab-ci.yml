@@ -68,6 +68,12 @@ e2e:
     NUXT_REQUIRE_API_SOURCE: '1'
     NUXT_PUBLIC_YANDEX_MAPS_APIKEY: 7fd77c97-6046-4745-bc55-b9257feb1d49
 
+.nuxt_api_prod:
+  extends: .nuxt_api
+  variables:
+    NUXT_PUBLIC_API_BASE: ''
+    NUXT_API_UPSTREAM: http://api.schelkovsky-trc.ru/api/v1
+
 build:
   extends:
     - .nodejs
@@ -110,6 +116,7 @@ deploy prod:
     url: https://schelkovsky-trc.ru
   variables:
     PROJECT_TYPE: nuxt
+  extends: .nuxt_api_prod
   script:
     - ~/deployer/deploy.sh start
   rules:
