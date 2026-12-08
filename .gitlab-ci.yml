@@ -110,7 +110,7 @@ deploy prod:
     url: https://schelkovsky-trc.ru
   variables:
     PROJECT_TYPE: nuxt
-    NUXT_PUBLIC_API_BASE: ''
+    NUXT_PUBLIC_API_BASE: http://api.schelkovsky-trc.ru/api/v1
     NUXT_API_UPSTREAM: http://api.schelkovsky-trc.ru/api/v1
     NUXT_REQUIRE_API_SOURCE: '1'
     NUXT_PUBLIC_YANDEX_MAPS_APIKEY: 7fd77c97-6046-4745-bc55-b9257feb1d49
