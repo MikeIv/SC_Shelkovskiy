@@ -86,14 +86,21 @@ deploy develop:
   stage: deploy
   variables:
     PROJECT_TYPE: nuxt
-  extends: .start
+  extends:
+    - .start
+    - .nuxt_api
   rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: never
     - if: $CI_COMMIT_REF_PROTECTED == "true" && $CI_COMMIT_BRANCH != "main"
 
 destroy develop:
   stage: deploy
   extends: .stop
+  needs: []
   rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: never
     - if: $CI_COMMIT_REF_PROTECTED == "true" && $CI_COMMIT_BRANCH != "main"
 
 deploy prod:
