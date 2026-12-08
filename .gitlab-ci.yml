@@ -100,6 +100,7 @@ deploy prod:
     NUXT_API_UPSTREAM: https://api.schelkovsky-trc.ru/api/v1
     NUXT_REQUIRE_API_SOURCE: '1'
     NUXT_PUBLIC_YANDEX_MAPS_APIKEY: 7fd77c97-6046-4745-bc55-b9257feb1d49
+    NUXT_PUBLIC_YANDEX_METRIKA_ID: '86826000' # счётчик прежнего сайта: история посещений продолжается
   script:
     - ~/deployer/deploy.sh start
   rules:
