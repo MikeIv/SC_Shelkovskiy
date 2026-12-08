@@ -452,10 +452,6 @@ $menu-panel-bottom-gap: rem(24);
     display: block;
     background-color: color-mix(in srgb, var(--fs-color-black) 55%, transparent);
   }
-
-  @include from-desktop {
-    top: 0;
-  }
 }
 
 .panel {

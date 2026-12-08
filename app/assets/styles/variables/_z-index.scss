@@ -3,7 +3,7 @@
 /*
  * Слои (снизу вверх).
  * Teleport to body (меню/backdrop) сравнивается на уровне viewport —
- * header при открытом tablet-меню должен быть выше panel (fixed + header-elevated).
+ * header при открытом меню должен быть выше panel и backdrop (header-elevated).
  */
 $z-layers: (
   'default': 1,

@@ -31,7 +31,7 @@ const { pinned, hidden } = useHeaderScroll({
 })
 
 const visualVariant = computed<LayoutHeaderVariant>(() =>
-  pinned.value || menuOpen.value ? 'black' : props.variant,
+  pinned.value ? 'black' : props.variant,
 )
 
 const headerRef = ref<HTMLElement | null>(null)
@@ -321,8 +321,8 @@ onBeforeUnmount(() => {
         <nav
           :class="$style.nav"
           aria-label="Разделы"
-          :aria-hidden="pinned ? true : undefined"
-          :inert="pinned"
+          :aria-hidden="pinned || menuOpen ? true : undefined"
+          :inert="pinned || menuOpen"
         >
           <ul :class="$style.navList">
             <li v-for="item in siteNavItems" :key="item.to">
@@ -388,10 +388,6 @@ onBeforeUnmount(() => {
   &[data-menu-open] {
     @include from-tablet {
       z-index: z('header-elevated');
-    }
-
-    @include from-desktop {
-      z-index: z('header');
     }
   }
 }
@@ -481,9 +477,12 @@ onBeforeUnmount(() => {
 
     &[data-menu-open] {
       border-radius: inherit;
-      color: inherit;
       background-color: transparent;
       box-shadow: inherit;
+
+      &[data-variant='white'] {
+        color: var(--fs-color-white);
+      }
     }
 
     &[data-menu-open]:not([data-pinned]):not([data-overlay]) {
@@ -766,7 +765,8 @@ onBeforeUnmount(() => {
     border-top-color: color-mix(in srgb, var(--fs-color-white) 50%, transparent);
   }
 
-  .root[data-pinned] & {
+  .root[data-pinned] &,
+  .root[data-menu-open] & {
     max-height: 0;
     padding-top: 0;
     opacity: 0;
