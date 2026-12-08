@@ -56,17 +56,16 @@ const { title, watermarkSrc, steps } = defineProps<{
 
 .watermark {
   position: absolute;
-  top: rem(-200);
-  left: 0;
+  top: 50%;
+  left: 50%;
   width: rem(900);
   max-width: none;
   height: auto;
   opacity: 0.55;
   pointer-events: none;
+  transform: translate(-50%, -50%);
 
   @include from-desktop {
-    top: rem(-628);
-    left: rem(13);
     width: rem(1400);
     opacity: 1;
   }
