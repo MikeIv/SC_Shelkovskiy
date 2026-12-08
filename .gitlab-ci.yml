@@ -68,20 +68,6 @@ e2e:
     NUXT_REQUIRE_API_SOURCE: '1'
     NUXT_PUBLIC_YANDEX_MAPS_APIKEY: 7fd77c97-6046-4745-bc55-b9257feb1d49
 
-build:
-  extends:
-    - .nodejs
-    - .nuxt_api
-  stage: build
-  cache:
-    policy: pull
-  script:
-    - pnpm build
-  needs:
-    - verify
-    - test
-    - e2e
-
 deploy develop:
   stage: deploy
   variables:
