@@ -9,11 +9,14 @@ const props = withDefaults(
     amenities?: SchemeAmenityMarker[]
     /** Выбранная точка удобства — подсвечивается фоном, как помещение арендатора. */
     selectedAmenityId?: string | null
+    /** Масштаб подложки: 1 — весь этаж, 2 — вдвое крупнее. */
+    zoom?: number
   }>(),
   {
     highlightedUnitId: null,
     amenities: () => [],
     selectedAmenityId: null,
+    zoom: 1,
   },
 )
 
@@ -26,6 +29,7 @@ const hasUnits = computed(() => props.floor.units.length > 0)
 
 const rootStyle = computed(() => ({
   aspectRatio: `${props.floor.width} / ${props.floor.height}`,
+  '--scheme-zoom': String(props.zoom),
 }))
 
 /** Позиция маркера — в процентах от подложки, чтобы масштабироваться вместе с ней. */
@@ -46,12 +50,13 @@ function onAmenityClick(marker: SchemeAmenityMarker): void {
 </script>
 
 <template>
-  <div :class="$style.root" :style="rootStyle">
+  <div :class="$style.root" :style="rootStyle" data-scheme-surface>
     <img
       :class="$style.bg"
       :src="floor.backgroundSrc"
       :alt="floor.backgroundAlt"
       decoding="async"
+      draggable="false"
     >
 
     <svg
@@ -105,13 +110,13 @@ function onAmenityClick(marker: SchemeAmenityMarker): void {
   position: relative;
   flex: 0 0 auto;
   width: auto;
-  height: 100%;
+  height: calc(100% * var(--scheme-zoom, 1));
   border-radius: rem(32);
   background-color: var(--fs-color-light);
   overflow: clip;
 
   @include from-desktop {
-    width: 100%;
+    width: calc(100% * var(--scheme-zoom, 1));
     height: auto;
     border-radius: rem(60);
   }
@@ -121,7 +126,9 @@ function onAmenityClick(marker: SchemeAmenityMarker): void {
   display: block;
   width: 100%;
   height: 100%;
+  user-select: none;
   object-fit: fill;
+  -webkit-user-drag: none;
 }
 
 .svg {

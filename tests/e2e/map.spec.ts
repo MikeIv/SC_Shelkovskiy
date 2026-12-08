@@ -28,6 +28,28 @@ test.describe('Схема ТРЦ', () => {
     await expect(dialog).toHaveCount(0)
   })
 
+  test('выбор арендатора приближает схему, сброс возвращает весь этаж', async ({ page }) => {
+    await page.goto('/map')
+
+    const unit = page.locator('[data-unit][aria-label="CINNABON"]')
+    const dialog = page.getByRole('dialog', { name: 'CINNABON' })
+    const region = page.locator('[role="region"][aria-label^="Схема этажа"]')
+    const reset = page.locator('[data-scheme-zoom] button[aria-label^="Сбросить масштаб"]')
+
+    // Клик до гидратации теряется — повторяем, пока попап не откроется.
+    await expect(async () => {
+      await unit.click()
+      await expect(dialog).toBeVisible({ timeout: 1_000 })
+    }).toPass({ timeout: 15_000 })
+
+    await expect(region).toHaveAttribute('data-zoomed', 'true')
+    await expect(reset).not.toHaveText('100%')
+
+    await reset.click()
+    await expect(reset).toHaveText('100%')
+    await expect(region).not.toHaveAttribute('data-zoomed')
+  })
+
   test('ссылка из каталога открывает нужный этаж и арендатора', async ({ page }) => {
     await page.goto('/map?tenant=befree')
 

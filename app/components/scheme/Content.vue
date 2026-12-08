@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { UiSearchOption } from '~/components/ui/Search.vue'
+import type { SchemeZoomInset } from '~/composables/useSchemeMapZoom'
 import type {
   SchemeAmenityCode,
   SchemeAmenityMarker,
@@ -30,7 +31,6 @@ const query = ref('')
 const activeFloorId = ref(props.content.defaultMallFloorId)
 const selectedUnitId = ref<string | null>(null)
 const appliedTenantQuery = ref<string | null>(null)
-const mapScrollRef = ref<HTMLElement | null>(null)
 /** Выбранный вид удобств: по макету под схемой всегда подсвечен один чип. */
 const amenityCode = ref<SchemeAmenityCode>(props.content.amenityTypes[0]?.code ?? 'toilet')
 const selectedAmenityId = ref<string | null>(null)
@@ -63,31 +63,43 @@ const searchOptions = computed((): UiSearchOption[] =>
     })),
 )
 
-function centerMapScroll(): void {
-  const el = mapScrollRef.value
-  if (!el) {
-    return
+const {
+  scrollerRef,
+  zoom,
+  zoomPercent,
+  canZoomIn,
+  canZoomOut,
+  isPanning,
+  zoomIn,
+  zoomOut,
+  resetZoom,
+  centerMap,
+  zoomToUnit,
+} = useSchemeMapZoom(activeFloor, { getInset: mapInset })
+
+/**
+ * Часть схемы, которую закрывает попап арендатора: выбранное помещение центрируем
+ * в оставшейся. На мобильном это нижний лист, на планшете и десктопе — карточка сверху.
+ */
+function mapInset(): SchemeZoomInset {
+  const empty: SchemeZoomInset = { top: 0, bottom: 0 }
+  const scroller = scrollerRef.value
+  const popup = document.querySelector<HTMLElement>('[data-scheme-popup]')
+  if (!scroller || !popup) {
+    return empty
   }
 
-  el.scrollLeft = Math.max(0, (el.scrollWidth - el.clientWidth) / 2)
-  el.scrollTop = Math.max(0, (el.scrollHeight - el.clientHeight) / 2)
-}
-
-/** Прокручивает мобильную схему к помещению: на десктопе она видна целиком. */
-function scrollToUnit(unit: SchemeUnit): void {
-  const scroller = mapScrollRef.value
-  const drawing = scroller?.querySelector('svg')
-  if (!scroller || !drawing) {
-    return
+  const map = scroller.getBoundingClientRect()
+  const card = popup.getBoundingClientRect()
+  const overlap = Math.min(card.bottom, map.bottom) - Math.max(card.top, map.top)
+  if (overlap <= 0) {
+    return empty
   }
 
-  if (scroller.scrollWidth <= scroller.clientWidth) {
-    return
-  }
+  const inset = Math.min(overlap, map.height / 2)
+  const isSheet = card.bottom >= window.innerHeight - 2
 
-  const scale = drawing.getBoundingClientRect().width / activeFloor.value.width
-  const centerX = (unit.bbox.x + unit.bbox.width / 2) * scale
-  scroller.scrollLeft = Math.max(0, centerX - scroller.clientWidth / 2)
+  return isSheet ? { top: 0, bottom: inset } : { top: inset, bottom: 0 }
 }
 
 function focusPopup(): void {
@@ -98,10 +110,11 @@ function focusPopup(): void {
   document.querySelector<HTMLElement>('[data-scheme-popup]')?.focus({ preventScroll: true })
 }
 
+/** Выбор помещения: подписи на плане мелкие, поэтому приближаемся к контуру. */
 function selectUnit(unit: SchemeUnit): void {
   selectedUnitId.value = unit.id
   void nextTick(() => {
-    scrollToUnit(unit)
+    zoomToUnit(unit.bbox)
     focusPopup()
   })
 }
@@ -115,7 +128,7 @@ function closeUnit(): void {
   }
 
   void nextTick(() => {
-    mapScrollRef.value
+    scrollerRef.value
       ?.querySelector<HTMLElement>(`[data-unit="${previousId}"]`)
       ?.focus({ preventScroll: true })
   })
@@ -139,6 +152,7 @@ function onFloorSelect(floorId: string): void {
   activeFloorId.value = floorId
   selectedUnitId.value = null
   selectedAmenityId.value = null
+  resetZoom(false)
 }
 
 /** Точка удобства выбирается как помещение: повторный клик снимает подсветку. */
@@ -171,6 +185,7 @@ function onDocumentClick(event: MouseEvent): void {
 
   if (
     target.closest('[data-scheme-popup]') ||
+    target.closest('[data-scheme-zoom]') ||
     target.closest('[data-unit]') ||
     target.closest('[data-amenity]')
   ) {
@@ -253,10 +268,7 @@ watch(mode, (next) => {
   selectedUnitId.value = null
   selectedAmenityId.value = null
   query.value = ''
-})
-
-watch(activeFloorId, () => {
-  void nextTick(centerMapScroll)
+  resetZoom(false)
 })
 
 watch(() => route.query.tenant, applyTenantFromQuery, { immediate: true })
@@ -266,7 +278,7 @@ watch(() => route.query.tenant, applyTenantFromQuery, { immediate: true })
 watch(tenantIndex, applyTenantFromQuery)
 
 onMounted(() => {
-  centerMapScroll()
+  centerMap()
   document.addEventListener('click', onDocumentClick)
   window.addEventListener('keydown', onKeydown)
 })
@@ -308,17 +320,21 @@ onBeforeUnmount(() => {
     <div :class="$style.mapBlock">
       <div :class="$style.mapWrap">
         <div
-          ref="mapScrollRef"
+          ref="scrollerRef"
           :class="$style.mapScroll"
+          :style="{ aspectRatio: `${activeFloor.width} / ${activeFloor.height}` }"
+          :data-zoomed="zoom > 1 ? 'true' : undefined"
+          :data-panning="isPanning ? 'true' : undefined"
           tabindex="0"
           role="region"
-          aria-label="Схема этажа. Прокрутите, чтобы осмотреть"
+          aria-label="Схема этажа. Прокрутите схему или измените масштаб кнопками"
         >
           <SchemeMap
             :floor="activeFloor"
             :highlighted-unit-id="selectedUnitId"
             :amenities="amenityMarkers"
             :selected-amenity-id="selectedAmenityId"
+            :zoom="zoom"
             @select-unit="selectUnit"
             @select-amenity="onAmenitySelect"
           />
@@ -348,6 +364,38 @@ onBeforeUnmount(() => {
             {{ floor.label }}
           </button>
         </div>
+
+        <div :class="$style.zoom" role="group" aria-label="Масштаб схемы" data-scheme-zoom>
+          <button
+            type="button"
+            :class="$style.zoomButton"
+            :disabled="!canZoomOut"
+            aria-label="Уменьшить масштаб"
+            @click="zoomOut()"
+          >
+            <UIcon name="local:minus" :class="$style.zoomIcon" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            :class="[$style.zoomButton, $style.zoomValue]"
+            :disabled="!canZoomOut"
+            :aria-label="`Сбросить масштаб, сейчас ${zoomPercent}%`"
+            @click="resetZoom()"
+          >
+            {{ zoomPercent }}%
+          </button>
+          <button
+            type="button"
+            :class="$style.zoomButton"
+            :disabled="!canZoomIn"
+            aria-label="Увеличить масштаб"
+            @click="zoomIn()"
+          >
+            <UIcon name="local:plus" :class="$style.zoomIcon" aria-hidden="true" />
+          </button>
+        </div>
+
+        <p :class="$style.zoomStatus" role="status">Масштаб {{ zoomPercent }}%</p>
       </div>
 
       <div :class="$style.amenities" role="group" aria-label="Удобства на схеме">
@@ -471,6 +519,7 @@ onBeforeUnmount(() => {
   height: 100%;
   overflow: auto;
   overscroll-behavior: contain;
+  touch-action: manipulation;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 
@@ -481,7 +530,21 @@ onBeforeUnmount(() => {
   @include from-desktop {
     display: block;
     height: auto;
-    overflow: visible;
+    overscroll-behavior: auto;
+  }
+
+  &[data-zoomed='true'] {
+    cursor: grab;
+    overscroll-behavior: contain;
+  }
+
+  &[data-panning='true'] {
+    cursor: grabbing;
+    user-select: none;
+
+    * {
+      cursor: grabbing;
+    }
   }
 }
 
@@ -535,5 +598,85 @@ onBeforeUnmount(() => {
   @media (prefers-reduced-motion: reduce) {
     transition: none;
   }
+}
+
+/* Сверху слева на мобильном: снизу лежит лист попапа, справа — этажи. */
+.zoom {
+  position: absolute;
+  top: rem(16);
+  left: rem(16);
+  z-index: z('default');
+  display: flex;
+  gap: rem(4);
+  padding: rem(4);
+  border-radius: var(--fs-radius-pill);
+  background-color: var(--fs-color-white);
+  box-shadow: 0 rem(2) rem(12) color-mix(in srgb, var(--fs-color-black) 12%, transparent);
+
+  @include from-tablet {
+    top: auto;
+    bottom: rem(24);
+    left: rem(24);
+  }
+}
+
+.zoomButton {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: rem(44);
+  height: rem(44);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  @include fs-text-sm;
+  color: var(--fs-color-black);
+  background-color: transparent;
+  cursor: pointer;
+  appearance: none;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+
+  &:disabled {
+    color: var(--fs-color-gray);
+    cursor: default;
+  }
+
+  &:focus-visible {
+    @include fs-focus-outline;
+  }
+
+  @media (hover: hover) {
+    &:not(:disabled):hover {
+      background-color: var(--fs-color-light);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.zoomValue {
+  width: auto;
+  min-width: rem(56);
+  padding-inline: rem(8);
+}
+
+.zoomIcon {
+  width: rem(20);
+  height: rem(20);
+
+  @include from-desktop {
+    width: rem(24);
+    height: rem(24);
+  }
+}
+
+.zoomStatus {
+  @include fs-visually-hidden;
 }
 </style>
