@@ -125,9 +125,5 @@ defineProps<{
   margin: 0;
   @include fs-plain-text;
   @include fs-text;
-
-  @include from-desktop {
-    @include fs-text-lg;
-  }
 }
 </style>

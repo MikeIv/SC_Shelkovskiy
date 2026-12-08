@@ -119,9 +119,5 @@ const { title, description, imageSrc, imageSrcMobile, imageAlt, breadcrumbs } = 
   margin: 0;
   @include fs-plain-text;
   @include fs-text;
-
-  @include from-desktop {
-    @include fs-text-lg;
-  }
 }
 </style>

@@ -70,7 +70,7 @@ const { title, description, items } = defineProps<{
 
 .desc {
   margin: 0;
-  @include fs-text-lg;
+  @include fs-text;
   @include fs-plain-text;
 }
 

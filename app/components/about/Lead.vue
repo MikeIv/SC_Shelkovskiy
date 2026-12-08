@@ -84,7 +84,7 @@ const { title, html, watermarkSrc } = defineProps<{
   max-width: rem(844);
   margin: 0;
   overflow-wrap: break-word;
-  @include fs-text-lg;
+  @include fs-text;
 
   p {
     margin: 0;

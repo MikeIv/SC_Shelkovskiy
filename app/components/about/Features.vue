@@ -142,7 +142,7 @@ const {
   max-width: rem(564);
   margin: 0;
   @include fs-plain-text;
-  @include fs-text-lg;
+  @include fs-text;
 }
 
 .nav {

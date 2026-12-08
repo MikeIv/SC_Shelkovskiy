@@ -165,7 +165,7 @@ async function play(): Promise<void> {
 .desc {
   margin: 0;
   @include fs-plain-text;
-  @include fs-text-lg;
+  @include fs-text;
 }
 
 .stats {
