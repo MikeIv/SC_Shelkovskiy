@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { rulesPagePolicy } from '~/data/rulesPage'
+
 const { page, error, refresh } = await useRulesPage()
 
 const breadcrumbItems = computed(() => [
@@ -69,6 +71,20 @@ useHead(() => ({
       v-else
       :items="page.documents"
     />
+
+    <section
+      id="policy"
+      :class="$style.policy"
+      aria-labelledby="rules-policy-title"
+    >
+      <h2 id="rules-policy-title" :class="$style.policyTitle">
+        {{ rulesPagePolicy.title }}
+      </h2>
+      <RulesList
+        :items="rulesPagePolicy.documents"
+        label="Документы политики"
+      />
+    </section>
   </LayoutInnerPage>
 </template>
 
@@ -94,5 +110,20 @@ useHead(() => ({
   &:focus-visible {
     @include fs-focus-outline;
   }
+}
+
+.policy {
+  @include fs-stack(var(--fs-space-3));
+  scroll-margin-top: var(--fs-space-6);
+
+  @include from-desktop {
+    scroll-margin-top: rem(80);
+  }
+}
+
+.policyTitle {
+  @include fs-h2;
+  margin: 0;
+  overflow-wrap: break-word;
 }
 </style>

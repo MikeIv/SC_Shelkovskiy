@@ -2,6 +2,6 @@
 export interface RulesDocument {
   readonly id: string
   readonly title: string
-  /** Абсолютный адрес файла. */
+  /** Абсолютный URL файла из CMS или путь сайта (`/files/…`). */
   readonly href: string
 }

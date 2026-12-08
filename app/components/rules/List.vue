@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import type { RulesDocument } from '#shared/types/rules'
 
-defineProps<{
+const { items, label = 'Документы с правилами' } = defineProps<{
   items: readonly RulesDocument[]
+  /** `aria-label` списка: у раздела политики он свой. */
+  label?: string
 }>()
 </script>
 
 <template>
   <ul
     :class="$style.list"
-    aria-label="Документы с правилами"
+    :aria-label="label"
   >
     <li
       v-for="item in items"
