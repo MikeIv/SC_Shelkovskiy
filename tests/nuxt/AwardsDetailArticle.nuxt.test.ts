@@ -20,13 +20,14 @@ const base: AwardsDetailItem = {
 }
 
 const OPEN_LABEL = 'Открыть изображение целиком'
+const OPEN_BUTTON = `button[aria-label^="${OPEN_LABEL}"]`
 
 function dialogOf(): HTMLElement | null {
   return document.body.querySelector('[role="dialog"]')
 }
 
 async function openLightbox(wrapper: VueWrapper): Promise<void> {
-  await wrapper.get(`button[aria-label="${OPEN_LABEL}"]`).trigger('click')
+  await wrapper.get(OPEN_BUTTON).trigger('click')
   await nextTick()
 }
 
@@ -50,9 +51,10 @@ describe('AwardsDetailArticle — просмотр картинки', () => {
   it('кадр в колонке остаётся картинкой с alt, а не ссылкой', async () => {
     const wrapper = await mountSuspended(AwardsDetailArticle, { props: { item: base } })
 
-    const trigger = wrapper.get(`button[aria-label="${OPEN_LABEL}"]`)
+    const trigger = wrapper.get(OPEN_BUTTON)
 
     expect(trigger.attributes('type')).toBe('button')
+    expect(trigger.attributes('aria-label')).toBe(`${OPEN_LABEL}: Письмо приюта`)
     expect(trigger.get('img').attributes('alt')).toBe('Письмо приюта')
   })
 
@@ -114,7 +116,33 @@ describe('AwardsDetailArticle — просмотр картинки', () => {
       props: { item: { ...base, imageSrc: '' } },
     })
 
-    expect(wrapper.find(`button[aria-label="${OPEN_LABEL}"]`).exists()).toBe(false)
+    expect(wrapper.find(OPEN_BUTTON).exists()).toBe(false)
     expect(dialogOf()).toBeNull()
+  })
+
+  it('фокус уходит на крестик и после закрытия возвращается на картинку', async () => {
+    const wrapper = await mountSuspended(AwardsDetailArticle, {
+      props: { item: base },
+      attachTo: document.body,
+    })
+
+    const trigger = wrapper.get(OPEN_BUTTON).element as HTMLElement
+
+    // Клик мышью не фокусит кнопку в happy-dom: ставим фокус так, как его оставил бы Tab.
+    trigger.focus()
+
+    await openLightbox(wrapper)
+    await nextTick()
+
+    const close = dialogOf()?.querySelector<HTMLButtonElement>('button[aria-label="Закрыть"]')
+
+    expect(document.activeElement).toBe(close)
+
+    close?.click()
+    await nextTick()
+
+    expect(document.activeElement).toBe(trigger)
+
+    wrapper.unmount()
   })
 })

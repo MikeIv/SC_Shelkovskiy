@@ -12,6 +12,11 @@ const imageSrc = computed(() => mediaSrc(props.item.imageSrc, 1536))
 /** Кадр колонки обрезан aspect-ratio, а документы в CMS бывают вертикальными: полный вид — в лайтбоксе. */
 const lightboxOpen = ref(false)
 const lightboxImages = computed(() => (imageSrc.value ? [imageSrc.value] : []))
+const openLabel = computed(() =>
+  props.item.imageAlt
+    ? `Открыть изображение целиком: ${props.item.imageAlt}`
+    : 'Открыть изображение целиком',
+)
 </script>
 
 <template>
@@ -63,7 +68,7 @@ const lightboxImages = computed(() => (imageSrc.value ? [imageSrc.value] : []))
         <button
           type="button"
           :class="$style.hit"
-          aria-label="Открыть изображение целиком"
+          :aria-label="openLabel"
           @click="lightboxOpen = true"
         >
           <img
@@ -187,8 +192,6 @@ const lightboxImages = computed(() => (imageSrc.value ? [imageSrc.value] : []))
   flex: 1 1 auto;
   width: 100%;
   min-width: 0;
-  border-radius: rem(32);
-  overflow: clip;
 
   @include from-desktop {
     position: sticky;
@@ -197,10 +200,10 @@ const lightboxImages = computed(() => (imageSrc.value ? [imageSrc.value] : []))
     /* Ширина правой колонки и без текста: картинка стоит там же и того же размера. */
     max-width: min(rem(768), calc(50% - var(--fs-space-3) / 2));
     margin-left: auto;
-    border-radius: rem(60);
   }
 }
 
+/* Скругление и обрезку держит сама кнопка: `overflow: clip` у предка срезал бы её focus-обводку. */
 .hit {
   display: block;
   width: 100%;
@@ -209,6 +212,7 @@ const lightboxImages = computed(() => (imageSrc.value ? [imageSrc.value] : []))
   border: 0;
   border-radius: rem(32);
   background: transparent;
+  overflow: clip;
   cursor: zoom-in;
   appearance: none;
 

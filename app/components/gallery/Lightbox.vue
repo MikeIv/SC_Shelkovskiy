@@ -16,6 +16,7 @@ const emit = defineEmits<{
   close: []
 }>()
 
+const rootRef = ref<HTMLElement | null>(null)
 const closeRef = ref<HTMLButtonElement | null>(null)
 const currentIndex = ref(0)
 const titleId = useId()
@@ -28,9 +29,18 @@ const navDisabled = computed(() => props.pending || !canNavigate.value)
 /** Один кадр листать некуда: стрелки и счётчик прячем, чтобы кадр оставался во всю ширину. */
 const showNav = computed(() => props.pending || canNavigate.value)
 
+/** В `overlay` кадр стоит на затемнении: стрелки и счётчик по нему и красим в белый. */
+const arrowVariant = computed<'light' | 'black'>(() =>
+  props.variant === 'overlay' ? 'light' : 'black',
+)
+
 const { lockScroll, unlockScroll } = useScrollLock()
 
-let previousFocus: HTMLElement | null = null
+useDialogFocus({
+  open: () => props.open,
+  container: rootRef,
+  initialFocus: closeRef,
+})
 
 function close(): void {
   emit('close')
@@ -104,9 +114,13 @@ function bindKeydown(bind: boolean): void {
   document.removeEventListener('keydown', onKeydown)
 }
 
+/**
+ * Возврат фокуса держит `useDialogFocus`, разблокировку страницы — `after-leave`: на закрытии
+ * здесь снимаем только слушатель, иначе кадр дёргается под ещё не погасшим затемнением.
+ */
 watch(
   () => props.open,
-  async (isOpen) => {
+  (isOpen) => {
     if (!import.meta.client) {
       return
     }
@@ -114,18 +128,12 @@ watch(
     bindKeydown(false)
 
     if (!isOpen) {
-      /** Разблокировку делает after-leave: иначе кадр дёргается под ещё не погасшим затемнением. */
-      previousFocus?.focus()
-      previousFocus = null
       return
     }
 
-    previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
     currentIndex.value = 0
     lockScroll()
     bindKeydown(true)
-    await nextTick()
-    closeRef.value?.focus()
   },
 )
 
@@ -145,6 +153,7 @@ onBeforeUnmount(() => {
     >
       <div
         v-if="open"
+        ref="rootRef"
         :class="$style.root"
         :data-variant="variant"
         role="dialog"
@@ -172,6 +181,7 @@ onBeforeUnmount(() => {
             v-if="showNav"
             :class="$style.arrowSide"
             direction="left"
+            :variant="arrowVariant"
             :disabled="navDisabled"
             @click="goPrev"
           >
@@ -195,6 +205,7 @@ onBeforeUnmount(() => {
             v-if="showNav"
             :class="$style.arrowSide"
             direction="right"
+            :variant="arrowVariant"
             :disabled="navDisabled"
             @click="goNext"
           >
@@ -209,6 +220,7 @@ onBeforeUnmount(() => {
           <UiButtonArrow
             :class="$style.arrowNav"
             direction="left"
+            :variant="arrowVariant"
             :disabled="navDisabled"
             @click="goPrev"
           >
@@ -227,6 +239,7 @@ onBeforeUnmount(() => {
           <UiButtonArrow
             :class="$style.arrowNav"
             direction="right"
+            :variant="arrowVariant"
             :disabled="navDisabled"
             @click="goNext"
           >
@@ -389,7 +402,7 @@ onBeforeUnmount(() => {
   align-items: center;
   margin: 0;
   @include fs-h4;
-  color: var(--fs-color-black);
+  color: var(--fs-lightbox-fg);
 }
 
 .counterTotal {
