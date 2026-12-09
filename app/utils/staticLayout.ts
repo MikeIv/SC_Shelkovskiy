@@ -1,7 +1,7 @@
 import { contactsDepartments, contactsPage } from '~/data/contactsPage'
-import { eventsRegisterPopup } from '~/data/eventsDetails'
 import { loyaltyStoreLinks } from '~/data/loyaltyPage'
 import { mallHoursTenants, mallOpenHours } from '~/data/mallHours'
+import { subscribePopup } from '~/data/subscribePopup'
 import type { LayoutData, LayoutMenuImages, LayoutSocial } from '#shared/types/layout'
 import { footerContacts, footerSocialLinks } from '~/utils/siteFooter'
 
@@ -58,11 +58,11 @@ export function staticLayoutData(): LayoutData {
       return [{ id: item.id, label: item.label, href: item.href }]
     }),
     ctaMax: {
-      url: eventsRegisterPopup.ctaHref,
-      title: eventsRegisterPopup.title,
-      description: eventsRegisterPopup.description,
-      imageSrc: eventsRegisterPopup.imageSrc,
-      imageAlt: eventsRegisterPopup.imageAlt,
+      url: subscribePopup.ctaHref,
+      title: subscribePopup.title,
+      description: subscribePopup.description,
+      imageSrc: subscribePopup.imageSrc,
+      imageAlt: subscribePopup.imageAlt,
     },
     menuImages: { ...staticMenuImages },
   }

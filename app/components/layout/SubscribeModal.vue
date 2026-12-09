@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import type { EventRegisterPopup } from '#shared/types/events'
+import type { SubscribePopupContent } from '#shared/types/subscribePopup'
 
 const props = defineProps<{
   open: boolean
-  content: EventRegisterPopup
+  content: SubscribePopupContent
 }>()
 
 const emit = defineEmits<{
@@ -11,7 +11,7 @@ const emit = defineEmits<{
 }>()
 
 const titleId = useId()
-const closeRef = ref<HTMLButtonElement | null>(null)
+const dialogRef = ref<HTMLElement | null>(null)
 
 const { setScrollLock } = useScrollLock()
 
@@ -59,7 +59,8 @@ watch(
     previousFocus =
       document.activeElement instanceof HTMLElement ? document.activeElement : null
     await nextTick()
-    closeRef.value?.focus()
+    /** Фокус на диалог, а не на крестик: при автооткрытии кольцо на кнопке читается как рамка. */
+    dialogRef.value?.focus({ preventScroll: true })
   },
 )
 
@@ -81,14 +82,15 @@ onBeforeUnmount(() => {
       />
 
       <div
+        ref="dialogRef"
         :class="$style.dialog"
         role="dialog"
         aria-modal="true"
+        tabindex="-1"
         :aria-labelledby="titleId"
       >
         <div :class="$style.panel">
           <button
-            ref="closeRef"
             :class="$style.close"
             type="button"
             aria-label="Закрыть"
@@ -113,7 +115,10 @@ onBeforeUnmount(() => {
             </p>
           </div>
 
-          <UiButton :href="content.ctaHref">
+          <UiButton
+            :class="$style.cta"
+            :href="content.ctaHref"
+          >
             {{ content.ctaLabel }}
           </UiButton>
         </div>
@@ -160,6 +165,10 @@ onBeforeUnmount(() => {
   flex-direction: column;
   width: min(100%, #{rem(643)});
   margin-block: auto;
+
+  &:focus {
+    outline: none;
+  }
 }
 
 .panel,
@@ -170,7 +179,7 @@ onBeforeUnmount(() => {
   background-color: var(--fs-color-white);
   overflow: clip;
 
-  @include from-desktop {
+  @include from-tablet {
     border-radius: rem(60);
   }
 }
@@ -178,9 +187,9 @@ onBeforeUnmount(() => {
 .panel {
   @include fs-stack(var(--fs-space-3));
   align-items: center;
-  padding: var(--fs-space-4);
+  padding: var(--fs-space-5);
 
-  @include from-desktop {
+  @include from-tablet {
     padding: rem(56);
   }
 }
@@ -210,6 +219,14 @@ onBeforeUnmount(() => {
   overflow-wrap: break-word;
 }
 
+.cta {
+  width: 100%;
+
+  @include from-tablet {
+    width: auto;
+  }
+}
+
 .close {
   position: absolute;
   top: var(--fs-space-2);
@@ -228,7 +245,7 @@ onBeforeUnmount(() => {
   cursor: pointer;
   appearance: none;
 
-  @include from-desktop {
+  @include from-tablet {
     top: rem(32);
     right: rem(32);
     width: rem(24);
@@ -256,7 +273,7 @@ onBeforeUnmount(() => {
   object-fit: cover;
   object-position: center;
 
-  @include from-desktop {
+  @include from-tablet {
     border-radius: rem(60);
   }
 }

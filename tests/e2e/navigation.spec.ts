@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { suppressSubscribePopup } from './support/subscribePopup'
 
 test.describe('Навигация и вёрстка страниц', () => {
   test('каталог открывается и держит единственный h1', async ({ page }) => {
@@ -9,6 +10,8 @@ test.describe('Навигация и вёрстка страниц', () => {
   })
 
   test('лента новостей ведёт на карточку', async ({ page }) => {
+    await suppressSubscribePopup(page)
+
     await page.goto('/news')
 
     const card = page.locator('a[href^="/news/"]').first()

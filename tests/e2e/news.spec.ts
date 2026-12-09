@@ -1,7 +1,10 @@
 import { expect, test } from '@playwright/test'
+import { suppressSubscribePopup } from './support/subscribePopup'
 
 test.describe('Лента новостей', () => {
   test('вкладки переключают тип, «показать ещё» догружает страницу', async ({ page }) => {
+    await suppressSubscribePopup(page)
+
     const response = await page.goto('/news')
 
     expect(response?.status()).toBe(200)
@@ -48,6 +51,21 @@ test.describe('Лента новостей', () => {
     }).toPass({ timeout: 15_000 })
 
     await expect(page.getByRole('heading', { name: 'Тестовая акция магазина' })).toHaveCount(0)
+  })
+
+  test('попап подписки открывается сам и после закрытия не возвращается', async ({ page }) => {
+    await page.goto('/news')
+
+    const dialog = page.getByRole('dialog')
+
+    await expect(dialog).toBeVisible({ timeout: 30_000 })
+    await expect(page.getByRole('link', { name: 'Подписаться на MAX' })).toBeVisible()
+
+    await page.getByRole('button', { name: 'Закрыть' }).click()
+    await expect(dialog).toHaveCount(0)
+
+    /** Метка сессии: до конца визита попап сам не открывается. */
+    expect(await page.evaluate(() => sessionStorage.getItem('subscribe-popup-closed'))).toBe('1')
   })
 
   test('карточка открывает детальную с текстом, арендатором и связанными', async ({ page }) => {

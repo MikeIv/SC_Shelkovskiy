@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { suppressSubscribePopup } from '../support/subscribePopup'
 
 /**
  * Прямой режим данных — то, как работает статический стенд: серверных ручек `/api/*` нет,
@@ -85,6 +86,7 @@ test.describe('Прямой режим данных', () => {
       else if (new URL(url).pathname.startsWith('/api/')) ownApiCalls.push(url)
     })
 
+    await suppressSubscribePopup(page)
     await page.goto('/news')
     await expect(
       page.getByRole('heading', { name: 'Тестовая новость о зимней коллекции' }),

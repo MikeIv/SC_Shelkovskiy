@@ -1,20 +1,5 @@
-import type {
-  EventAfishaDate,
-  EventAfishaItem,
-  EventDetailItem,
-  EventRegisterPopup,
-} from '#shared/types/events'
+import type { EventAfishaDate, EventAfishaItem, EventDetailItem } from '#shared/types/events'
 import { getEventItemById } from '~/data/eventsItems'
-
-/** Попап по кнопке «Зарегистрироваться» (Figma 3056:36187). */
-export const eventsRegisterPopup = {
-  title: 'Узнай первым',
-  description: 'Скидки, тренды, новые коллекции',
-  ctaLabel: 'Подписаться на MAX',
-  ctaHref: 'https://max.ru',
-  imageSrc: '/images/events/subscribe-max.webp',
-  imageAlt: 'Подписывайся на MAX',
-} as const satisfies EventRegisterPopup
 
 function formatEventWhen(start?: EventAfishaDate, end?: EventAfishaDate): string | undefined {
   if (!start) {

@@ -1,31 +1,17 @@
 <script setup lang="ts">
-import type { EventDetailItem, EventRegisterPopup } from '#shared/types/events'
-import { eventsRegisterPopup } from '~/data/eventsDetails'
+import type { EventDetailItem } from '#shared/types/events'
 
 const props = defineProps<{
   item: EventDetailItem
 }>()
 
-const layout = useLayoutStore()
 const isRegisterOpen = ref(false)
 
 /** Картинки API (`/storage/…` стенда) идут через ipx: прямой запрос к хранилищу без Basic не отдаётся. */
 const mediaSrc = useMediaSrc()
 const imageSrc = computed(() => mediaSrc(props.item.imageSrc, 1536))
 
-const registerPopup = computed<EventRegisterPopup>(() => {
-  const cta = layout.ctaMax
-  if (!cta?.url) return eventsRegisterPopup
-
-  return {
-    ...eventsRegisterPopup,
-    title: cta.title || eventsRegisterPopup.title,
-    description: cta.description || eventsRegisterPopup.description,
-    ctaHref: cta.url,
-    imageSrc: cta.imageSrc ? mediaSrc(cta.imageSrc, 480) : eventsRegisterPopup.imageSrc,
-    imageAlt: cta.imageAlt || eventsRegisterPopup.imageAlt,
-  }
-})
+const subscribeContent = useSubscribePopupContent()
 </script>
 
 <template>
@@ -136,10 +122,10 @@ const registerPopup = computed<EventRegisterPopup>(() => {
     </div>
   </article>
 
-  <EventsRegisterModal
+  <LayoutSubscribeModal
     v-if="item.register"
     :open="isRegisterOpen"
-    :content="registerPopup"
+    :content="subscribeContent"
     @close="isRegisterOpen = false"
   />
 </template>

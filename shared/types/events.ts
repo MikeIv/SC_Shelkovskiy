@@ -28,15 +28,6 @@ export type EventProgramItem = {
   title: string
 }
 
-export type EventRegisterPopup = {
-  title: string
-  description: string
-  ctaLabel: string
-  ctaHref: string
-  imageSrc: string
-  imageAlt: string
-}
-
 export type EventDetailItem = EventAfishaItem & {
   /** Дата публикации на детали. */
   publishedAt?: string

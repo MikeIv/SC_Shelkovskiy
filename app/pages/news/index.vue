@@ -7,6 +7,12 @@ const breadcrumbItems = computed(() => [{ label: 'Главная', to: '/' }, { 
 
 const tab = ref<NewsFilterTab>('news')
 const { items, hasMore, loadingMore, pending, loadMore } = await useFeed(tab)
+
+const {
+  open: subscribeOpen,
+  content: subscribeContent,
+  close: closeSubscribe,
+} = useSubscribePopupAutoOpen()
 </script>
 
 <template>
@@ -22,6 +28,12 @@ const { items, hasMore, loadingMore, pending, loadMore } = await useFeed(tab)
     <div v-if="hasMore" :class="$style.more">
       <UiButton :disabled="loadingMore || pending" @click="loadMore">Показать ещё</UiButton>
     </div>
+
+    <LayoutSubscribeModal
+      :open="subscribeOpen"
+      :content="subscribeContent"
+      @close="closeSubscribe"
+    />
   </LayoutInnerPage>
 </template>
 
