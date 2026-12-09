@@ -13,25 +13,12 @@ const yandexMapsApikey = process.env.NUXT_PUBLIC_YANDEX_MAPS_APIKEY?.trim() ?? '
  * Номер счётчика Яндекс.Метрики — тот же, что был у прежнего сайта: история посещений домена
  * не рвётся. Пусто — счётчик не подключается: локальная разработка и стенд остаются вне
  * статистики. Значение задаёт окружение — прод в `.gitlab-ci.yml`.
+ *
+ * Код вставки в `head` не рендерим: счётчик поднимает `app/plugins/yandex-metrika.client.ts`
+ * после согласия на cookie (`UiCookieConsent`) — иначе в браузере сразу появляются сторонние
+ * cookie Метрики.
  */
 const yandexMetrikaId = process.env.NUXT_PUBLIC_YANDEX_METRIKA_ID?.trim() ?? ''
-
-/**
- * Код вставки Метрики — в `head`, то есть работает до гидрации: просмотр точки входа не
- * теряется, пока грузится клиентский бандл. Просмотры внутренних переходов отправляет
- * `app/plugins/yandex-metrika.client.ts`: `init` считает только первую страницу.
- *
- * Набор опций — как на прежнем сайте (`clickmap`, `trackLinks`, `accurateTrackBounce`,
- * `webvisor`), чтобы данные Метрики остались сопоставимы с историей счётчика.
- */
-function yandexMetrikaCode(counterId: string): string {
-  return [
-    '(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};',
-    'm[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})',
-    '(window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");',
-    `ym(${counterId}, "init", {clickmap:true, trackLinks:true, accurateTrackBounce:true, webvisor:true});`,
-  ].join('\n')
-}
 
 /** Хост стенда: IPX тянет `/storage` только с этого домена и с Basic из рантайм-env. */
 const apiImageHost = API_IMAGE_HOST
@@ -277,20 +264,6 @@ export default defineNuxtConfig({
           href: 'https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap',
         },
       ],
-      /**
-       * Метрика в `head`: просмотр точки входа уходит сразу при разборе HTML.
-       * Без номера счётчика блока нет вовсе — ни счётчика, ни `noscript`-пикселя.
-       */
-      ...(yandexMetrikaId
-        ? {
-            script: [{ innerHTML: yandexMetrikaCode(yandexMetrikaId) }],
-            noscript: [
-              {
-                innerHTML: `<div><img src="https://mc.yandex.ru/watch/${yandexMetrikaId}" alt="" style="position:absolute; left:-9999px;" /></div>`,
-              },
-            ],
-          }
-        : {}),
     },
   },
 
@@ -339,7 +312,7 @@ export default defineNuxtConfig({
     },
     public: {
       apiBase: process.env.NUXT_PUBLIC_API_BASE ?? '',
-      /** Номер счётчика Метрики, тот же, что в коде вставки (`yandexMetrikaId`); пусто — счётчика нет. */
+      /** Номер счётчика Метрики (`yandexMetrikaId`); пусто — счётчика нет. Подключение — после согласия на cookie. */
       yandexMetrikaId,
       /**
        * Ключ виджета Афиши — публичный по документации (уходит в URL iframe), поэтому

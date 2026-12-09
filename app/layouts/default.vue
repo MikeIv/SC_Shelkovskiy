@@ -75,6 +75,7 @@ const patternSideDesktop = computed<'left' | 'right' | null>(() => {
     </main>
     <LayoutFooter />
     <UiDemoDataNotice />
+    <UiCookieConsent />
     <UiToastHost />
   </div>
 </template>

@@ -147,8 +147,8 @@ pnpm approve-builds --all
 разработка и стенд остаются вне статистики; прод задаёт значение в [`.gitlab-ci.yml`](.gitlab-ci.yml)).
 Номер — счётчик прежнего сайта, работавшего до запуска нового на том же домене: история посещений продолжается.
 
-- Код вставки рендерится в `head` из [`nuxt.config.ts`](nuxt.config.ts): просмотр точки входа уходит при разборе HTML, до гидрации; рядом — `noscript`-пиксель. Опции — как на прежнем сайте (`clickmap`, `trackLinks`, `accurateTrackBounce`, `webvisor`), чтобы данные остались сопоставимы с историей счётчика.
-- Просмотры внутренних переходов отправляет [`app/plugins/yandex-metrika.client.ts`](app/plugins/yandex-metrika.client.ts): `init` считает только первую страницу, без плагина переходы в отчёт «Страницы» не попадают.
+- Счётчик поднимает [`app/plugins/yandex-metrika.client.ts`](app/plugins/yandex-metrika.client.ts) **после согласия на cookie**: до нажатия «Хорошо» в [`app/components/ui/CookieConsent.vue`](app/components/ui/CookieConsent.vue) в браузере нет ни `tag.js`, ни сторонних cookie Метрики (на них ругается аудит Lighthouse «Uses third-party cookies»). Согласие — cookie `cookie-consent` на год; окно показывает `app/layouts/default.vue`, на `blank` (логин) его нет. `init` отправляет и просмотр точки входа, дальше переходы считает тот же плагин: без него в отчёте «Страницы» видны только входные.
+- Опции — как на прежнем сайте (`clickmap`, `trackLinks`, `accurateTrackBounce`, `webvisor`), чтобы данные остались сопоставимы с историей счётчика. Визиты без нажатия «Хорошо» в статистику не попадают.
 - Цели: автоцели Метрики (внешние ссылки, отправка формы) работают без разметки; собственные цели через `ym(…, 'reachGoal', …)` пока не размечены.
 
 ## Макет Figma
