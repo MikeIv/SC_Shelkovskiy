@@ -23,6 +23,8 @@ const isEmpty = computed(
   () => query.value.trim().length > 0 && !pending.value && groups.value.length === 0,
 )
 
+const { setScrollLock } = useScrollLock()
+
 useDialogFocus({
   open: () => props.open,
   container: rootRef,
@@ -43,14 +45,6 @@ function onKeydown(event: KeyboardEvent): void {
     event.preventDefault()
     close()
   }
-}
-
-function lockScroll(lock: boolean): void {
-  if (!import.meta.client) {
-    return
-  }
-
-  document.documentElement.style.overflow = lock ? 'hidden' : ''
 }
 
 function bindListeners(bind: boolean): void {
@@ -76,12 +70,12 @@ watch(
     bindListeners(false)
 
     if (!isOpen) {
-      lockScroll(false)
+      setScrollLock(false)
       query.value = ''
       return
     }
 
-    lockScroll(true)
+    setScrollLock(true)
     bindListeners(true)
     void load()
   },
@@ -90,7 +84,6 @@ watch(
 
 onBeforeUnmount(() => {
   bindListeners(false)
-  lockScroll(false)
 })
 </script>
 

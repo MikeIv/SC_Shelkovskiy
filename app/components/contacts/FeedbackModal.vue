@@ -68,7 +68,8 @@ let submitSeq = 0
 
 const fileName = computed(() => attachedFile.value?.name ?? '')
 
-let previousOverflow = ''
+const { setScrollLock } = useScrollLock()
+
 let previousFocus: HTMLElement | null = null
 
 const requiredConsentsOk = computed(
@@ -338,20 +339,6 @@ function onKeydown(event: KeyboardEvent): void {
   }
 }
 
-function lockScroll(lock: boolean): void {
-  if (!import.meta.client) {
-    return
-  }
-
-  if (lock) {
-    previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return
-  }
-
-  document.body.style.overflow = previousOverflow
-}
-
 function bindKeydown(bind: boolean): void {
   if (!import.meta.client) {
     return
@@ -372,7 +359,7 @@ watch(
     }
 
     bindKeydown(isOpen)
-    lockScroll(isOpen)
+    setScrollLock(isOpen)
 
     if (!isOpen) {
       resetForm()
@@ -390,7 +377,6 @@ watch(
 
 onBeforeUnmount(() => {
   bindKeydown(false)
-  lockScroll(false)
 })
 </script>
 

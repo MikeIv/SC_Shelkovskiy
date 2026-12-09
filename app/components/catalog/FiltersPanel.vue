@@ -29,6 +29,7 @@ const businessLunchOnly = defineModel<boolean>('businessLunchOnly', { default: f
 const titleId = useId()
 const rootRef = ref<HTMLElement | null>(null)
 const closeRef = ref<HTMLButtonElement | null>(null)
+const { setScrollLock } = useScrollLock()
 
 const draftCategory = ref('')
 const draftFloor = ref('')
@@ -87,14 +88,6 @@ function reset(): void {
   apply()
 }
 
-function lockScroll(lock: boolean): void {
-  if (!import.meta.client) {
-    return
-  }
-
-  document.documentElement.style.overflow = lock ? 'hidden' : ''
-}
-
 function onKeydown(event: KeyboardEvent): void {
   if (event.key === 'Escape') {
     event.preventDefault()
@@ -125,19 +118,18 @@ watch(
     bindListeners(false)
 
     if (!isOpen) {
-      lockScroll(false)
+      setScrollLock(false)
       return
     }
 
     syncDraftFromModels()
-    lockScroll(true)
+    setScrollLock(true)
     bindListeners(true)
   },
 )
 
 onBeforeUnmount(() => {
   bindListeners(false)
-  lockScroll(false)
 })
 </script>
 

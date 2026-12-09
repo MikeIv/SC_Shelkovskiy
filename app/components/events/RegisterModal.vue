@@ -13,7 +13,8 @@ const emit = defineEmits<{
 const titleId = useId()
 const closeRef = ref<HTMLButtonElement | null>(null)
 
-let previousOverflow = ''
+const { setScrollLock } = useScrollLock()
+
 let previousFocus: HTMLElement | null = null
 
 function close(): void {
@@ -25,20 +26,6 @@ function onKeydown(event: KeyboardEvent): void {
     event.preventDefault()
     close()
   }
-}
-
-function lockScroll(lock: boolean): void {
-  if (!import.meta.client) {
-    return
-  }
-
-  if (lock) {
-    previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return
-  }
-
-  document.body.style.overflow = previousOverflow
 }
 
 function bindKeydown(bind: boolean): void {
@@ -61,7 +48,7 @@ watch(
     }
 
     bindKeydown(isOpen)
-    lockScroll(isOpen)
+    setScrollLock(isOpen)
 
     if (!isOpen) {
       previousFocus?.focus()
@@ -78,7 +65,6 @@ watch(
 
 onBeforeUnmount(() => {
   bindKeydown(false)
-  lockScroll(false)
 })
 </script>
 

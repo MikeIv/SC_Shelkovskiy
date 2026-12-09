@@ -67,6 +67,8 @@ function resetPrimaryMedia() {
   loadedPrimary.value.fill(false)
 }
 
+const { setScrollLock } = useScrollLock()
+
 useDialogFocus({
   open: () => props.open,
   container: panelRef,
@@ -158,14 +160,6 @@ function onKeydown(event: KeyboardEvent): void {
   }
 
   close()
-}
-
-function setScrollLock(lock: boolean): void {
-  if (!import.meta.client) {
-    return
-  }
-
-  document.documentElement.style.overflow = lock ? 'hidden' : ''
 }
 
 function bindListeners(bind: boolean): void {
