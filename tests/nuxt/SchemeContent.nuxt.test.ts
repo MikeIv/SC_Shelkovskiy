@@ -120,6 +120,56 @@ describe('SchemeContent', () => {
     expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
   })
 
+  it('со вкладки парковки поиск находит арендатора ТРЦ и открывает его этаж', async () => {
+    const wrapper = await mountSuspended(SchemeContent, { props: { content: schemePage } })
+
+    const parkingTab = wrapper
+      .findAll('button')
+      .find((button) => button.text() === 'Схема парковки')
+    await parkingTab?.trigger('click')
+    await nextTick()
+
+    const input = wrapper.find('input[type="search"]')
+    await input.setValue('BEFREE')
+    // happy-dom отдаёт `@input` раньше v-model: подсказки открываем повторно.
+    await input.trigger('focus')
+    await nextTick()
+
+    const option = wrapper.findAll('li[role="option"]').find((item) => item.text() === 'BEFREE')
+    await option?.trigger('click')
+    await nextTick()
+    await nextTick()
+
+    expect(dialogOf(wrapper)).toContain('BEFREE')
+    expect(dialogOf(wrapper)).toContain('2 этаж')
+
+    const mallFloors = wrapper.get('[aria-label="Этажи ТРЦ"]')
+    expect(mallFloors.find('button[aria-pressed="true"]').text()).toBe('2')
+  })
+
+  it('поиск находит зону услуг парковки и переключает режим', async () => {
+    const wrapper = await mountSuspended(SchemeContent, { props: { content: schemePage } })
+
+    const input = wrapper.find('input[type="search"]')
+    await input.setValue('13 DETAILING')
+    // happy-dom отдаёт `@input` раньше v-model: подсказки открываем повторно.
+    await input.trigger('focus')
+    await nextTick()
+
+    const option = wrapper
+      .findAll('li[role="option"]')
+      .find((item) => item.text() === '13 DETAILING & CAR WASH')
+    await option?.trigger('click')
+    await nextTick()
+    await nextTick()
+
+    expect(dialogOf(wrapper)).toContain('13 DETAILING & CAR WASH')
+    expect(dialogOf(wrapper)).toContain('-2 этаж')
+
+    const parkingFloors = wrapper.get('[aria-label="Этажи парковки"]')
+    expect(parkingFloors.find('button[aria-pressed="true"]').text()).toBe('-2')
+  })
+
   it('показывает ряд удобств и маркеры выбранного вида', async () => {
     const wrapper = await mountSuspended(SchemeContent, { props: { content: schemePage } })
 

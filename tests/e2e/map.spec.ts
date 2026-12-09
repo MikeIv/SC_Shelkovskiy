@@ -28,13 +28,14 @@ test.describe('Схема ТРЦ', () => {
     await expect(dialog).toHaveCount(0)
   })
 
-  test('выбор арендатора приближает схему, сброс возвращает весь этаж', async ({ page }) => {
+  test('выбор арендатора приближает схему, кнопки возвращают весь этаж', async ({ page }) => {
     await page.goto('/map')
 
     const unit = page.locator('[data-unit][aria-label="CINNABON"]')
     const dialog = page.getByRole('dialog', { name: 'CINNABON' })
     const region = page.locator('[role="region"][aria-label^="Схема этажа"]')
-    const reset = page.locator('[data-scheme-zoom] button[aria-label^="Сбросить масштаб"]')
+    const zoomOut = page.getByRole('button', { name: 'Уменьшить масштаб' })
+    const zoomIn = page.getByRole('button', { name: 'Увеличить масштаб' })
 
     // Клик до гидратации теряется — повторяем, пока попап не откроется.
     await expect(async () => {
@@ -43,11 +44,42 @@ test.describe('Схема ТРЦ', () => {
     }).toPass({ timeout: 15_000 })
 
     await expect(region).toHaveAttribute('data-zoomed', 'true')
-    await expect(reset).not.toHaveText('100%')
+    await expect(zoomOut).toBeEnabled()
+    await expect(page.locator('[data-scheme-zoom]')).not.toContainText('%')
 
-    await reset.click()
-    await expect(reset).toHaveText('100%')
+    for (let step = 0; step < 6 && (await zoomOut.isEnabled()); step += 1) {
+      await zoomOut.click()
+    }
+
     await expect(region).not.toHaveAttribute('data-zoomed')
+    await expect(zoomOut).toBeDisabled()
+
+    await zoomIn.click()
+    await expect(region).toHaveAttribute('data-zoomed', 'true')
+  })
+
+  test('поиск со вкладки парковки находит арендатора и открывает его этаж', async ({ page }) => {
+    await page.goto('/map')
+
+    // Клик до гидратации теряется — повторяем, пока не переключится режим.
+    await expect(async () => {
+      await page.getByRole('button', { name: 'Схема парковки' }).click()
+      await expect(page.getByRole('button', { name: '-4', exact: true })).toBeVisible({
+        timeout: 1_000,
+      })
+    }).toPass({ timeout: 15_000 })
+
+    await page.getByRole('combobox').fill('BEFREE')
+    await page.getByRole('option', { name: 'BEFREE' }).click()
+
+    const dialog = page.getByRole('dialog', { name: 'BEFREE' })
+
+    await expect(dialog).toBeVisible()
+    await expect(dialog).toContainText('2 этаж')
+    await expect(page.getByRole('button', { name: '2', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
   })
 
   test('ссылка из каталога открывает нужный этаж и арендатора', async ({ page }) => {

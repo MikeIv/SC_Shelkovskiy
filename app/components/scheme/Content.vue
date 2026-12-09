@@ -24,6 +24,10 @@ const props = defineProps<{
 const route = useRoute()
 const { items: tenantItems } = useMapTenants()
 
+/** Элементы схемы, клик по которым не считается кликом мимо попапа. */
+const SCHEME_CONTROL_SELECTOR =
+  '[data-scheme-popup], [data-scheme-zoom], [data-scheme-search], [data-unit], [data-amenity]'
+
 const tenantIndex = computed(() => buildSchemeTenantIndex(tenantItems.value))
 
 const mode = ref<SchemeMode>(props.content.modes[0]?.id ?? 'mall')
@@ -38,6 +42,9 @@ const selectedAmenityId = ref<string | null>(null)
 const floors = computed(() =>
   mode.value === 'mall' ? props.content.mallFloors : props.content.parkingFloors,
 )
+
+/** Оба режима: поиск находит арендатора с любой вкладки и сам открывает его этаж. */
+const allFloors = computed(() => [...props.content.mallFloors, ...props.content.parkingFloors])
 
 const activeFloor = computed(
   () => floors.value.find((floor) => floor.id === activeFloorId.value) ?? floors.value[0]!,
@@ -55,7 +62,7 @@ const amenityMarkers = computed(() =>
 )
 
 const searchOptions = computed((): UiSearchOption[] =>
-  flattenSchemeUnits(floors.value)
+  flattenSchemeUnits(allFloors.value)
     .filter(({ unit }) => unit.status !== 'coming-soon')
     .map(({ unit }) => ({
       value: unit.id,
@@ -78,8 +85,22 @@ const {
 } = useSchemeMapZoom(activeFloor, { getInset: mapInset })
 
 /**
- * Часть схемы, которую закрывает попап арендатора: выбранное помещение центрируем
- * в оставшейся. На мобильном это нижний лист, на планшете и десктопе — карточка сверху.
+ * Живой регион объявляет масштаб, когда изменение закончилось: при жесте двумя
+ * пальцами `zoomPercent` меняется каждый кадр, и чтец не успевает за ним.
+ */
+const announcedZoom = ref(zoomPercent.value)
+let announceTimer: ReturnType<typeof setTimeout> | undefined
+
+watch(zoomPercent, (value) => {
+  clearTimeout(announceTimer)
+  announceTimer = setTimeout(() => {
+    announcedZoom.value = value
+  }, 400)
+})
+
+/**
+ * Часть схемы, которую закрывает попап арендатора: он висит над верхним краем схемы,
+ * поэтому выбранное помещение центрируем в оставшейся нижней части.
  */
 function mapInset(): SchemeZoomInset {
   const empty: SchemeZoomInset = { top: 0, bottom: 0 }
@@ -96,10 +117,7 @@ function mapInset(): SchemeZoomInset {
     return empty
   }
 
-  const inset = Math.min(overlap, map.height / 2)
-  const isSheet = card.bottom >= window.innerHeight - 2
-
-  return isSheet ? { top: 0, bottom: inset } : { top: inset, bottom: 0 }
+  return { top: Math.min(overlap, map.height / 2), bottom: 0 }
 }
 
 function focusPopup(): void {
@@ -135,13 +153,10 @@ function closeUnit(): void {
 }
 
 function focusUnit(unitId: string): void {
-  const match = flattenSchemeUnits(floors.value).find(({ unit }) => unit.id === unitId)
-  if (!match) {
-    return
+  const match = flattenSchemeUnits(allFloors.value).find(({ unit }) => unit.id === unitId)
+  if (match) {
+    revealUnit(match)
   }
-
-  activeFloorId.value = match.floorId
-  selectUnit(match.unit)
 }
 
 function onFloorSelect(floorId: string): void {
@@ -178,17 +193,15 @@ function onDocumentClick(event: MouseEvent): void {
     return
   }
 
-  const target = event.target
-  if (!(target instanceof Element)) {
-    return
-  }
+  /**
+   * `composedPath` помнит исходных предков даже после перерисовки: подсказка поиска
+   * удаляется из DOM ещё до того, как клик дойдёт до документа.
+   */
+  const onSchemeControl = event
+    .composedPath()
+    .some((node) => node instanceof Element && node.matches(SCHEME_CONTROL_SELECTOR))
 
-  if (
-    target.closest('[data-scheme-popup]') ||
-    target.closest('[data-scheme-zoom]') ||
-    target.closest('[data-unit]') ||
-    target.closest('[data-amenity]')
-  ) {
+  if (onSchemeControl) {
     return
   }
 
@@ -284,6 +297,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  clearTimeout(announceTimer)
   document.removeEventListener('click', onDocumentClick)
   window.removeEventListener('keydown', onKeydown)
 })
@@ -295,14 +309,15 @@ onBeforeUnmount(() => {
       <h1 id="scheme-title" :class="$style.title">{{ content.title }}</h1>
 
       <div :class="$style.toolbar">
-        <UiSearch
-          v-model="query"
-          :class="$style.search"
-          :label="content.searchPlaceholder"
-          :placeholder="content.searchPlaceholder"
-          :options="searchOptions"
-          @select="onSearchSelect"
-        />
+        <div :class="$style.search" data-scheme-search>
+          <UiSearch
+            v-model="query"
+            :label="content.searchPlaceholder"
+            :placeholder="content.searchPlaceholder"
+            :options="searchOptions"
+            @select="onSearchSelect"
+          />
+        </div>
 
         <div :class="$style.modes" role="group" aria-label="Тип схемы">
           <UiTab
@@ -327,7 +342,7 @@ onBeforeUnmount(() => {
           :data-panning="isPanning ? 'true' : undefined"
           tabindex="0"
           role="region"
-          aria-label="Схема этажа. Прокрутите схему или измените масштаб кнопками"
+          aria-label="Схема этажа. Прокрутите схему, приблизьте двумя пальцами или кнопками"
         >
           <SchemeMap
             :floor="activeFloor"
@@ -339,13 +354,6 @@ onBeforeUnmount(() => {
             @select-amenity="onAmenitySelect"
           />
         </div>
-
-        <SchemeUnitPopup
-          v-if="selectedUnitInfo"
-          data-scheme-popup
-          :unit="selectedUnitInfo"
-          @close="closeUnit"
-        />
 
         <div
           :class="$style.floors"
@@ -364,39 +372,43 @@ onBeforeUnmount(() => {
             {{ floor.label }}
           </button>
         </div>
-
-        <div :class="$style.zoom" role="group" aria-label="Масштаб схемы" data-scheme-zoom>
-          <button
-            type="button"
-            :class="$style.zoomButton"
-            :disabled="!canZoomOut"
-            aria-label="Уменьшить масштаб"
-            @click="zoomOut()"
-          >
-            <UIcon name="local:minus" :class="$style.zoomIcon" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            :class="[$style.zoomButton, $style.zoomValue]"
-            :disabled="!canZoomOut"
-            :aria-label="`Сбросить масштаб, сейчас ${zoomPercent}%`"
-            @click="resetZoom()"
-          >
-            {{ zoomPercent }}%
-          </button>
-          <button
-            type="button"
-            :class="$style.zoomButton"
-            :disabled="!canZoomIn"
-            aria-label="Увеличить масштаб"
-            @click="zoomIn()"
-          >
-            <UIcon name="local:plus" :class="$style.zoomIcon" aria-hidden="true" />
-          </button>
-        </div>
-
-        <p :class="$style.zoomStatus" role="status">Масштаб {{ zoomPercent }}%</p>
       </div>
+
+      <div
+        :class="$style.zoom"
+        role="group"
+        aria-label="Масштаб схемы"
+        :data-under-popup="selectedUnitInfo ? 'true' : undefined"
+        data-scheme-zoom
+      >
+        <button
+          type="button"
+          :class="$style.zoomButton"
+          :disabled="!canZoomOut"
+          aria-label="Уменьшить масштаб"
+          @click="zoomOut()"
+        >
+          <UIcon name="local:minus" :class="$style.zoomIcon" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          :class="$style.zoomButton"
+          :disabled="!canZoomIn"
+          aria-label="Увеличить масштаб"
+          @click="zoomIn()"
+        >
+          <UIcon name="local:plus" :class="$style.zoomIcon" aria-hidden="true" />
+        </button>
+      </div>
+
+      <p :class="$style.zoomStatus" role="status">Масштаб {{ announcedZoom }}%</p>
+
+      <SchemeUnitPopup
+        v-if="selectedUnitInfo"
+        data-scheme-popup
+        :unit="selectedUnitInfo"
+        @close="closeUnit"
+      />
 
       <div :class="$style.amenities" role="group" aria-label="Удобства на схеме">
         <UiTab
@@ -460,6 +472,7 @@ onBeforeUnmount(() => {
 }
 
 .mapBlock {
+  position: relative;
   @include fs-stack(rem(26));
   min-width: 0;
 
@@ -519,7 +532,8 @@ onBeforeUnmount(() => {
   height: 100%;
   overflow: auto;
   overscroll-behavior: contain;
-  touch-action: manipulation;
+  /* Жест двумя пальцами обрабатывает схема, а не браузер: он масштабирует подложку. */
+  touch-action: pan-x pan-y;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 
@@ -600,11 +614,11 @@ onBeforeUnmount(() => {
   }
 }
 
-/* Сверху слева на мобильном: снизу лежит лист попапа, справа — этажи. */
+/* По центру верхней кромки схемы: половина блока выступает над схемой. */
 .zoom {
   position: absolute;
-  top: rem(16);
-  left: rem(16);
+  top: 0;
+  left: 50%;
   z-index: z('default');
   display: flex;
   gap: rem(4);
@@ -612,11 +626,15 @@ onBeforeUnmount(() => {
   border-radius: var(--fs-radius-pill);
   background-color: var(--fs-color-white);
   box-shadow: 0 rem(2) rem(12) color-mix(in srgb, var(--fs-color-black) 12%, transparent);
+  transform: translate(-50%, -50%);
 
-  @include from-tablet {
-    top: auto;
-    bottom: rem(24);
-    left: rem(24);
+  /* Карточка арендатора на мобильном и планшете занимает тот же верх схемы. */
+  &[data-under-popup='true'] {
+    visibility: hidden;
+
+    @include from-desktop {
+      visibility: visible;
+    }
   }
 }
 
@@ -658,12 +676,6 @@ onBeforeUnmount(() => {
   @media (prefers-reduced-motion: reduce) {
     transition: none;
   }
-}
-
-.zoomValue {
-  width: auto;
-  min-width: rem(56);
-  padding-inline: rem(8);
 }
 
 .zoomIcon {

@@ -1,15 +1,12 @@
 <script setup lang="ts">
 /**
- * Попап арендатора на схеме (Figma: «Схема / Нажали на павильон»).
+ * Попап арендатора на схеме: карточка поверх верхнего края схемы.
  *
- * Desktop (node 3011:39084) — карточка 508×152 поверх схемы: логотип слева,
- * чип этажа, название и чёрная стрелка на страницу арендатора.
- * Tablet (node 3011:39182) — та же карточка 475×152: компактные подписи и стрелка 44.
- * Mobile (node 3011:39110) — нижний лист: логотип по центру, чип и название слева,
- * стрелка справа и кнопка закрытия.
+ * Mobile — компактная карточка: логотип, чип этажа, название в две строки и ссылка
+ * «Подробнее»; кнопка закрытия справа по центру. Tablet и desktop — та же карточка
+ * шире, с названием в одну строку и круглой стрелкой вместо текстовой ссылки.
  *
- * Кнопка-стрелка показывается только когда у арендатора есть страница в каталоге:
- * помещения без карточки арендатора остаются с названием и этажом.
+ * Ссылки нет, когда у арендатора нет страницы в каталоге: остаются название и этаж.
  */
 import type { SchemeUnitInfo } from '#shared/types/scheme'
 
@@ -44,21 +41,31 @@ const initial = computed(() => props.unit.name.trim().charAt(0).toUpperCase() ||
       <span v-else :class="$style.monogram" aria-hidden="true">{{ initial }}</span>
     </div>
 
-    <div :class="$style.row">
-      <div :class="$style.info">
-        <p :class="$style.floor">{{ unit.floorLabel }}</p>
-        <p :class="$style.name">{{ unit.name }}</p>
-      </div>
+    <div :class="$style.info">
+      <p :class="$style.floor">{{ unit.floorLabel }}</p>
 
-      <NuxtLink
-        v-if="unit.to"
-        :class="$style.arrow"
-        :to="unit.to"
-        :aria-label="`Подробнее: ${unit.name}`"
-      >
-        <UIcon name="local:arrow-right" :class="$style.arrowIcon" aria-hidden="true" />
-      </NuxtLink>
+      <div :class="$style.title">
+        <p :class="$style.name">{{ unit.name }}</p>
+
+        <NuxtLink
+          v-if="unit.to"
+          :class="$style.more"
+          :to="unit.to"
+          :aria-label="`Подробнее: ${unit.name}`"
+        >
+          Подробнее
+        </NuxtLink>
+      </div>
     </div>
+
+    <NuxtLink
+      v-if="unit.to"
+      :class="$style.arrow"
+      :to="unit.to"
+      :aria-label="`Подробнее: ${unit.name}`"
+    >
+      <UIcon name="local:arrow-right" :class="$style.arrowIcon" aria-hidden="true" />
+    </NuxtLink>
 
     <button
       type="button"
@@ -75,29 +82,39 @@ const initial = computed(() => props.unit.name.trim().charAt(0).toUpperCase() ||
 @use 'tools' as *;
 
 .root {
-  position: fixed;
-  inset: auto 0 0;
+  position: absolute;
+  top: rem(-20);
+  right: 0;
+  left: 0;
   z-index: z('dropdown');
-  @include fs-stack(rem(16));
+  display: flex;
+  gap: rem(16);
+  align-items: center;
   padding: rem(16);
-  padding-bottom: max(rem(16), env(safe-area-inset-bottom));
-  border-radius: rem(32) rem(32) 0 0;
+  /* Справа остаётся место под кнопку закрытия. */
+  padding-right: rem(48);
+  border-radius: rem(32);
   background-color: var(--fs-color-white);
-  box-shadow: 0 rem(-8) rem(40) rgb(1 1 1 / 8%);
+  box-shadow: 0 rem(-8) rem(80) rgb(172 172 172 / 25%);
 
   @include from-tablet {
-    position: absolute;
-    inset: rem(24) auto auto rem(24);
-    flex-direction: row;
-    align-items: center;
+    top: rem(24);
+    right: auto;
+    left: rem(24);
     width: rem(475);
-    border-radius: rem(32);
+    padding-right: rem(16);
     box-shadow: 0 rem(8) rem(40) rgb(1 1 1 / 8%);
   }
 
   @include from-desktop {
-    inset: rem(40) auto auto rem(40);
+    top: rem(40);
+    left: rem(40);
     width: rem(508);
+  }
+
+  /* Фокус ставится программно: рамку вокруг карточки не рисуем, её показывают ссылки. */
+  &:focus-visible {
+    outline: none;
   }
 }
 
@@ -105,10 +122,9 @@ const initial = computed(() => props.unit.name.trim().charAt(0).toUpperCase() ||
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  align-self: center;
   justify-content: center;
-  width: rem(100);
-  height: rem(100);
+  width: rem(56);
+  height: rem(56);
   border-radius: rem(32);
   background-color: var(--fs-color-white);
   overflow: clip;
@@ -121,9 +137,14 @@ const initial = computed(() => props.unit.name.trim().charAt(0).toUpperCase() ||
 
 .logo {
   display: block;
-  width: rem(90);
-  height: rem(90);
+  width: rem(44);
+  height: rem(44);
   object-fit: contain;
+
+  @include from-tablet {
+    width: rem(90);
+    height: rem(90);
+  }
 }
 
 .monogram {
@@ -132,20 +153,12 @@ const initial = computed(() => props.unit.name.trim().charAt(0).toUpperCase() ||
   justify-content: center;
   width: 100%;
   height: 100%;
-  @include fs-h2;
+  @include fs-h4;
   color: var(--fs-color-gray);
   background-color: var(--fs-color-light);
-}
-
-.row {
-  display: flex;
-  gap: rem(16);
-  align-items: flex-end;
-  min-width: 0;
 
   @include from-tablet {
-    flex: 1;
-    align-items: center;
+    @include fs-h2;
   }
 }
 
@@ -153,7 +166,14 @@ const initial = computed(() => props.unit.name.trim().charAt(0).toUpperCase() ||
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: rem(16);
+  gap: rem(8);
+  min-width: 0;
+}
+
+.title {
+  display: flex;
+  flex-direction: column;
+  gap: rem(4);
   min-width: 0;
 }
 
@@ -165,9 +185,9 @@ const initial = computed(() => props.unit.name.trim().charAt(0).toUpperCase() ||
   margin: 0;
   padding: 0 rem(8);
   border-radius: rem(1000);
+  @include fs-text-sm;
   color: var(--fs-color-white);
   background-color: var(--fs-color-black);
-  @include fs-text-sm;
 
   @include from-desktop {
     height: rem(30);
@@ -176,18 +196,44 @@ const initial = computed(() => props.unit.name.trim().charAt(0).toUpperCase() ||
 }
 
 .name {
-  @include fs-h4;
+  @include fs-text-md;
   @include fs-line-clamp(2, false);
   margin: 0;
   color: var(--fs-color-black);
 
   @include from-tablet {
+    @include fs-h4;
     @include fs-line-clamp(1, false);
   }
 }
 
+.more {
+  @include fs-text-sm;
+  color: var(--fs-color-gray);
+  text-decoration: none;
+  transition: color 0.2s ease;
+
+  @include from-tablet {
+    display: none;
+  }
+
+  &:focus-visible {
+    @include fs-focus-outline;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--fs-color-black);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
 .arrow {
-  display: inline-flex;
+  display: none;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
@@ -195,6 +241,10 @@ const initial = computed(() => props.unit.name.trim().charAt(0).toUpperCase() ||
   height: rem(44);
   color: var(--fs-color-black);
   text-decoration: none;
+
+  @include from-tablet {
+    display: inline-flex;
+  }
 
   @include from-desktop {
     width: rem(56);
@@ -218,7 +268,7 @@ const initial = computed(() => props.unit.name.trim().charAt(0).toUpperCase() ||
 
 .close {
   position: absolute;
-  top: rem(24);
+  top: 50%;
   right: rem(24);
   display: inline-flex;
   align-items: center;
@@ -232,6 +282,7 @@ const initial = computed(() => props.unit.name.trim().charAt(0).toUpperCase() ||
   background-color: transparent;
   cursor: pointer;
   appearance: none;
+  transform: translateY(-50%);
 
   @include from-tablet {
     display: none;

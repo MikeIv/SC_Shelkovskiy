@@ -32,6 +32,14 @@ describe('SchemeUnitPopup', () => {
     expect(wrapper.emitted('close')).toHaveLength(1)
   })
 
+  it('показывает текстовую ссылку «Подробнее» и кнопку закрытия', async () => {
+    const wrapper = await mountSuspended(SchemeUnitPopup, { props: { unit } })
+
+    expect(wrapper.text()).toContain('Подробнее')
+    expect(wrapper.find('a').text()).toBe('Подробнее')
+    expect(wrapper.find('button').attributes('aria-label')).toBe('Закрыть информацию о магазине')
+  })
+
   it('без страницы арендатора не показывает стрелку', async () => {
     const wrapper = await mountSuspended(SchemeUnitPopup, {
       props: { unit: { ...unit, to: undefined, logoSrc: undefined } },

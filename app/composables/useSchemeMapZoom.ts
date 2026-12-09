@@ -1,7 +1,7 @@
 import type { Ref } from 'vue'
 import type { SchemeFloorPlan, SchemeUnitBBox } from '#shared/types/scheme'
 
-/** Ступени кнопок ±: проценты на кнопке остаются круглыми. */
+/** Ступени кнопок ±: один шаг — заметное, но не резкое приближение. */
 const ZOOM_STEPS: readonly number[] = [1, 1.5, 2, 2.5, 3, 4]
 const MIN_ZOOM = ZOOM_STEPS[0] ?? 1
 const MAX_ZOOM = ZOOM_STEPS[ZOOM_STEPS.length - 1] ?? 1
@@ -34,6 +34,12 @@ type DragState = {
   startLeft: number
   startTop: number
   moved: boolean
+}
+
+/** Два пальца на схеме: расстояние между ними и масштаб в начале жеста. */
+type PinchState = {
+  distance: number
+  zoom: number
 }
 
 type ViewState = {
@@ -91,6 +97,8 @@ function readSurfaceTransform(face: HTMLElement): SurfaceTransform {
  * виду и плавно отпускает. Так масштаб и панорама идут одним движением, без рывка
  * «сначала размер, потом прокрутка», и всё считается на композиторе.
  *
+ * Масштаб меняют кнопки ±, двойной клик, колесо с Ctrl/⌘ и два пальца на тачскрине.
+ *
  * `scrollerRef` вешается на прокручиваемую область, `data-scheme-surface` — на саму
  * подложку: по её ширине считается масштаб.
  */
@@ -104,6 +112,7 @@ export function useSchemeMapZoom(floor: Ref<SchemeFloorPlan>, options: SchemeMap
   const canZoomOut = computed(() => zoom.value > MIN_ZOOM + ZOOM_EPSILON)
 
   let drag: DragState | null = null
+  let pinch: PinchState | null = null
   let pendingFocus: SchemeUnitBBox | null = null
   let suppressClick = false
   let wheelFrame: number | null = null
@@ -423,6 +432,67 @@ export function useSchemeMapZoom(floor: Ref<SchemeFloorPlan>, options: SchemeMap
     setZoomAt(next, position.x, position.y, true)
   }
 
+  /** Середина и расстояние между двумя пальцами — в координатах прокручиваемой области. */
+  function touchPair(event: TouchEvent): { distance: number; x: number; y: number } | null {
+    const scroller = scrollerRef.value
+    const first = event.touches.item(0)
+    const second = event.touches.item(1)
+    if (!scroller || !first || !second) {
+      return null
+    }
+
+    const distance = Math.hypot(second.clientX - first.clientX, second.clientY - first.clientY)
+    if (distance <= 0) {
+      return null
+    }
+
+    const rect = scroller.getBoundingClientRect()
+
+    return {
+      distance,
+      x: clamp((first.clientX + second.clientX) / 2 - rect.left, 0, scroller.clientWidth),
+      y: clamp((first.clientY + second.clientY) / 2 - rect.top, 0, scroller.clientHeight),
+    }
+  }
+
+  /**
+   * Два пальца на тачскрине — масштаб вокруг их середины. Одиночное касание остаётся
+   * нативным скроллом: `touch-action: pan-x pan-y` отдаёт жест схеме, а не браузеру.
+   */
+  function startPinch(event: TouchEvent): void {
+    const pair = touchPair(event)
+    if (!pair) {
+      pinch = null
+      return
+    }
+
+    // Жест считается от текущего масштаба — незакончившейся анимации здесь не место.
+    cancelZoomAnimation()
+    pinch = { distance: pair.distance, zoom: zoom.value }
+  }
+
+  function movePinch(event: TouchEvent): void {
+    if (!pinch) {
+      return
+    }
+
+    const pair = touchPair(event)
+    if (!pair) {
+      pinch = null
+      return
+    }
+
+    // Иначе браузер приблизит страницу целиком, а схема останется прежней.
+    event.preventDefault()
+    setZoomAt(pinch.zoom * (pair.distance / pinch.distance), pair.x, pair.y, false)
+  }
+
+  function endPinch(event: TouchEvent): void {
+    if (event.touches.length < 2) {
+      pinch = null
+    }
+  }
+
   function startDrag(event: PointerEvent): void {
     const scroller = scrollerRef.value
     suppressClick = false
@@ -523,11 +593,19 @@ export function useSchemeMapZoom(floor: Ref<SchemeFloorPlan>, options: SchemeMap
       previous?.removeEventListener('pointerdown', startDrag)
       previous?.removeEventListener('dblclick', onDoubleClick)
       previous?.removeEventListener('click', onClickCapture, true)
+      previous?.removeEventListener('touchstart', startPinch)
+      previous?.removeEventListener('touchmove', movePinch)
+      previous?.removeEventListener('touchend', endPinch)
+      previous?.removeEventListener('touchcancel', endPinch)
 
       scroller?.addEventListener('wheel', onWheel, { passive: false })
       scroller?.addEventListener('pointerdown', startDrag)
       scroller?.addEventListener('dblclick', onDoubleClick)
       scroller?.addEventListener('click', onClickCapture, true)
+      scroller?.addEventListener('touchstart', startPinch, { passive: true })
+      scroller?.addEventListener('touchmove', movePinch, { passive: false })
+      scroller?.addEventListener('touchend', endPinch)
+      scroller?.addEventListener('touchcancel', endPinch)
 
       if (scroller && pendingFocus) {
         const pending = pendingFocus
@@ -540,6 +618,7 @@ export function useSchemeMapZoom(floor: Ref<SchemeFloorPlan>, options: SchemeMap
 
   onBeforeUnmount(() => {
     finishDrag()
+    pinch = null
     cancelZoomAnimation()
     if (wheelFrame !== null) {
       window.cancelAnimationFrame(wheelFrame)
