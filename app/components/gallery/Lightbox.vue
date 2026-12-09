@@ -6,8 +6,10 @@ const props = withDefaults(
     alt: string
     /** Набор ещё догружается: счётчик и стрелки раньше времени не показываем. */
     pending?: boolean
+    /** `sheet` — белое полотно галереи; `overlay` — затемнение страницы и закрытие по клику вне кадра. */
+    variant?: 'sheet' | 'overlay'
   }>(),
-  { pending: false },
+  { pending: false, variant: 'sheet' },
 )
 
 const emit = defineEmits<{
@@ -23,11 +25,30 @@ const currentImage = computed(() => props.images[currentIndex.value] ?? '')
 const canNavigate = computed(() => total.value > 1)
 const navDisabled = computed(() => props.pending || !canNavigate.value)
 
-let previousOverflow = ''
+/** Один кадр листать некуда: стрелки и счётчик прячем, чтобы кадр оставался во всю ширину. */
+const showNav = computed(() => props.pending || canNavigate.value)
+
+const { lockScroll, unlockScroll } = useScrollLock()
+
 let previousFocus: HTMLElement | null = null
 
 function close(): void {
   emit('close')
+}
+
+/** В `overlay` кадр лежит на затемнении: клик мимо фото и кнопок — это клик по затемнению. */
+function onSurfaceClick(event: MouseEvent): void {
+  if (props.variant !== 'overlay') {
+    return
+  }
+
+  const target = event.target instanceof Element ? event.target : null
+
+  if (target?.closest('img, button')) {
+    return
+  }
+
+  close()
 }
 
 function goTo(index: number): void {
@@ -70,20 +91,6 @@ function onKeydown(event: KeyboardEvent): void {
   }
 }
 
-function lockScroll(lock: boolean): void {
-  if (!import.meta.client) {
-    return
-  }
-
-  if (lock) {
-    previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return
-  }
-
-  document.body.style.overflow = previousOverflow
-}
-
 function bindKeydown(bind: boolean): void {
   if (!import.meta.client) {
     return
@@ -107,7 +114,7 @@ watch(
     bindKeydown(false)
 
     if (!isOpen) {
-      lockScroll(false)
+      /** Разблокировку делает after-leave: иначе кадр дёргается под ещё не погасшим затемнением. */
       previousFocus?.focus()
       previousFocus = null
       return
@@ -115,7 +122,7 @@ watch(
 
     previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
     currentIndex.value = 0
-    lockScroll(true)
+    lockScroll()
     bindKeydown(true)
     await nextTick()
     closeRef.value?.focus()
@@ -124,96 +131,110 @@ watch(
 
 onBeforeUnmount(() => {
   bindKeydown(false)
-  lockScroll(false)
 })
 </script>
 
 <template>
   <Teleport to="body">
-    <div
-      v-if="open"
-      :class="$style.root"
-      role="dialog"
-      aria-modal="true"
-      :aria-busy="pending ? 'true' : undefined"
-      :aria-labelledby="titleId"
+    <Transition
+      :enter-active-class="$style.enterActive"
+      :leave-active-class="$style.leaveActive"
+      :enter-from-class="$style.enterFrom"
+      :leave-to-class="$style.leaveTo"
+      @after-leave="unlockScroll"
     >
-      <h2 :id="titleId" :class="$style.srOnly">
-        Просмотр фото
-      </h2>
-
-      <button
-        ref="closeRef"
-        :class="$style.close"
-        type="button"
-        aria-label="Закрыть"
-        @click="close"
+      <div
+        v-if="open"
+        :class="$style.root"
+        :data-variant="variant"
+        role="dialog"
+        aria-modal="true"
+        :aria-busy="pending ? 'true' : undefined"
+        :aria-labelledby="titleId"
+        @click="onSurfaceClick"
       >
-        <UIcon name="local:cross" :class="$style.closeIcon" aria-hidden="true" />
-      </button>
+        <h2 :id="titleId" :class="$style.srOnly">
+          Просмотр фото
+        </h2>
 
-      <div :class="$style.stage">
-        <UiButtonArrow
-          :class="$style.arrowSide"
-          direction="left"
-          :disabled="navDisabled"
-          @click="goPrev"
+        <button
+          ref="closeRef"
+          :class="$style.close"
+          type="button"
+          aria-label="Закрыть"
+          @click="close"
         >
-          Предыдущее фото
-        </UiButtonArrow>
+          <UIcon name="local:cross" :class="$style.closeIcon" aria-hidden="true" />
+        </button>
 
-        <div :class="$style.frame">
-          <img
-            v-if="currentImage"
-            :key="`${currentImage}-${currentIndex}`"
-            :class="$style.image"
-            :src="currentImage"
-            :alt="alt"
-            width="1146"
-            height="764"
-            decoding="async"
+        <div :class="$style.stage">
+          <UiButtonArrow
+            v-if="showNav"
+            :class="$style.arrowSide"
+            direction="left"
+            :disabled="navDisabled"
+            @click="goPrev"
           >
+            Предыдущее фото
+          </UiButtonArrow>
+
+          <div :class="$style.frame">
+            <img
+              v-if="currentImage"
+              :key="`${currentImage}-${currentIndex}`"
+              :class="$style.image"
+              :src="currentImage"
+              :alt="alt"
+              width="1146"
+              height="764"
+              decoding="async"
+            >
+          </div>
+
+          <UiButtonArrow
+            v-if="showNav"
+            :class="$style.arrowSide"
+            direction="right"
+            :disabled="navDisabled"
+            @click="goNext"
+          >
+            Следующее фото
+          </UiButtonArrow>
         </div>
 
-        <UiButtonArrow
-          :class="$style.arrowSide"
-          direction="right"
-          :disabled="navDisabled"
-          @click="goNext"
+        <div
+          v-if="showNav"
+          :class="$style.nav"
         >
-          Следующее фото
-        </UiButtonArrow>
+          <UiButtonArrow
+            :class="$style.arrowNav"
+            direction="left"
+            :disabled="navDisabled"
+            @click="goPrev"
+          >
+            Предыдущее фото
+          </UiButtonArrow>
+
+          <p
+            v-if="total && !pending"
+            :class="$style.counter"
+            aria-live="polite"
+          >
+            <span>{{ currentIndex + 1 }}</span>
+            <span :class="$style.counterTotal">/{{ total }}</span>
+          </p>
+
+          <UiButtonArrow
+            :class="$style.arrowNav"
+            direction="right"
+            :disabled="navDisabled"
+            @click="goNext"
+          >
+            Следующее фото
+          </UiButtonArrow>
+        </div>
       </div>
-
-      <div :class="$style.nav">
-        <UiButtonArrow
-          :class="$style.arrowNav"
-          direction="left"
-          :disabled="navDisabled"
-          @click="goPrev"
-        >
-          Предыдущее фото
-        </UiButtonArrow>
-
-        <p
-          v-if="total && !pending"
-          :class="$style.counter"
-          aria-live="polite"
-        >
-          <span>{{ currentIndex + 1 }}</span>
-          <span :class="$style.counterTotal">/{{ total }}</span>
-        </p>
-
-        <UiButtonArrow
-          :class="$style.arrowNav"
-          direction="right"
-          :disabled="navDisabled"
-          @click="goNext"
-        >
-          Следующее фото
-        </UiButtonArrow>
-      </div>
-    </div>
+    </Transition>
   </Teleport>
 </template>
 
@@ -221,6 +242,8 @@ onBeforeUnmount(() => {
 @use 'tools' as *;
 
 .root {
+  --fs-lightbox-fg: var(--fs-color-black);
+
   position: fixed;
   inset: 0;
   z-index: z('modal');
@@ -233,6 +256,12 @@ onBeforeUnmount(() => {
   @include from-desktop {
     gap: var(--fs-space-4);
     padding: rem(40);
+  }
+
+  &[data-variant='overlay'] {
+    --fs-lightbox-fg: var(--fs-color-white);
+
+    background-color: color-mix(in srgb, var(--fs-color-black) 55%, transparent);
   }
 }
 
@@ -248,7 +277,7 @@ onBeforeUnmount(() => {
   margin: 0;
   padding: 0;
   border: 0;
-  color: var(--fs-color-black);
+  color: var(--fs-lightbox-fg);
   background-color: transparent;
   cursor: pointer;
   appearance: none;
@@ -265,7 +294,7 @@ onBeforeUnmount(() => {
 
   &:focus-visible {
     border-radius: rem(2);
-    @include fs-focus-outline;
+    @include fs-focus-outline(var(--fs-lightbox-fg));
   }
 
   @media (hover: hover) {
@@ -294,8 +323,6 @@ onBeforeUnmount(() => {
   min-height: 0;
 
   @include from-desktop {
-    display: grid;
-    grid-template-columns: rem(100) minmax(0, 1fr) rem(100);
     gap: var(--fs-space-3);
   }
 }
@@ -305,7 +332,6 @@ onBeforeUnmount(() => {
 
   @include from-desktop {
     display: inline-flex;
-    justify-self: center;
   }
 }
 
@@ -334,7 +360,12 @@ onBeforeUnmount(() => {
   max-width: 100%;
   height: auto;
   max-height: inherit;
+  transition: transform 0.24s ease;
   object-fit: contain;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 }
 
 .nav {
@@ -367,5 +398,27 @@ onBeforeUnmount(() => {
 
 .srOnly {
   @include fs-visually-hidden;
+}
+
+.enterActive,
+.leaveActive {
+  transition: opacity 0.24s ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.leaveActive {
+  pointer-events: none;
+}
+
+.enterFrom,
+.leaveTo {
+  opacity: 0;
+
+  .image {
+    transform: scale(0.94);
+  }
 }
 </style>

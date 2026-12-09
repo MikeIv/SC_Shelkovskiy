@@ -8,6 +8,10 @@ const props = defineProps<{
 /** Картинки API (`/storage/…` стенда) идут через ipx: прямой запрос к хранилищу без Basic не отдаётся. */
 const mediaSrc = useMediaSrc()
 const imageSrc = computed(() => mediaSrc(props.item.imageSrc, 1536))
+
+/** Кадр колонки обрезан aspect-ratio, а документы в CMS бывают вертикальными: полный вид — в лайтбоксе. */
+const lightboxOpen = ref(false)
+const lightboxImages = computed(() => (imageSrc.value ? [imageSrc.value] : []))
 </script>
 
 <template>
@@ -56,17 +60,32 @@ const imageSrc = computed(() => mediaSrc(props.item.imageSrc, 1536))
         v-if="imageSrc"
         :class="$style.media"
       >
-        <img
-          :class="$style.image"
-          :src="imageSrc"
-          :alt="item.imageAlt"
-          width="768"
-          height="512"
-          loading="lazy"
-          decoding="async"
+        <button
+          type="button"
+          :class="$style.hit"
+          aria-label="Открыть изображение целиком"
+          @click="lightboxOpen = true"
         >
+          <img
+            :class="$style.image"
+            :src="imageSrc"
+            :alt="item.imageAlt"
+            width="768"
+            height="512"
+            loading="lazy"
+            decoding="async"
+          >
+        </button>
       </div>
     </div>
+
+    <GalleryLightbox
+      :open="lightboxOpen"
+      :images="lightboxImages"
+      :alt="item.imageAlt"
+      variant="overlay"
+      @close="lightboxOpen = false"
+    />
   </article>
 </template>
 
@@ -179,6 +198,26 @@ const imageSrc = computed(() => mediaSrc(props.item.imageSrc, 1536))
     max-width: min(rem(768), calc(50% - var(--fs-space-3) / 2));
     margin-left: auto;
     border-radius: rem(60);
+  }
+}
+
+.hit {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: rem(32);
+  background: transparent;
+  cursor: zoom-in;
+  appearance: none;
+
+  @include from-desktop {
+    border-radius: rem(60);
+  }
+
+  &:focus-visible {
+    @include fs-focus-outline;
   }
 }
 
