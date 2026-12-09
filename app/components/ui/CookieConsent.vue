@@ -3,12 +3,23 @@ const { accepted, accept } = useCookieConsent()
 
 /** Ссылка — тот же раздел политики, что у футера и согласий в формах. */
 const policyHref = footerContacts.privacyHref
+
+/**
+ * Окно — только после гидрации. Серверный HTML статика собирает без cookie посетителя, поэтому
+ * отрисованное на сервере окно расходилось бы с браузером (Vue: hydration mismatch) у тех, кто
+ * уже согласился.
+ */
+const mounted = ref(false)
+
+onMounted(() => {
+  mounted.value = true
+})
 </script>
 
 <template>
   <Teleport to="body">
     <aside
-      v-if="!accepted"
+      v-if="mounted && !accepted"
       :class="$style.root"
       aria-label="Использование cookie"
     >

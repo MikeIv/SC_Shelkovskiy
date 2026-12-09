@@ -18,14 +18,14 @@ export function useCookieConsent() {
   })
 
   /**
-   * Cookie — хранилище, `useState` — общее состояние: окно и плагин Метрики читают флаг
-   * из разных мест, и им нужен один ref. Значение cookie остаётся источником при загрузке.
+   * Единственный источник — cookie. Держать флаг ещё и в `useState` нельзя: статическая сборка
+   * (стенд) отдаёт HTML, собранный без cookie, и её payload «не согласен» перебил бы реальный
+   * выбор в браузере — окно возвращалось бы уже согласившимся.
    */
-  const accepted = useState('cookie-consent-accepted', () => cookie.value === CONSENT_ACCEPTED)
+  const accepted = computed(() => cookie.value === CONSENT_ACCEPTED)
 
   function accept(): void {
     cookie.value = CONSENT_ACCEPTED
-    accepted.value = true
   }
 
   return { accepted, accept }
