@@ -1,4 +1,13 @@
 /**
+ * Блокировка считается на страницу, а не на компонент: оверлеи открываются один поверх другого.
+ * Исходный стиль запоминается до первого лока и возвращается после последнего — иначе закрытие
+ * нижнего оверлея вернуло бы прокрутку под всё ещё открытым верхним.
+ */
+let activeLocks = 0
+let savedOverflow = ''
+let savedGutter = ''
+
+/**
  * Блокировка прокрутки страницы под оверлеем (модалки, попапы, панель фильтров).
  *
  * Вешается на `documentElement`, а не на `body`: от `overflow: hidden` классический скроллбар
@@ -10,8 +19,6 @@
  * размонтировании компонента выполняется сама.
  */
 export function useScrollLock() {
-  let previousOverflow = ''
-  let previousGutter = ''
   let locked = false
 
   function lockScroll(): void {
@@ -19,17 +26,20 @@ export function useScrollLock() {
       return
     }
 
-    const root = document.documentElement
-    const scrollbarWidth = window.innerWidth - root.clientWidth
+    if (activeLocks === 0) {
+      const root = document.documentElement
+      const scrollbarWidth = window.innerWidth - root.clientWidth
 
-    previousOverflow = root.style.overflow
-    previousGutter = root.style.scrollbarGutter
-    root.style.overflow = 'hidden'
+      savedOverflow = root.style.overflow
+      savedGutter = root.style.scrollbarGutter
+      root.style.overflow = 'hidden'
 
-    if (scrollbarWidth > 0) {
-      root.style.scrollbarGutter = 'stable'
+      if (scrollbarWidth > 0) {
+        root.style.scrollbarGutter = 'stable'
+      }
     }
 
+    activeLocks += 1
     locked = true
   }
 
@@ -38,11 +48,17 @@ export function useScrollLock() {
       return
     }
 
+    locked = false
+    activeLocks = Math.max(0, activeLocks - 1)
+
+    if (activeLocks > 0) {
+      return
+    }
+
     const root = document.documentElement
 
-    root.style.overflow = previousOverflow
-    root.style.scrollbarGutter = previousGutter
-    locked = false
+    root.style.overflow = savedOverflow
+    root.style.scrollbarGutter = savedGutter
   }
 
   function setScrollLock(value: boolean): void {

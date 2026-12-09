@@ -33,6 +33,21 @@ describe('useScrollLock', () => {
     expect(rootStyle().gutter).toBe('')
   })
 
+  it('держит блокировку, пока открыт хотя бы один оверлей', async () => {
+    const first = await mountSuspended(ScrollLockProbe)
+    const second = await mountSuspended(ScrollLockProbe)
+
+    // Закрывается нижний оверлей: страница под открытым верхним остаётся заблокированной.
+    first.unmount()
+
+    expect(rootStyle().overflow).toBe('hidden')
+
+    second.unmount()
+
+    expect(rootStyle().overflow).toBe('')
+    expect(rootStyle().gutter).toBe('')
+  })
+
   it('не перетирает чужую инлайн-блокировку: unlock возвращает сохранённое значение', async () => {
     document.documentElement.style.overflow = 'clip'
 
