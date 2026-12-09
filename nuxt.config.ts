@@ -1,6 +1,8 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import { API_IMAGE_HOST } from './shared/utils/apiImageHost'
 import { isDirectApiBase } from './shared/api/directBase'
+import { basicAuthorization } from './shared/utils/basicAuthorization'
+import { readFeedPage } from './shared/utils/feedRoutes'
 
 const isDev = process.env.NODE_ENV === 'development'
 
@@ -107,6 +109,57 @@ async function assertApiBaseReachable(): Promise<void> {
   if (status === 404) {
     throw new Error(`NUXT_PUBLIC_API_BASE отвечает 404: «${probe}». Проверьте хост и версию пути`)
   }
+}
+
+/** Максимум `per_page` ленты: тот же предел проверяет контракт ручки (`MAX_PER_PAGE`). */
+const FEED_PER_PAGE = 50
+
+/** Вкладки ленты: без `type` живой `/feed` отдаёт только новости и акции. */
+const FEED_TYPES = ['news', 'action', 'smi'] as const
+
+/**
+ * Детальные страницы ленты для списка пререндера. Краулер статики обходит только ссылки
+ * из серверного HTML, а на `/news` серверно рендерится первая страница вкладки «Новости»:
+ * карточки СМИ и старые записи без явного списка в статику не попадают, и хостинг отдаёт
+ * на их адреса `index.html` главной. Источник данных тот же, что у пререндера: публичная
+ * база в прямом режиме (браузер), иначе upstream прокси.
+ */
+async function fetchFeedDetailRoutes(): Promise<string[]> {
+  const base = (directApiBase ? process.env.NUXT_PUBLIC_API_BASE : process.env.NUXT_API_UPSTREAM)
+    ?.trim()
+    .replace(/\/+$/, '')
+
+  if (!base) return []
+
+  const headers: Record<string, string> = { Accept: 'application/json' }
+  const authorization = basicAuthorization(process.env.NUXT_API_AUTH)
+  if (authorization) headers.Authorization = authorization
+
+  const routes = new Set<string>()
+
+  for (const type of FEED_TYPES) {
+    for (let page = 1, lastPage = 1; page <= lastPage; page++) {
+      const query = new URLSearchParams({
+        type,
+        page: String(page),
+        per_page: String(FEED_PER_PAGE),
+      })
+      const response = await fetch(`${base}/feed?${query.toString()}`, { headers })
+
+      if (!response.ok) {
+        throw new Error(
+          `Список страниц ленты для пререндера: ${base}/feed (type=${type}, page=${page}) ответил ${response.status}`,
+        )
+      }
+
+      const feedPage = readFeedPage(await response.json())
+      for (const route of feedPage.paths) routes.add(route)
+
+      lastPage = feedPage.lastPage
+    }
+  }
+
+  return [...routes]
 }
 
 /**
@@ -342,10 +395,20 @@ export default defineNuxtConfig({
 
   nitro: {
     compressPublicAssets: true,
+    hooks: {
+      /**
+       * Маршруты пререндера дополняем детальными страницами ленты до обхода ссылок:
+       * в серверном HTML `/news` есть только первая страница вкладки «Новости», поэтому
+       * карточки СМИ и старые записи краулер не находит и в статику они не попадают.
+       */
+      'prerender:routes': async (routes) => {
+        for (const route of await fetchFeedDetailRoutes()) routes.add(route)
+      },
+    },
     prerender: {
       /**
        * Nuxt включает `failOnError: true` (в Nitro по умолчанию `false`), и тогда одна
-       * неудачная страница рвёт всю генерацию: 546 маршрутов против лимита API 120 запросов
+       * неудачная страница рвёт всю генерацию: сотни маршрутов против лимита API 120 запросов
        * в минуту. Падать должен деплой при отсутствии источника данных, а не отдельная
        * страница — её состояние видно в отчёте пререндера.
        */
