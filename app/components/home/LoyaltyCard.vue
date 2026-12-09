@@ -20,24 +20,26 @@ withDefaults(
 
 <template>
   <article :id="id" :class="$style.root" :data-variant="variant">
-    <div :class="$style.content">
-      <h3 :class="$style.title">{{ title }}</h3>
-      <p :class="$style.description">{{ description }}</p>
+    <div :class="$style.surface">
+      <div :class="$style.content">
+        <h3 :class="$style.title">{{ title }}</h3>
+        <p :class="$style.description">{{ description }}</p>
 
-      <UiButton :class="$style.action" :to="to">
-        {{ buttonLabel }}
-      </UiButton>
-    </div>
+        <UiButton :class="$style.action" :to="to">
+          {{ buttonLabel }}
+        </UiButton>
+      </div>
 
-    <div :class="$style.illustration">
-      <div :class="$style.stage">
-        <img
-          :src="imageSrc"
-          :alt="imageAlt"
-          :class="$style.image"
-          loading="lazy"
-          decoding="async"
-        >
+      <div :class="$style.illustration">
+        <div :class="$style.stage">
+          <img
+            :src="imageSrc"
+            :alt="imageAlt"
+            :class="$style.image"
+            loading="lazy"
+            decoding="async"
+          >
+        </div>
       </div>
     </div>
   </article>
@@ -52,10 +54,6 @@ $loyalty-hover-duration: 0.65s;
 .root {
   position: relative;
   height: rem(414);
-  border-radius: var(--fs-radius-3xl);
-  background-color: var(--fs-color-light);
-  overflow: hidden;
-  transition: border-radius $loyalty-hover-duration $loyalty-hover-ease;
 
   &[data-variant='gift'] {
     .content {
@@ -75,7 +73,9 @@ $loyalty-hover-duration: 0.65s;
   @media (hover: hover) {
     &:hover,
     &:focus-within {
-      border-radius: var(--fs-radius-pill);
+      .surface {
+        border-radius: var(--fs-radius-pill);
+      }
 
       .content {
         top: 50%;
@@ -94,6 +94,15 @@ $loyalty-hover-duration: 0.65s;
       }
     }
   }
+}
+
+.surface {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--fs-radius-3xl);
+  background-color: var(--fs-color-light);
+  overflow: hidden;
+  transition: border-radius $loyalty-hover-duration $loyalty-hover-ease;
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
