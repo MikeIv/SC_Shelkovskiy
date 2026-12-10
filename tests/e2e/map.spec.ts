@@ -28,7 +28,7 @@ test.describe('Схема ТРЦ', () => {
     await expect(dialog).toHaveCount(0)
   })
 
-  test('выбор арендатора приближает схему, кнопки возвращают весь этаж', async ({ page }) => {
+  test('выбор арендатора приближает схему, кнопки уменьшают её до 50%', async ({ page }) => {
     await page.goto('/map')
 
     const unit = page.locator('[data-unit][aria-label="CINNABON"]')
@@ -36,6 +36,7 @@ test.describe('Схема ТРЦ', () => {
     const region = page.locator('[role="region"][aria-label^="Схема этажа"]')
     const zoomOut = page.getByRole('button', { name: 'Уменьшить масштаб' })
     const zoomIn = page.getByRole('button', { name: 'Увеличить масштаб' })
+    const zoomStatus = page.locator('p[role="status"]', { hasText: 'Масштаб' })
 
     // Клик до гидратации теряется — повторяем, пока попап не откроется.
     await expect(async () => {
@@ -47,13 +48,16 @@ test.describe('Схема ТРЦ', () => {
     await expect(zoomOut).toBeEnabled()
     await expect(page.locator('[data-scheme-zoom]')).not.toContainText('%')
 
-    for (let step = 0; step < 6 && (await zoomOut.isEnabled()); step += 1) {
+    for (let step = 0; step < 8 && (await zoomOut.isEnabled()); step += 1) {
       await zoomOut.click()
     }
 
     await expect(region).not.toHaveAttribute('data-zoomed')
     await expect(zoomOut).toBeDisabled()
+    await expect(zoomStatus).toHaveText('Масштаб 50%')
 
+    // С 50% первый шаг «+» возвращает этаж целиком, а приближает только второй.
+    await zoomIn.click()
     await zoomIn.click()
     await expect(region).toHaveAttribute('data-zoomed', 'true')
   })

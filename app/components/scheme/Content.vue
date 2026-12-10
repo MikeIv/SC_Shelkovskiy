@@ -339,6 +339,7 @@ onBeforeUnmount(() => {
           :class="$style.mapScroll"
           :style="{ aspectRatio: `${activeFloor.width} / ${activeFloor.height}` }"
           :data-zoomed="zoom > 1 ? 'true' : undefined"
+          :data-zoomed-out="zoom < 1 ? 'true' : undefined"
           :data-panning="isPanning ? 'true' : undefined"
           tabindex="0"
           role="region"
@@ -353,6 +354,27 @@ onBeforeUnmount(() => {
             @select-unit="selectUnit"
             @select-amenity="onAmenitySelect"
           />
+        </div>
+
+        <div :class="$style.zoom" role="group" aria-label="Масштаб схемы" data-scheme-zoom>
+          <button
+            type="button"
+            :class="$style.zoomButton"
+            :disabled="!canZoomOut"
+            aria-label="Уменьшить масштаб"
+            @click="zoomOut()"
+          >
+            <UIcon name="local:minus" :class="$style.zoomIcon" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            :class="$style.zoomButton"
+            :disabled="!canZoomIn"
+            aria-label="Увеличить масштаб"
+            @click="zoomIn()"
+          >
+            <UIcon name="local:plus" :class="$style.zoomIcon" aria-hidden="true" />
+          </button>
         </div>
 
         <div
@@ -372,33 +394,6 @@ onBeforeUnmount(() => {
             {{ floor.label }}
           </button>
         </div>
-      </div>
-
-      <div
-        :class="$style.zoom"
-        role="group"
-        aria-label="Масштаб схемы"
-        :data-under-popup="selectedUnitInfo ? 'true' : undefined"
-        data-scheme-zoom
-      >
-        <button
-          type="button"
-          :class="$style.zoomButton"
-          :disabled="!canZoomOut"
-          aria-label="Уменьшить масштаб"
-          @click="zoomOut()"
-        >
-          <UIcon name="local:minus" :class="$style.zoomIcon" aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          :class="$style.zoomButton"
-          :disabled="!canZoomIn"
-          aria-label="Увеличить масштаб"
-          @click="zoomIn()"
-        >
-          <UIcon name="local:plus" :class="$style.zoomIcon" aria-hidden="true" />
-        </button>
       </div>
 
       <p :class="$style.zoomStatus" role="status">Масштаб {{ announcedZoom }}%</p>
@@ -547,6 +542,13 @@ onBeforeUnmount(() => {
     overscroll-behavior: auto;
   }
 
+  /* Масштаб ниже 100%: схема меньше области — держим её по центру, а не в углу. */
+  &[data-zoomed-out='true'] {
+    display: flex;
+    align-items: center;
+    justify-content: safe center;
+  }
+
   &[data-zoomed='true'] {
     cursor: grab;
     overscroll-behavior: contain;
@@ -614,27 +616,23 @@ onBeforeUnmount(() => {
   }
 }
 
-/* По центру верхней кромки схемы: половина блока выступает над схемой. */
+/* Зеркально блоку этажей: слева по центру схемы, внутри её границ. */
 .zoom {
   position: absolute;
-  top: 0;
-  left: 50%;
+  top: 50%;
+  left: 0;
   z-index: z('default');
   display: flex;
+  flex-direction: column;
   gap: rem(4);
   padding: rem(4);
   border-radius: var(--fs-radius-pill);
   background-color: var(--fs-color-white);
   box-shadow: 0 rem(2) rem(12) color-mix(in srgb, var(--fs-color-black) 12%, transparent);
-  transform: translate(-50%, -50%);
+  transform: translateY(-50%);
 
-  /* Карточка арендатора на мобильном и планшете занимает тот же верх схемы. */
-  &[data-under-popup='true'] {
-    visibility: hidden;
-
-    @include from-desktop {
-      visibility: visible;
-    }
+  @include from-desktop {
+    left: rem(16);
   }
 }
 

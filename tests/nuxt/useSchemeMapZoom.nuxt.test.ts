@@ -41,13 +41,30 @@ const Harness = defineComponent({
   },
 })
 
-async function mountScroller(): Promise<{ scroller: Element; zoom: () => number }> {
+type ZoomHarness = {
+  zoom: number
+  canZoomOut: boolean
+  zoomIn: () => void
+  zoomOut: () => void
+}
+
+async function mountScroller(): Promise<{
+  scroller: Element
+  zoom: () => number
+  zoomIn: () => void
+  zoomOut: () => void
+  canZoomOut: () => boolean
+}> {
   const wrapper = await mountSuspended(Harness)
   await nextTick()
+  const vm = wrapper.vm as unknown as ZoomHarness
 
   return {
     scroller: wrapper.find('.scroller').element,
-    zoom: () => (wrapper.vm as unknown as { zoom: number }).zoom,
+    zoom: () => vm.zoom,
+    zoomIn: () => vm.zoomIn(),
+    zoomOut: () => vm.zoomOut(),
+    canZoomOut: () => vm.canZoomOut,
   }
 }
 
@@ -138,6 +155,24 @@ describe('useSchemeMapZoom: жест двумя пальцами', () => {
       ]),
     )
     scroller.dispatchEvent(touchEvent('touchmove', [[120, 140]]))
+    await nextTick()
+
+    expect(zoom()).toBe(1)
+  })
+})
+
+describe('useSchemeMapZoom: кнопки ±', () => {
+  it('уменьшает схему до 50%, а первым шагом возвращает весь этаж', async () => {
+    const { zoom, zoomIn, zoomOut, canZoomOut } = await mountScroller()
+
+    for (let step = 0; step < 8 && canZoomOut(); step += 1) {
+      zoomOut()
+    }
+    await nextTick()
+
+    expect(zoom()).toBe(0.5)
+
+    zoomIn()
     await nextTick()
 
     expect(zoom()).toBe(1)

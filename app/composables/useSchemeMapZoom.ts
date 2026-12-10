@@ -2,9 +2,11 @@ import type { Ref } from 'vue'
 import type { SchemeFloorPlan, SchemeUnitBBox } from '#shared/types/scheme'
 
 /** Ступени кнопок ±: один шаг — заметное, но не резкое приближение. */
-const ZOOM_STEPS: readonly number[] = [1, 1.5, 2, 2.5, 3, 4]
-const MIN_ZOOM = ZOOM_STEPS[0] ?? 1
-const MAX_ZOOM = ZOOM_STEPS[ZOOM_STEPS.length - 1] ?? 1
+const ZOOM_STEPS: readonly number[] = [0.5, 1, 1.5, 2, 2.5, 3, 4]
+/** Этаж целиком: стартовый масштаб и возврат по сбросу. */
+const BASE_ZOOM = 1
+const MIN_ZOOM = ZOOM_STEPS[0] ?? BASE_ZOOM
+const MAX_ZOOM = ZOOM_STEPS[ZOOM_STEPS.length - 1] ?? BASE_ZOOM
 /** Какую долю свободной части схемы занимает помещение, к которому приблизились. */
 const FOCUS_FILL = 0.7
 /** Сдвиг указателя, после которого нажатие считается панорамированием, а не кликом. */
@@ -104,7 +106,7 @@ function readSurfaceTransform(face: HTMLElement): SurfaceTransform {
  */
 export function useSchemeMapZoom(floor: Ref<SchemeFloorPlan>, options: SchemeMapZoomOptions = {}) {
   const scrollerRef = ref<HTMLElement | null>(null)
-  const zoom = ref(MIN_ZOOM)
+  const zoom = ref(BASE_ZOOM)
   const isPanning = ref(false)
 
   const zoomPercent = computed(() => Math.round(zoom.value * 100))
@@ -206,16 +208,24 @@ export function useSchemeMapZoom(floor: Ref<SchemeFloorPlan>, options: SchemeMap
 
   /**
    * Переход из уже прочитанного вида `from` в `target`/`left`/`top`.
-   * `duration: 0` — сразу, без анимации (смена этажа, сброс при монтировании).
+   * `requestedDuration: 0` — сразу, без анимации (смена этажа, сброс при монтировании).
    */
   function applyFrom(
     from: ViewState,
     targetZoom: number,
     left: number,
     top: number,
-    duration: number,
+    requestedDuration: number,
   ): void {
     const target = clampZoom(targetZoom)
+
+    /**
+     * Ниже 100% схема центрируется в области (CSS), то есть меняется раскладка:
+     * transform от прежнего вида на такой кадр не ложится — шаг делаем без анимации.
+     */
+    const wasBelowBase = from.zoom < BASE_ZOOM
+    const belowBase = target < BASE_ZOOM
+    const duration = wasBelowBase === belowBase ? requestedDuration : 0
     const sameZoom = Math.abs(target - from.zoom) < ZOOM_EPSILON
     const samePosition = Math.abs(left - from.left) < 1 && Math.abs(top - from.top) < 1
 
@@ -324,8 +334,8 @@ export function useSchemeMapZoom(floor: Ref<SchemeFloorPlan>, options: SchemeMap
 
   /** Возвращает весь этаж; `animate: false` — смена этажа и режима, там анимация лишняя. */
   function resetZoom(animate = true): void {
-    const target = centeredScroll(MIN_ZOOM)
-    applyView(MIN_ZOOM, target.left, target.top, animate ? ZOOM_ANIMATION_MS : 0)
+    const target = centeredScroll(BASE_ZOOM)
+    applyView(BASE_ZOOM, target.left, target.top, animate ? ZOOM_ANIMATION_MS : 0)
   }
 
   /** Центр свободной от попапа части схемы: вокруг него растёт масштаб. */
