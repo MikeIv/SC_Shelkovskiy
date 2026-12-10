@@ -2,7 +2,7 @@
 /**
  * Попап арендатора на схеме: карточка поверх верхнего края схемы.
  *
- * Mobile — компактная карточка: логотип, чип этажа, название в две строки и ссылка
+ * Mobile — компактная карточка: логотип, чип этажа, название, категория и ссылка
  * «Подробнее»; кнопка закрытия справа по центру. Tablet и desktop — та же карточка
  * шире, с названием в одну строку и круглой стрелкой вместо текстовой ссылки.
  *
@@ -46,6 +46,7 @@ const initial = computed(() => props.unit.name.trim().charAt(0).toUpperCase() ||
 
       <div :class="$style.title">
         <p :class="$style.name">{{ unit.name }}</p>
+        <p v-if="unit.category" :class="$style.category">{{ unit.category }}</p>
 
         <NuxtLink
           v-if="unit.to"
@@ -203,6 +204,17 @@ const initial = computed(() => props.unit.name.trim().charAt(0).toUpperCase() ||
 
   @include from-tablet {
     @include fs-h4;
+    @include fs-line-clamp(1, false);
+  }
+}
+
+.category {
+  @include fs-text-lg;
+  @include fs-line-clamp(2, false);
+  margin: 0;
+  color: var(--fs-color-gray);
+
+  @include from-tablet {
     @include fs-line-clamp(1, false);
   }
 }

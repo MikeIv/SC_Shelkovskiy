@@ -22,6 +22,14 @@ describe('SchemeUnitPopup', () => {
     expect(wrapper.find('img').attributes('src')).toBe('/images/home/brands/befree.png')
   })
 
+  it('показывает категорию под названием', async () => {
+    const wrapper = await mountSuspended(SchemeUnitPopup, {
+      props: { unit: { ...unit, category: 'Женская одежда' } },
+    })
+
+    expect(wrapper.text()).toContain('Женская одежда')
+  })
+
   it('ведёт на страницу арендатора и сообщает о закрытии', async () => {
     const wrapper = await mountSuspended(SchemeUnitPopup, { props: { unit } })
 

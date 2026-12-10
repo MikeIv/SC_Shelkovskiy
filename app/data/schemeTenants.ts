@@ -156,6 +156,7 @@ export function getSchemeUnitInfo(
     status: unit.status,
     logoSrc: tenant?.imageSrc,
     logoAlt: tenant?.imageAlt,
+    category: tenant?.category,
     to: tenant?.to,
   }
 }

@@ -161,6 +161,7 @@ describe('getSchemeUnitInfo', () => {
       name: 'ZARINA',
       floorLabel: '2 этаж',
       logoSrc: '/images/home/brands/zarina.png',
+      category: 'Женская одежда',
       to: '/shops/zarina',
     })
   })
