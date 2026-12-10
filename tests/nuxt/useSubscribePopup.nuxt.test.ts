@@ -87,4 +87,59 @@ describe('useSubscribePopupAutoOpen', () => {
     wrapper.unmount()
     store.ctaMax = mockCtaMax
   })
+
+  it('ссылку на канал MAX берёт из соцсетей подвала, если cta_max.url пуст', async () => {
+    const store = useLayoutStore()
+    const mockCtaMax = store.ctaMax
+    const mockSocials = store.socials
+
+    store.ctaMax = { url: '', title: '', description: '', imageSrc: '', imageAlt: '' }
+    store.socials = [
+      {
+        label: 'Max',
+        href: 'https://max.ru/trc_schelkovsky',
+        icon: 'local:social-max',
+        iconSrc: null,
+      },
+    ]
+
+    const wrapper = await mountSuspended(SubscribePopupProbe)
+
+    expect(wrapper.attributes('data-title')).toBe('Узнай первым')
+    expect(wrapper.attributes('data-href')).toBe('https://max.ru/trc_schelkovsky')
+
+    wrapper.unmount()
+    store.ctaMax = mockCtaMax
+    store.socials = mockSocials
+  })
+
+  it('явный cta_max.url важнее ссылки из подвала', async () => {
+    const store = useLayoutStore()
+    const mockCtaMax = store.ctaMax
+    const mockSocials = store.socials
+
+    store.ctaMax = {
+      url: 'https://max.ru/admin',
+      title: '',
+      description: '',
+      imageSrc: '',
+      imageAlt: '',
+    }
+    store.socials = [
+      {
+        label: 'Max',
+        href: 'https://max.ru/trc_schelkovsky',
+        icon: 'local:social-max',
+        iconSrc: null,
+      },
+    ]
+
+    const wrapper = await mountSuspended(SubscribePopupProbe)
+
+    expect(wrapper.attributes('data-href')).toBe('https://max.ru/admin')
+
+    wrapper.unmount()
+    store.ctaMax = mockCtaMax
+    store.socials = mockSocials
+  })
 })

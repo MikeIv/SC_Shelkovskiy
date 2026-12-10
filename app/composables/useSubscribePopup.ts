@@ -1,6 +1,9 @@
 import type { SubscribePopupContent } from '#shared/types/subscribePopup'
 import { subscribePopup } from '~/data/subscribePopup'
 
+/** Глиф MAX в соцсетях подвала: по нему попап находит тот же канал, что и футер. */
+const MAX_SOCIAL_ICON = 'local:social-max'
+
 /** Метка сессии: после закрытия попап не открывается сам до конца визита. */
 const CLOSED_STORAGE_KEY = 'subscribe-popup-closed'
 
@@ -24,26 +27,27 @@ function rememberClosed(): void {
   }
 }
 
-/** Содержимое попапа: `cta_max` из админки, иначе мок макета. */
+/**
+ * Содержимое попапа: `cta_max` из админки, иначе мок макета.
+ * Ссылка на канал MAX: явный `cta_max.url`, иначе соцсеть MAX из подвала (её рендерит футер),
+ * иначе мок — в админке `cta_max.url` обычно пуст, а канал при этом уже заполнен в соцсетях.
+ */
 export function useSubscribePopupContent(): ComputedRef<SubscribePopupContent> {
   const layout = useLayoutStore()
   const mediaSrc = useMediaSrc()
 
   return computed<SubscribePopupContent>(() => {
     const cta = layout.ctaMax
-
-    if (!cta?.url) {
-      return subscribePopup
-    }
+    const maxHref = layout.socials.find((social) => social.icon === MAX_SOCIAL_ICON)?.href
 
     return {
       ...subscribePopup,
-      title: cta.title || subscribePopup.title,
-      description: cta.description || subscribePopup.description,
-      ctaHref: cta.url,
+      title: cta?.title || subscribePopup.title,
+      description: cta?.description || subscribePopup.description,
+      ctaHref: cta?.url || maxHref || subscribePopup.ctaHref,
       /** Картинка API (`/storage/…`) идёт через ipx, как и в остальных попапах. */
-      imageSrc: cta.imageSrc ? mediaSrc(cta.imageSrc, 480) : subscribePopup.imageSrc,
-      imageAlt: cta.imageAlt || subscribePopup.imageAlt,
+      imageSrc: cta?.imageSrc ? mediaSrc(cta.imageSrc, 480) : subscribePopup.imageSrc,
+      imageAlt: cta?.imageAlt || subscribePopup.imageAlt,
     }
   })
 }

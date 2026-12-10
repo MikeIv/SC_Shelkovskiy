@@ -58,7 +58,11 @@ export function staticLayoutData(): LayoutData {
       return [{ id: item.id, label: item.label, href: item.href }]
     }),
     ctaMax: {
-      url: subscribePopup.ctaHref,
+      /**
+       * Ссылку не подставляем: попап берёт канал MAX из соцсетей подвала
+       * (`useSubscribePopupContent`), а пустой `cta_max.url` из админки не должен её перекрывать.
+       */
+      url: '',
       title: subscribePopup.title,
       description: subscribePopup.description,
       imageSrc: subscribePopup.imageSrc,
