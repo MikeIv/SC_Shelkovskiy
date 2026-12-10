@@ -4,10 +4,13 @@ import type { HomeCinemaFilm } from '#shared/types/home'
 const {
   items,
   isDemo = false,
+  pending = false,
 } = defineProps<{
   items: HomeCinemaFilm[]
-  /** Раздел подставлен из мока — ярлык «Демо-данные». */
+  /** API не ответил и раздел подставлен из мока — карточки не выводим. */
   isDemo?: boolean
+  /** Запрос ещё идёт: место ленты занимает скелетон. */
+  pending?: boolean
 }>()
 
 const {
@@ -19,28 +22,29 @@ const {
   scrollByCard,
 } = useScrollCarousel()
 
-/** Виджет Афиши не поднялся — возвращаемся к карточкам-заглушкам. */
-const widgetFailed = ref(false)
+/** Сколько карточек-скелетонов держит место ленты до ответа API. */
+const SKELETON_CARDS = 4
 
 /**
- * Данных API нет — показываем встроенное расписание Афиши: сбой, 5xx или пустой прокат.
- * Виджет клиентский, поэтому работает и на статическом стенде, где серверных ручек нет.
+ * Данные раздела — только ответ API: моки и пустой прокат данными не считаем.
+ * Виджет Афиши на главной больше не подставляем — вместо него скелетон и сообщение.
  */
-const showWidget = computed(
-  () => !widgetFailed.value && (isDemo || items.length === 0),
-)
+const hasData = computed(() => !isDemo && items.length > 0)
+const loading = computed(() => pending && !hasData.value)
+const unavailable = computed(() => !hasData.value && !loading.value)
 </script>
 
 <template>
-  <section :class="$style.root" aria-labelledby="home-cinema-title">
+  <section
+    :class="$style.root"
+    aria-labelledby="home-cinema-title"
+    :aria-busy="loading || undefined"
+  >
     <div :class="$style.inner">
       <div :class="$style.head">
-        <div :class="$style.headTitle">
-          <h2 id="home-cinema-title" :class="$style.title">Кино</h2>
-          <UiDemoDataBadge v-if="isDemo && !showWidget" />
-        </div>
+        <h2 id="home-cinema-title" :class="$style.title">Кино</h2>
 
-        <div v-if="showNav && !showWidget" :class="$style.nav">
+        <div v-if="hasData && showNav" :class="$style.nav">
           <UiButtonArrow
             direction="left"
             :disabled="!canScrollPrev"
@@ -58,11 +62,23 @@ const showWidget = computed(
         </div>
       </div>
 
-      <CinemaWidget
-        v-if="showWidget"
-        :class="$style.widget"
-        @failed="widgetFailed = true"
-      />
+      <div v-if="loading" :class="$style.viewport" aria-hidden="true">
+        <div :class="$style.track">
+          <div
+            v-for="card in SKELETON_CARDS"
+            :key="card"
+            :class="[$style.slide, $style.skeleton]"
+          >
+            <span :class="[$style.bone, $style.skeletonPoster]" />
+            <span :class="[$style.bone, $style.skeletonTitle]" />
+            <span :class="[$style.bone, $style.skeletonGenres]" />
+          </div>
+        </div>
+      </div>
+
+      <p v-else-if="unavailable" :class="$style.empty" role="status">
+        Информация временно недоступна
+      </p>
 
       <div
         v-else
@@ -89,7 +105,7 @@ const showWidget = computed(
         </ul>
       </div>
 
-      <UiButton v-if="!showWidget" to="/cinema">Смотреть все</UiButton>
+      <UiButton v-if="hasData" to="/cinema">Смотреть все</UiButton>
     </div>
   </section>
 </template>
@@ -132,14 +148,6 @@ const showWidget = computed(
   color: var(--fs-color-black);
 }
 
-.headTitle {
-  display: flex;
-  flex-wrap: wrap;
-  gap: rem(12);
-  align-items: center;
-  min-width: 0;
-}
-
 .nav {
   display: none;
   flex-shrink: 0;
@@ -154,10 +162,6 @@ const showWidget = computed(
 .viewport {
   @include fs-carousel-viewport;
   @include fs-carousel-visible-count(4);
-}
-
-.widget {
-  width: 100%;
 }
 
 .track {
@@ -175,5 +179,58 @@ const showWidget = computed(
   scroll-snap-align: start;
 
   @include fs-carousel-slide-desktop;
+}
+
+.empty {
+  @include fs-copy(var(--fs-color-gray));
+}
+
+.skeleton {
+  flex-direction: column;
+  gap: var(--fs-space-2);
+}
+
+.bone {
+  display: block;
+  border-radius: var(--fs-radius-md);
+  background-color: var(--fs-color-light);
+  animation: skeleton-pulse 1.6s ease-in-out infinite;
+}
+
+.skeletonPoster {
+  width: 100%;
+  aspect-ratio: 372 / 560;
+  border-radius: var(--fs-radius-2xl);
+
+  @include from-desktop {
+    border-radius: var(--fs-radius-3xl);
+  }
+}
+
+.skeletonTitle {
+  width: 80%;
+  height: rem(24);
+}
+
+.skeletonGenres {
+  width: 55%;
+  height: rem(16);
+}
+
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bone {
+    animation: none;
+  }
 }
 </style>

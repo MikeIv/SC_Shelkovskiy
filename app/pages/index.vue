@@ -16,6 +16,7 @@ onBeforeUnmount(resetHomeIntroBanner)
 const {
   items: cinemaItems,
   isDemo: cinemaDemo,
+  pending: cinemaPending,
 } = useCinema()
 
 /** Корневой URL площадки (rutube.ru/) — не профиль центра, в sameAs не публикуем. */
@@ -106,6 +107,7 @@ useHead(() => ({
       <HomeCinema
         :items="cinemaItems"
         :is-demo="cinemaDemo"
+        :pending="cinemaPending"
       />
       <HomeGallery :items="home.gallery" :is-demo="homeDemo.gallery" />
     </div>
