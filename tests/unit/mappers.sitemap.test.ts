@@ -26,12 +26,36 @@ describe('mapSitemap', () => {
     ])
 
     expect(urls).toEqual([
-      { path: '/', lastmod: null },
-      { path: '/shops', lastmod: null },
+      { path: '/', lastmod: '2026-10-01T06:43:23.000Z' },
+      { path: '/shops', lastmod: '2026-10-01T06:43:23.000Z' },
       { path: '/shops/befree', lastmod: '2026-10-01T06:43:23.000Z' },
       { path: '/news/winter', lastmod: '2026-09-30T00:00:00.000Z' },
       { path: '/cinema/28309', lastmod: null },
       { path: '/about', lastmod: '2026-08-27T08:41:17.000Z' },
+    ])
+  })
+
+  it('раздел без даты берёт свежайшую дочернюю страницу, собственная дата не перебивается', () => {
+    const urls = mapSitemap([
+      { url: '/news', updated_at: null },
+      { url: '/news/first', updated_at: '2026-09-01T10:00:00+03:00' },
+      { url: '/news/second', updated_at: '2026-09-03T10:00:00+03:00' },
+      { url: '/events', updated_at: '2026-08-01T10:00:00+03:00' },
+      { url: '/events/one', updated_at: '2026-09-09T10:00:00+03:00' },
+      { url: '/gallery', updated_at: null },
+      { url: '/vacancies', updated_at: null },
+      { url: '/map', updated_at: null },
+    ])
+
+    expect(urls).toEqual([
+      { path: '/news', lastmod: '2026-09-03T07:00:00.000Z' },
+      { path: '/news/first', lastmod: '2026-09-01T07:00:00.000Z' },
+      { path: '/news/second', lastmod: '2026-09-03T07:00:00.000Z' },
+      { path: '/events', lastmod: '2026-08-01T07:00:00.000Z' },
+      { path: '/events/one', lastmod: '2026-09-09T07:00:00.000Z' },
+      { path: '/gallery', lastmod: null },
+      { path: '/vacancies', lastmod: null },
+      { path: '/map', lastmod: null },
     ])
   })
 

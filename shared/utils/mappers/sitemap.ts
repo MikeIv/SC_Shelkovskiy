@@ -73,6 +73,42 @@ function isRoutablePath(path: string): boolean {
 }
 
 /**
+ * Дата раздела без собственной даты — самый свежий дочерний адрес: листинг меняется,
+ * когда меняется любая его карточка. У `/gallery`, `/vacancies` и `/map` дочерних
+ * страниц нет, поэтому остаются без `<lastmod>`: «сейчас» или дата сборки вместо
+ * настоящей даты только обесценивают тег. Дата из CMS, если она есть, не перебивается.
+ */
+function withSectionDates(urls: readonly SitemapUrl[]): SitemapUrl[] {
+  /** Все даты приведены к ISO UTC, поэтому строковое сравнение даёт хронологию. */
+  const newestBySection = new Map<string, string>()
+  let newestOverall: string | null = null
+
+  for (const { path, lastmod } of urls) {
+    if (!lastmod) continue
+    if (!newestOverall || lastmod > newestOverall) newestOverall = lastmod
+
+    const section = path.split('/').filter(Boolean)[0]
+    if (!section) continue
+
+    const current = newestBySection.get(section)
+    if (!current || lastmod > current) newestBySection.set(section, lastmod)
+  }
+
+  if (!newestOverall) return [...urls]
+
+  return urls.map(({ path, lastmod }) => {
+    if (lastmod) return { path, lastmod }
+
+    if (path === '/') return { path, lastmod: newestOverall }
+
+    const segments = path.split('/').filter(Boolean)
+    if (segments.length !== 1) return { path, lastmod: null }
+
+    return { path, lastmod: newestBySection.get(segments[0] ?? '') ?? null }
+  })
+}
+
+/**
  * `GET /sitemap` → строки карты сайта. В карту попадают только адреса, которые отдаёт
  * фронтенд: неизвестный путь отброшен, дубликат оставляет первую дату.
  */
@@ -91,5 +127,5 @@ export function mapSitemap(items: readonly unknown[]): SitemapUrl[] {
     urls.push({ path, lastmod: toLastmod(record.updated_at) })
   }
 
-  return urls
+  return withSectionDates(urls)
 }

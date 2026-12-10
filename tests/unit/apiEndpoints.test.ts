@@ -389,7 +389,7 @@ describe('контракты ручек: загрузка и форма отве
 
     expect(calls[0]).toEqual({ path: '/sitemap', query: undefined })
     expect(data).toEqual([
-      { path: '/news', lastmod: null },
+      { path: '/news', lastmod: '2026-09-30T00:00:00.000Z' },
       { path: '/news/winter', lastmod: '2026-09-30T00:00:00.000Z' },
     ])
   })
