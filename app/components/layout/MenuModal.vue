@@ -22,6 +22,18 @@ const contactsTitleId = useId()
 const panelRef = ref<HTMLElement | null>(null)
 const closeBtnRef = ref<HTMLButtonElement | null>(null)
 const panelStyle = ref<Record<string, string>>({})
+/** Тёмная поверхность страницы (`header[data-surface=white]`): тень в multiply. */
+const shadowMultiply = ref(false)
+const shadowHeight = ref(0)
+let shadowObserver: ResizeObserver | null = null
+const shadowStyle = computed(() => ({
+  ...panelStyle.value,
+  ...(shadowHeight.value
+    ? { height: `${shadowHeight.value}px` }
+    : { visibility: 'hidden' }),
+}))
+/** Клип-контейнер живёт дольше панели: leave-анимация должна доиграть под клипом. */
+const clipVisible = ref(false)
 /** Desktop — dropdown, не модалка: без aria-modal и без focus trap. */
 const isDesktopMenu = ref(false)
 
@@ -108,6 +120,31 @@ function close(): void {
   emit('close')
 }
 
+function onMenuLeft(): void {
+  clipVisible.value = false
+  bindShadowBox(false)
+}
+
+function syncShadowBox(): void {
+  shadowHeight.value = panelRef.value?.offsetHeight ?? 0
+}
+
+function bindShadowBox(bind: boolean): void {
+  shadowObserver?.disconnect()
+  shadowObserver = null
+
+  if (!bind || !panelRef.value || typeof ResizeObserver === 'undefined') {
+    if (!bind) {
+      shadowHeight.value = 0
+    }
+    return
+  }
+
+  syncShadowBox()
+  shadowObserver = new ResizeObserver(syncShadowBox)
+  shadowObserver.observe(panelRef.value)
+}
+
 function updatePosition(): void {
   if (!import.meta.client) {
     return
@@ -121,7 +158,13 @@ function updatePosition(): void {
   }
 
   const rect = props.anchor.getBoundingClientRect()
-  const top = Math.round(rect.bottom + 16)
+  const header = props.anchor.closest('header')
+  // Не pinned — панель перекрывает nav-ряд шапки: верх вплотную к низу бара.
+  // Pinned — ряд уже свёрнут, панель остаётся dropdown с отступом 16px.
+  const pinned = header?.hasAttribute('data-pinned') ?? false
+  // data-surface не сбрасывается при pin: это тон страницы, не цвет текста шапки.
+  shadowMultiply.value = header?.getAttribute('data-surface') === 'white'
+  const top = Math.round(rect.bottom + (pinned ? 16 : 0))
   panelStyle.value = {
     top: `${top}px`,
     '--fs-menu-panel-top': `${top}px`,
@@ -196,13 +239,18 @@ watch(
       return
     }
 
+    clipVisible.value = true
+
     // updatePosition → syncDesktopMenu (desktop dropdown vs mobile modal).
     updatePosition()
     bindListeners(true)
     setScrollLock(!isDesktopMenu.value)
     await nextTick()
     updatePosition()
+    bindShadowBox(true)
   },
+  // Lazy-компонент монтируется уже с open=true — без immediate первый кадр без позиции.
+  { immediate: true },
 )
 
 watch(isDesktopMenu, (desktop) => {
@@ -217,115 +265,188 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   bindListeners(false)
+  bindShadowBox(false)
   setScrollLock(false)
 })
 </script>
 
 <template>
   <Teleport to="body">
-    <template v-if="open">
-      <LayoutPopupBackdrop :class="$style.backdrop" @close="close" />
-      <div
-        ref="panelRef"
-        :class="[$style.panel, hoursOpen && $style.panelHoursOpen]"
-        :style="panelStyle"
-        role="dialog"
-        :aria-modal="isDesktopMenu ? 'false' : 'true'"
-        aria-label="Меню"
-        @mouseleave="resetActivePrimary"
+    <LayoutPopupBackdrop v-if="open" :class="$style.backdrop" @close="close" />
+    <div
+      v-if="clipVisible && shadowMultiply && isDesktopMenu"
+      :class="$style.shadow"
+      :style="shadowStyle"
+      aria-hidden="true"
+    />
+    <div
+      v-if="clipVisible"
+      :class="$style.panelClip"
+      :style="panelStyle"
+      :data-shadow="shadowMultiply ? 'multiply' : undefined"
+    >
+      <Transition
+        appear
+        :enter-active-class="$style.dropEnterActive"
+        :enter-from-class="$style.dropEnterFrom"
+        :leave-active-class="$style.dropLeaveActive"
+        :leave-to-class="$style.dropLeaveTo"
+        @after-leave="onMenuLeft"
       >
-        <div :class="$style.chrome">
-          <div :class="$style.bar">
-            <button
-              :class="$style.iconBtn"
-              type="button"
-              aria-label="Поиск"
-              @click="emit('search')"
-            >
-              <UIcon name="local:search" :class="$style.barIcon" aria-hidden="true" />
-            </button>
-
-            <NuxtLink
-              :class="$style.brand"
-              to="/"
-              aria-label="Щёлковский"
-              @click="close"
-            >
-              <UiLogo :class="$style.logo" variant="black" aria-hidden="true" />
-            </NuxtLink>
-
-            <div :class="$style.barEnd">
-              <NuxtLink
-                :class="$style.iconBtn"
-                to="/map"
-                aria-label="Схема"
-                @click="close"
-              >
-                <UIcon name="local:map" :class="$style.barIcon" aria-hidden="true" />
-              </NuxtLink>
+        <div
+          v-if="open"
+          ref="panelRef"
+          :class="[$style.panel, hoursOpen && $style.panelHoursOpen]"
+          role="dialog"
+          :aria-modal="isDesktopMenu ? 'false' : 'true'"
+          aria-label="Меню"
+          @mouseleave="resetActivePrimary"
+        >
+          <div :class="$style.chrome">
+            <div :class="$style.bar">
               <button
-                ref="closeBtnRef"
                 :class="$style.iconBtn"
                 type="button"
-                aria-label="Закрыть меню"
+                aria-label="Поиск"
+                @click="emit('search')"
+              >
+                <UIcon name="local:search" :class="$style.barIcon" aria-hidden="true" />
+              </button>
+
+              <NuxtLink
+                :class="$style.brand"
+                to="/"
+                aria-label="Щёлковский"
                 @click="close"
               >
-                <UIcon name="local:cross" :class="$style.barIcon" aria-hidden="true" />
+                <UiLogo :class="$style.logo" variant="black" aria-hidden="true" />
+              </NuxtLink>
+
+              <div :class="$style.barEnd">
+                <NuxtLink
+                  :class="$style.iconBtn"
+                  to="/map"
+                  aria-label="Схема"
+                  @click="close"
+                >
+                  <UIcon name="local:map" :class="$style.barIcon" aria-hidden="true" />
+                </NuxtLink>
+                <button
+                  ref="closeBtnRef"
+                  :class="$style.iconBtn"
+                  type="button"
+                  aria-label="Закрыть меню"
+                  @click="close"
+                >
+                  <UIcon name="local:cross" :class="$style.barIcon" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+
+            <div :class="$style.chromeBody">
+              <div :class="$style.quick">
+                <NuxtLink :class="$style.quickLink" to="/map" @click="close">
+                  <UIcon name="local:map" :class="$style.quickIcon" aria-hidden="true" />
+                  Схема
+                </NuxtLink>
+                <NuxtLink :class="$style.quickLink" to="/directions" @click="close">
+                  <UIcon name="local:car" :class="$style.quickIcon" aria-hidden="true" />
+                  Как добраться
+                </NuxtLink>
+              </div>
+
+              <button
+                :class="$style.hours"
+                type="button"
+                aria-haspopup="dialog"
+                :aria-expanded="hoursOpen || undefined"
+                @click="emit('toggle-hours')"
+              >
+                <span>{{ hoursLabel }}</span>
+                <UIcon name="local:arrow-down" :class="$style.hoursIcon" aria-hidden="true" />
               </button>
+
+              <LayoutHoursPanel
+                v-if="hoursOpen"
+                :class="$style.hoursPanel"
+                variant="embedded"
+              />
             </div>
           </div>
 
-          <div :class="$style.chromeBody">
-            <div :class="$style.quick">
-              <NuxtLink :class="$style.quickLink" to="/map" @click="close">
-                <UIcon name="local:map" :class="$style.quickIcon" aria-hidden="true" />
-                Схема
-              </NuxtLink>
-              <NuxtLink :class="$style.quickLink" to="/directions" @click="close">
-                <UIcon name="local:car" :class="$style.quickIcon" aria-hidden="true" />
-                Как добраться
-              </NuxtLink>
-            </div>
+          <div
+            v-if="hoursOpen"
+            :class="$style.hoursOverlay"
+            aria-hidden="true"
+            @click="emit('toggle-hours')"
+          />
 
-            <button
-              :class="$style.hours"
-              type="button"
-              aria-haspopup="dialog"
-              :aria-expanded="hoursOpen || undefined"
-              @click="emit('toggle-hours')"
+          <div :class="$style.lead">
+            <nav :class="$style.primary" aria-label="Разделы">
+              <ul :class="$style.linkList">
+                <li
+                  v-for="(item, index) in siteNavItems"
+                  :key="item.to"
+                >
+                  <NuxtLink
+                    :class="[$style.link, $style.linkPrimary, $style.linkUnderline]"
+                    :to="item.to"
+                    :active-class="$style.linkActive"
+                    @mouseenter="setActivePrimary(index)"
+                    @focus="setActivePrimary(index)"
+                    @click="close"
+                  >
+                    {{ item.label }}
+                  </NuxtLink>
+                </li>
+              </ul>
+            </nav>
+
+            <div :class="$style.divider" aria-hidden="true" />
+
+            <div
+              v-if="isDesktopMenu"
+              :class="$style.media"
+              aria-hidden="true"
             >
-              <span>{{ hoursLabel }}</span>
-              <UIcon name="local:arrow-down" :class="$style.hoursIcon" aria-hidden="true" />
-            </button>
-
-            <LayoutHoursPanel
-              v-if="hoursOpen"
-              :class="$style.hoursPanel"
-              variant="embedded"
-            />
+              <img
+                :class="[$style.mediaImg, $style.mediaImgBase]"
+                :src="defaultMediaSrc"
+                alt=""
+                width="338"
+                height="350"
+                decoding="async"
+              >
+              <img
+                v-for="(item, index) in siteNavItems"
+                :key="`${item.to}-media`"
+                :ref="(el) => tryMarkPrimaryMedia(index, el)"
+                :class="[
+                  $style.mediaImg,
+                  visiblePrimaryIndex === index && $style.mediaImgVisible,
+                ]"
+                :src="itemMediaSrc(item.menuImageKey)"
+                alt=""
+                width="338"
+                height="350"
+                loading="eager"
+                decoding="async"
+                @load="tryMarkPrimaryMedia(index, $event.target)"
+              >
+            </div>
           </div>
-        </div>
 
-        <div
-          v-if="hoursOpen"
-          :class="$style.hoursOverlay"
-          aria-hidden="true"
-          @click="emit('toggle-hours')"
-        />
-
-        <div :class="$style.lead">
-          <nav :class="$style.primary" aria-label="Разделы">
+          <nav :class="$style.secondary" aria-label="О центре">
             <ul :class="$style.linkList">
               <li
-                v-for="(item, index) in siteNavItems"
+                v-for="item in mobileSecondary"
                 :key="item.to"
+                :class="$style.secondaryItem"
               >
                 <NuxtLink
-                  :class="[$style.link, $style.linkPrimary, $style.linkUnderline]"
+                  :class="[$style.link, $style.linkSecondary, $style.linkUnderline]"
                   :to="item.to"
                   :active-class="$style.linkActive"
-                  @mouseenter="setActivePrimary(index)"
-                  @focus="setActivePrimary(index)"
                   @click="close"
                 >
                   {{ item.label }}
@@ -336,97 +457,45 @@ onBeforeUnmount(() => {
 
           <div :class="$style.divider" aria-hidden="true" />
 
-          <div
-            v-if="isDesktopMenu"
-            :class="$style.media"
-            aria-hidden="true"
-          >
-            <img
-              :class="[$style.mediaImg, $style.mediaImgBase]"
-              :src="defaultMediaSrc"
-              alt=""
-              width="338"
-              height="350"
-              decoding="async"
+          <section :class="$style.contacts" :aria-labelledby="contactsTitleId">
+            <NuxtLink
+              :id="contactsTitleId"
+              :class="[$style.link, $style.linkUnderline, $style.contactsTitle]"
+              to="/contacts"
+              :active-class="$style.linkActive"
+              @click="close"
             >
-            <img
-              v-for="(item, index) in siteNavItems"
-              :key="`${item.to}-media`"
-              :ref="(el) => tryMarkPrimaryMedia(index, el)"
-              :class="[
-                $style.mediaImg,
-                visiblePrimaryIndex === index && $style.mediaImgVisible,
-              ]"
-              :src="itemMediaSrc(item.menuImageKey)"
-              alt=""
-              width="338"
-              height="350"
-              loading="eager"
-              decoding="async"
-              @load="tryMarkPrimaryMedia(index, $event.target)"
-            >
-          </div>
+              Контакты
+            </NuxtLink>
+            <div :class="$style.contactsBody">
+              <p :class="$style.address">
+                <span :class="$style.addressMobile">{{ addressLine }}</span>
+                <span :class="$style.addressDesk">
+                  <template v-if="addressLine === footerContacts.address">
+                    Москва,<br>
+                    Щёлковское шоссе, 75
+                  </template>
+                  <template v-else>
+                    {{ addressLine }}
+                  </template>
+                </span>
+              </p>
+              <a :class="$style.contactLink" :href="layout.contacts.phoneHref">
+                {{ layout.contacts.phone }}
+              </a>
+              <a :class="$style.contactLink" :href="layout.contacts.emailHref">
+                {{ layout.contacts.email }}
+              </a>
+              <ul :class="$style.socialList">
+                <li v-for="item in layout.socials" :key="item.href">
+                  <LayoutSocialLink :item="item" />
+                </li>
+              </ul>
+            </div>
+          </section>
         </div>
-
-        <nav :class="$style.secondary" aria-label="О центре">
-          <ul :class="$style.linkList">
-            <li
-              v-for="item in mobileSecondary"
-              :key="item.to"
-              :class="$style.secondaryItem"
-            >
-              <NuxtLink
-                :class="[$style.link, $style.linkSecondary, $style.linkUnderline]"
-                :to="item.to"
-                :active-class="$style.linkActive"
-                @click="close"
-              >
-                {{ item.label }}
-              </NuxtLink>
-            </li>
-          </ul>
-        </nav>
-
-        <div :class="$style.divider" aria-hidden="true" />
-
-        <section :class="$style.contacts" :aria-labelledby="contactsTitleId">
-          <NuxtLink
-            :id="contactsTitleId"
-            :class="[$style.link, $style.linkUnderline, $style.contactsTitle]"
-            to="/contacts"
-            :active-class="$style.linkActive"
-            @click="close"
-          >
-            Контакты
-          </NuxtLink>
-          <div :class="$style.contactsBody">
-            <p :class="$style.address">
-              <span :class="$style.addressMobile">{{ addressLine }}</span>
-              <span :class="$style.addressDesk">
-                <template v-if="addressLine === footerContacts.address">
-                  Москва,<br>
-                  Щёлковское шоссе, 75
-                </template>
-                <template v-else>
-                  {{ addressLine }}
-                </template>
-              </span>
-            </p>
-            <a :class="$style.contactLink" :href="layout.contacts.phoneHref">
-              {{ layout.contacts.phone }}
-            </a>
-            <a :class="$style.contactLink" :href="layout.contacts.emailHref">
-              {{ layout.contacts.email }}
-            </a>
-            <ul :class="$style.socialList">
-              <li v-for="item in layout.socials" :key="item.href">
-                <LayoutSocialLink :item="item" />
-              </li>
-            </ul>
-          </div>
-        </section>
-      </div>
-    </template>
+      </Transition>
+    </div>
   </Teleport>
 </template>
 
@@ -445,6 +514,109 @@ $menu-panel-bottom-gap: rem(24);
     top: var(--fs-menu-header-offset, #{rem(80)});
     display: block;
     background-color: color-mix(in srgb, var(--fs-color-black) 55%, transparent);
+  }
+
+  @include from-desktop {
+    display: none;
+  }
+}
+
+.panelClip {
+  display: contents;
+
+  @include from-desktop {
+    position: fixed;
+    top: $menu-panel-top;
+    right: max(
+      var(--fs-grid-margin),
+      calc((100% - var(--fs-grid-content-max)) / 2)
+    );
+    left: max(
+      var(--fs-grid-margin),
+      calc((100% - var(--fs-grid-content-max)) / 2)
+    );
+    z-index: z('dropdown-panel');
+    display: block;
+    clip-path: inset(0 #{rem(-48)} #{rem(-64)} #{rem(-48)});
+  }
+}
+
+// Сосед панели, не потомок: fixed + z-index у клипа изолирует mix-blend-mode.
+.shadow {
+  display: none;
+
+  @include from-desktop {
+    position: fixed;
+    top: $menu-panel-top;
+    right: max(
+      var(--fs-grid-margin),
+      calc((100% - var(--fs-grid-content-max)) / 2)
+    );
+    left: max(
+      var(--fs-grid-margin),
+      calc((100% - var(--fs-grid-content-max)) / 2)
+    );
+    z-index: z('dropdown-panel');
+    display: block;
+    border-radius: rem(60);
+    box-shadow: 0 rem(12) rem(30) rgb(172 172 172 / 35%);
+    mix-blend-mode: multiply;
+    pointer-events: none;
+    clip-path: inset(0 #{rem(-48)} #{rem(-64)} #{rem(-48)});
+
+    &:has(+ .panelClip .dropEnterFrom),
+    &:has(+ .panelClip .dropLeaveTo) {
+      transform: translateY(-100%);
+    }
+
+    &:has(+ .panelClip .dropEnterActive) {
+      transition: transform 0.5s $menu-media-ease;
+    }
+
+    &:has(+ .panelClip .dropLeaveActive) {
+      transition: transform 0.3s ease;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &,
+      &:has(+ .panelClip .dropEnterActive),
+      &:has(+ .panelClip .dropLeaveActive) {
+        transition: none;
+      }
+    }
+  }
+}
+
+.dropEnterActive {
+  @include from-desktop {
+    transition: transform 0.5s $menu-media-ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.dropEnterFrom {
+  @include from-desktop {
+    transform: translateY(-100%);
+  }
+}
+
+.dropLeaveActive {
+  @include from-desktop {
+    pointer-events: none;
+    transition: transform 0.3s ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.dropLeaveTo {
+  @include from-desktop {
+    transform: translateY(-100%);
   }
 }
 
@@ -469,30 +641,25 @@ $menu-panel-bottom-gap: rem(24);
   }
 
   @include from-desktop {
+    position: relative;
     inset: auto;
-    top: auto;
-    right: max(
-      var(--fs-grid-margin),
-      calc((100% - var(--fs-grid-content-max)) / 2)
-    );
-    bottom: auto;
-    left: max(
-      var(--fs-grid-margin),
-      calc((100% - var(--fs-grid-content-max)) / 2)
-    );
-
     display: flex;
     flex-direction: row;
     flex-wrap: nowrap;
     gap: rem(24);
     align-items: flex-start;
     justify-content: space-between;
-    width: auto;
+    width: 100%;
     max-width: 100%;
     max-height: calc(100vh - #{$menu-panel-top} - #{$menu-panel-bottom-gap});
     padding: rem(80) clamp(#{rem(24)}, 2.5vw, #{rem(48)});
     border-radius: rem(60);
+    box-shadow: 0 rem(12) rem(30) rgb(172 172 172 / 35%);
     overflow: auto;
+
+    .panelClip[data-shadow='multiply'] & {
+      box-shadow: none;
+    }
   }
 }
 

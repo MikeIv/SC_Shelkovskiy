@@ -238,6 +238,7 @@ onBeforeUnmount(() => {
       ref="headerRef"
       :class="$style.root"
       :data-variant="visualVariant"
+      :data-surface="variant"
       :data-overlay="overlay || undefined"
       :data-out-of-flow="outOfFlow || undefined"
       :data-pinned="pinned || undefined"
@@ -388,6 +389,10 @@ onBeforeUnmount(() => {
   &[data-menu-open] {
     @include from-tablet {
       z-index: z('header-elevated');
+    }
+
+    @include from-desktop {
+      z-index: z('header');
     }
   }
 }
@@ -765,13 +770,17 @@ onBeforeUnmount(() => {
     border-top-color: color-mix(in srgb, var(--fs-color-white) 50%, transparent);
   }
 
-  .root[data-pinned] &,
-  .root[data-menu-open] & {
+  .root[data-pinned] & {
     max-height: 0;
     padding-top: 0;
     opacity: 0;
     pointer-events: none;
     border-top-color: transparent;
+  }
+
+  .root[data-menu-open] & {
+    opacity: 0;
+    pointer-events: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
