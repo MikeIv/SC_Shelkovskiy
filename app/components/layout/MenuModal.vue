@@ -274,7 +274,12 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <Teleport to="body">
+  <!--
+    Пустой Teleport на сервере даёт в body лишние анкоры и ломает гидратацию
+    (Vue: «Hydration children mismatch on body»). Пока меню не открывали, в разметке
+    телепорта нет — он появляется вместе с клипом и живёт до конца leave-анимации.
+  -->
+  <Teleport v-if="clipVisible" to="body">
     <LayoutPopupBackdrop v-if="open" :class="$style.backdrop" @close="close" />
     <div
       v-if="clipVisible && shadowMultiply && isDesktopMenu"
