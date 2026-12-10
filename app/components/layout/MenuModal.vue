@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { CSSProperties } from 'vue'
 import type { LayoutMenuImageKey } from '#shared/types/layout'
 
 const DESKTOP_MQ = '(min-width: 1280px)'
@@ -26,7 +27,7 @@ const panelStyle = ref<Record<string, string>>({})
 const shadowMultiply = ref(false)
 const shadowHeight = ref(0)
 let shadowObserver: ResizeObserver | null = null
-const shadowStyle = computed(() => ({
+const shadowStyle = computed<CSSProperties>(() => ({
   ...panelStyle.value,
   ...(shadowHeight.value
     ? { height: `${shadowHeight.value}px` }
