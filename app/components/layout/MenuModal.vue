@@ -245,7 +245,9 @@ watch(
     // updatePosition → syncDesktopMenu (desktop dropdown vs mobile modal).
     updatePosition()
     bindListeners(true)
-    setScrollLock(!isDesktopMenu.value)
+    // Прокрутка страницы блокируется на всех брейкпоинтах: desktop-панель — dropdown,
+    // но уехавший под неподвижной прозрачной шапкой контент читается как дефект.
+    setScrollLock(true)
     await nextTick()
     updatePosition()
     bindShadowBox(true)
