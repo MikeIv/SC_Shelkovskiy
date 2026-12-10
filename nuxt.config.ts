@@ -159,6 +159,24 @@ async function fetchFeedDetailRoutes(): Promise<string[]> {
  *
  * Убрать, когда `@nuxt/vite-builder` перейдёт на `dev.sourcemap`.
  */
+/**
+ * Постоянные редиректы со slug’ов прежнего сайта. Канон — маршруты в `app/pages/`.
+ * `/promotions` не переносим. Только точные пути (без подстановок и вложенных URL).
+ */
+const LEGACY_SITE_REDIRECTS: Record<string, string> = {
+  '/scheme': '/map',
+  '/entertainments': '/entertainment',
+  '/media': '/gallery',
+  '/partners': '/tenants',
+}
+
+const legacySiteRouteRules = Object.fromEntries(
+  Object.entries(LEGACY_SITE_REDIRECTS).flatMap(([from, to]) => [
+    [from, { redirect: { to, status: 301 as const } }],
+    [`${from}/`, { redirect: { to, status: 301 as const } }],
+  ]),
+)
+
 const viteDevSourcemapCompat = {
   name: 'nuxt:vite-dev-sourcemap-compat',
   enforce: 'post' as const,
@@ -347,6 +365,8 @@ export default defineNuxtConfig({
   experimental: {
     appManifest: false,
   },
+
+  routeRules: legacySiteRouteRules,
 
   vite: {
     plugins: [viteDevSourcemapCompat],
