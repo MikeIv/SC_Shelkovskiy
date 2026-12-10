@@ -5,8 +5,8 @@
  * Наполнение (layout `card`):
  * 1. Логотип — при отсутствии `imageSrc` показывается заглушка.
  * 2. Теги — опционально, не более трёх (`loyalty` | `action` | `lunch`).
- * 3. Категория — mob: до 2 строк (3038:34784), tablet/desk: 1 строка (3038:34865, 3032:34727).
- * 4. Название бренда — mob: до 2 строк, tablet/desk: 1 строка.
+ * 3. Название бренда — mob: до 2 строк, tablet/desk: 1 строка.
+ * 4. Категория — mob: до 2 строк (3038:34784), tablet/desk: 1 строка (3038:34865, 3032:34727).
  * 5. Этаж и кнопка перехода на схему.
  *
  * Поведение:
@@ -123,8 +123,8 @@ async function onMapClick(event: MouseEvent) {
             </li>
           </ul>
 
-          <p :class="$style.category">{{ category }}</p>
           <h3 :class="$style.title">{{ title }}</h3>
+          <p :class="$style.category">{{ category }}</p>
         </div>
       </component>
 
@@ -150,8 +150,8 @@ async function onMapClick(event: MouseEvent) {
     :data-layout="layout"
     v-bind="listRootBind"
   >
-    <p :class="$style.category">{{ category }}</p>
     <h3 :class="$style.title">{{ title }}</h3>
+    <p :class="$style.category">{{ category }}</p>
     <p :class="$style.floor">{{ floor }}</p>
   </component>
 </template>
