@@ -252,7 +252,10 @@ const subscribeContent = useSubscribePopupContent()
     @include fs-copy;
   }
 
-  ul,
+  ul {
+    @include fs-bullet-list;
+  }
+
   ol {
     @include fs-stack(rem(12));
     margin: 0;

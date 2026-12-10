@@ -62,6 +62,33 @@
 }
 
 /**
+ * Перечисление из CMS: точка 8×8 по центру первой строки и текст с отступом 16
+ * (кадр `613:27180`). `::marker` не подходит: цвет и размер точки им не задать.
+ */
+@mixin fs-bullet-list($gap: rem(12)) {
+  @include fs-stack($gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    position: relative;
+    padding-left: rem(16);
+
+    &::before {
+      position: absolute;
+      top: calc(0.5lh - #{rem(4)});
+      left: 0;
+      width: rem(8);
+      height: rem(8);
+      border-radius: 50%;
+      background-color: var(--fs-color-beige);
+      content: '';
+    }
+  }
+}
+
+/**
  * Первый блок-баннер: высота кадра из макета, но не выше видимой области — на окнах
  * ниже кадра секция ужимается под вьюпорт, а не срезает контент под собой. Шапка
  * наложена на баннер, поэтому `min-height`, а не `height`: длинный заголовок растит

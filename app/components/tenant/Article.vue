@@ -302,8 +302,13 @@ const galleryImages = computed(() =>
 .aboutText {
   @include fs-stack();
 
-  p {
+  p,
+  li {
     @include fs-copy;
+  }
+
+  ul {
+    @include fs-bullet-list;
   }
 }
 </style>
