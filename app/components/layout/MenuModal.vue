@@ -644,12 +644,12 @@ $menu-panel-bottom-gap: rem(24);
   @include from-desktop {
     position: relative;
     inset: auto;
-    display: flex;
-    flex-direction: row;
-    flex-wrap: nowrap;
-    gap: rem(24);
-    align-items: flex-start;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns:
+      minmax(0, 1fr) minmax(#{rem(200)}, #{rem(338)}) minmax(0, 1fr)
+      #{rem(306)};
+    gap: clamp(#{rem(24)}, 2.5vw, #{rem(48)});
+    align-items: start;
     width: 100%;
     max-width: 100%;
     max-height: calc(100vh - #{$menu-panel-top} - #{$menu-panel-bottom-gap});
@@ -844,11 +844,7 @@ $menu-panel-bottom-gap: rem(24);
 
 .lead {
   @include from-desktop {
-    display: flex;
-    flex-shrink: 1;
-    gap: clamp(#{rem(24)}, 4.5vw, #{rem(70)});
-    align-items: flex-start;
-    min-width: 0;
+    display: contents;
   }
 }
 
@@ -977,6 +973,12 @@ $menu-panel-bottom-gap: rem(24);
   aspect-ratio: 338 / 350;
   border-radius: 50%;
   overflow: hidden;
+
+  @include from-desktop {
+    justify-self: center;
+    width: 100%;
+    max-width: rem(338);
+  }
 }
 
 .mediaImg {
@@ -1010,8 +1012,8 @@ $menu-panel-bottom-gap: rem(24);
   padding: var(--fs-space-4) var(--fs-grid-margin) var(--fs-space-5);
 
   @include from-desktop {
-    flex-shrink: 1;
-    width: rem(306);
+    justify-self: end;
+    width: 100%;
     min-width: 0;
     max-width: rem(306);
     padding: 0;
