@@ -215,6 +215,18 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
     },
     {
       id: 'f0-18',
+      name: 'УПАКОВКА ПОДАРКОВ',
+      path: 'M799.31,760.91h35.97v85.24h-35.97Z',
+      bbox: {
+        x: 799.31,
+        y: 760.91,
+        width: 35.97,
+        height: 85.24,
+      },
+      status: 'open',
+    },
+    {
+      id: 'f0-19',
       name: 'KARI',
       path: 'M713.06,945.79L499.73,945.79L499.73,732.46L278.61,732.46L278.61,1069.74L395.05,1069.74L395.05,1188.85L583.29,1188.85L583.29,1080.9L713.06,1080.9L713.06,945.79Z',
       bbox: {
@@ -226,7 +238,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f0-19',
+      id: 'f0-20',
       name: 'TEZ TOUR РЕГЛЕТ',
       path: 'M861.51,945.2h59.88v66.07h-59.88Z',
       bbox: {
@@ -238,7 +250,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f0-20',
+      id: 'f0-21',
       name: 'Скоро открытие',
       path: 'M928.88,945.2h48.48v66.07h-48.48Z',
       bbox: {
@@ -250,7 +262,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'coming-soon',
     },
     {
-      id: 'f0-21',
+      id: 'f0-22',
       name: 'FISSMAN',
       path: 'M1453.06,945.2h116.89v65.48h-116.89Z',
       bbox: {
@@ -262,7 +274,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f0-22',
+      id: 'f0-23',
       name: 'FITNESS FORMULA',
       path: 'M1578.4,945.2h50.67v65.48h-50.67Z',
       bbox: {
@@ -274,7 +286,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f0-23',
+      id: 'f0-24',
       name: 'CHURCHILL',
       path: 'M1636.18,945.2h53.33v65.48h-53.33Z',
       bbox: {
@@ -286,7 +298,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f0-24',
+      id: 'f0-25',
       name: 'САЛОН КРАСОТЫ',
       path: 'M985.66,945.2h113.78v136.89h-113.78Z',
       bbox: {
@@ -298,7 +310,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f0-25',
+      id: 'f0-26',
       name: 'АЛЁНКА',
       path: 'M1132.18,945.2h87.11v136.89h-87.11Z',
       bbox: {
@@ -310,7 +322,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f0-26',
+      id: 'f0-27',
       name: 'РУССКИЙ СТАНДАРТ БАНК',
       path: 'M1933.95,945.2h80.89v136.15h-80.89Z',
       bbox: {
@@ -322,7 +334,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f0-27',
+      id: 'f0-28',
       name: 'АПТЕКА ДОКТОР СТОЛЕТОВ',
       path: 'M2177.29,945.2h107.78v138.37h-107.78Z',
       bbox: {
@@ -334,7 +346,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f0-28',
+      id: 'f0-29',
       name: 'ЭЛИЗЭ PROFFESIONAL',
       path: 'M1224.62,945.2h106.67v172.59h-106.67Z',
       bbox: {
@@ -346,7 +358,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f0-29',
+      id: 'f0-30',
       name: 'СБЕР',
       path: 'M1445.95,1018.24L1445.95,945.2L1338.84,945.2L1338.84,1165.79L1415.73,1165.79L1445.95,1165.79L1689.51,1165.79L1689.51,1018.24L1445.95,1018.24Z',
       bbox: {
@@ -358,7 +370,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f0-30',
+      id: 'f0-31',
       name: 'TEFAL',
       path: 'M1697.95,945.2h109.33v220.59h-109.33Z',
       bbox: {
@@ -370,7 +382,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f0-31',
+      id: 'f0-32',
       name: 'COZY HOME',
       path: 'M2043.73,945.2L2043.73,1081.35L2080.18,1081.35L2080.18,1168.9L2170.4,1168.9L2170.4,945.2L2043.73,945.2Z',
       bbox: {
@@ -382,7 +394,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f0-32',
+      id: 'f0-33',
       name: 'БЕТХОВЕН',
       path: 'M2403.73,945.2L2352.12,945.2L2345.81,945.2L2292.18,945.2L2292.18,1089.79L2177.29,1089.79L2177.29,1168.9L2352.12,1168.9L2352.12,1118.24L2352.12,1089.79L2352.12,1075.52L2403.73,1075.52L2403.73,945.2Z',
       bbox: {
@@ -394,7 +406,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f0-33',
+      id: 'f0-34',
       name: 'ARYA HOME',
       path: 'M853.51,1017.5L853.51,945.2L738.55,945.2L738.55,1080.31L782.4,1080.31L782.4,1171.57L977.36,1171.57L977.36,1017.5L853.51,1017.5Z',
       bbox: {
@@ -406,7 +418,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f0-34',
+      id: 'f0-35',
       name: 'HAIER',
       path: 'M1813.95,945.2h113.78v243.65h-113.78Z',
       bbox: {
@@ -1473,7 +1485,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
     },
     {
       id: 'f3-14',
-      name: 'ГОВОРУН',
+      name: 'Скоро открытие',
       path: 'M699.73,549.79h113.48v70.67h-113.48Z',
       bbox: {
         x: 699.73,
@@ -1481,11 +1493,11 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
         width: 113.48,
         height: 70.67,
       },
-      status: 'open',
+      status: 'coming-soon',
     },
     {
       id: 'f3-15',
-      name: 'НЕЙРОИГРОВАЯ',
+      name: 'Скоро открытие',
       path: 'M986.25,585.2h122.96v35.26h-122.96Z',
       bbox: {
         x: 986.25,
@@ -1493,7 +1505,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
         width: 122.96,
         height: 35.26,
       },
-      status: 'open',
+      status: 'coming-soon',
     },
     {
       id: 'f3-16',
@@ -1896,6 +1908,18 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
     },
     {
       id: 'f4-17',
+      name: 'УПАКОВКА ПОДАРКОВ',
+      path: 'M1395.83,742.95h35.97v85.24h-35.97Z',
+      bbox: {
+        x: 1395.83,
+        y: 742.95,
+        width: 35.97,
+        height: 85.24,
+      },
+      status: 'open',
+    },
+    {
+      id: 'f4-18',
       name: 'КРАНЧИ ДРИМ',
       path: 'M1831.66,762.83h22.67v45.48h-22.67Z',
       bbox: {
@@ -1907,7 +1931,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f4-18',
+      id: 'f4-19',
       name: 'GAMEPARK',
       path: 'M1798.69,944.02h113.48v53.63h-113.48Z',
       bbox: {
@@ -1919,7 +1943,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f4-19',
+      id: 'f4-20',
       name: 'ЗАГОРАЕМ',
       path: 'M2380.03,944.02h99.85v67.56h-99.85Z',
       bbox: {
@@ -1931,7 +1955,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f4-20',
+      id: 'f4-21',
       name: 'LEOKING',
       path: 'M1920.18,944.02h110.22v95.41h-110.22Z',
       bbox: {
@@ -1943,7 +1967,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f4-21',
+      id: 'f4-22',
       name: 'МАЛЕНЬКАЯ ЛЕДИ',
       path: 'M2063.29,944.02h143.41v98.96h-143.41Z',
       bbox: {
@@ -1955,7 +1979,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f4-22',
+      id: 'f4-23',
       name: 'КОТОФЕЙ',
       path: 'M998.99,944.02h99.56v123.26h-99.56Z',
       bbox: {
@@ -1967,7 +1991,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f4-23',
+      id: 'f4-24',
       name: 'КОРЕЙСКИЙ ВАЙБ',
       path: 'M1455.73,944.02h106.67v124.44h-106.67Z',
       bbox: {
@@ -1979,7 +2003,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f4-24',
+      id: 'f4-25',
       name: 'КАРАМЕЛЛИ',
       path: 'M679.29,944.02h79.4v144h-79.4Z',
       bbox: {
@@ -1991,7 +2015,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f4-25',
+      id: 'f4-26',
       name: 'GULLIVER',
       path: 'M1105.36,944.02L1267.44,944.02L1267.44,1110.83L1157.51,1110.83L1157.51,1067.28L1105.36,1067.28L1105.36,944.02Z',
       bbox: {
@@ -2003,7 +2027,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f4-26',
+      id: 'f4-27',
       name: 'ПУХОВИК’РУ',
       path: 'M2373.06,1205.75L2034.38,1211.16L2034.38,1176.02L2214.18,1176.02L2214.18,944.02L2373.06,944.02L2373.06,1205.75Z',
       bbox: {
@@ -2015,7 +2039,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f4-27',
+      id: 'f4-28',
       name: 'PLAY DAY',
       path: 'M1570.84,944.02L1792.18,944.02L1792.18,1006.24L1912.18,1006.24L1912.18,1176.02L2027.29,1176.02L2027.29,1211.28L1523.3,1219.33L1523.3,1076.46L1570.84,1076.46L1570.84,944.02Z',
       bbox: {
@@ -2027,7 +2051,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f4-28',
+      id: 'f4-29',
       name: 'ЛАПКИ ПАРК',
       path: 'M1299.73,944.02L1299.73,1222.9L1516.61,1219.44L1516.61,1077.35L1447.29,1077.35L1447.29,944.02L1299.73,944.02Z',
       bbox: {
@@ -2039,7 +2063,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f4-29',
+      id: 'f4-30',
       name: 'ACOOLA',
       path: 'M870.69,944.02L988.03,944.02L988.03,1185.79L1042.55,1185.79L1042.55,1227.01L870.69,1229.76L870.69,944.02Z',
       bbox: {
@@ -2051,7 +2075,7 @@ export const schemeFloorUnits: Record<string, SchemeUnit[]> = {
       status: 'open',
     },
     {
-      id: 'f4-30',
+      id: 'f4-31',
       name: 'BALABALA',
       path: 'M771.73,944.02L864.18,944.02L864.18,1229.85L660.92,1233.32L660.92,1161.5L771.44,1161.5Z',
       bbox: {

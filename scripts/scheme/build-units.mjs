@@ -3,12 +3,15 @@
  * лаконичными именами и генерирует `app/data/schemeUnits.ts`.
  *
  *   node scripts/scheme/build-units.mjs --src="C:/Users/Mike/Downloads/выгрузка карт/выгрузка карт/svg"
+ *   node scripts/scheme/build-units.mjs --src="…/svg" --only=0,3,4
  *
- * Исходники — Illustrator-экспорт «Этажи Щелковский_2_6 этаж_6 этаж_<N> этаж.svg».
- * Шаг повторяемый: после нового экспорта повторить команду и проверить отчёт
- * (несопоставленные подписи, помещения без подписи).
+ * Исходники — Illustrator-экспорт «Этажи Щелковский_<N> этаж.svg» (Figma переименовывала
+ * кадры, поэтому файл этажа ищется ещё и по номеру в конце имени). Шаг повторяемый:
+ * после нового экспорта повторить команду и проверить отчёт (несопоставленные подписи,
+ * помещения без подписи). `--only` обновляет перечисленные этажи, остальные собирает
+ * из уже готовых файлов `public/images/scheme` — остальные этажи не трогаются.
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { format, resolveConfig } from 'prettier'
@@ -129,12 +132,54 @@ const FONT_FALLBACK = ', Roboto, Arial, sans-serif'
 
 /**
  * @param {string[]} argv
- * @returns {{ src: string }}
+ * @returns {{ src: string; only: Set<string> | null }}
  */
 function parseArgs(argv) {
-  const srcArg = argv.find((arg) => arg.startsWith('--src='))
-  const src = srcArg?.slice('--src='.length).replace(/^["']|["']$/g, '') ?? ''
-  return { src }
+  const read = (name) =>
+    argv
+      .find((arg) => arg.startsWith(`--${name}=`))
+      ?.slice(`--${name}=`.length)
+      .replace(/^["']|["']$/g, '') ?? ''
+
+  const only = read('only')
+
+  return {
+    src: read('src'),
+    only: only
+      ? new Set(
+          only
+            .split(',')
+            .map((value) => value.trim())
+            .filter(Boolean),
+        )
+      : null,
+  }
+}
+
+/**
+ * Файл выгрузки для этажа: Figma переименовывала кадры (`…_6 этаж_0 этаж.svg`
+ * вместо `…_2_6 этаж_6 этаж_0 этаж.svg`), поэтому известное имя — лишь первая попытка.
+ *
+ * @param {string} dir
+ * @param {string} floorId
+ * @returns {string}
+ */
+function sourceFileName(dir, floorId) {
+  const known = SOURCE_FILES[floorId]
+  if (known && existsSync(join(dir, known))) {
+    return known
+  }
+
+  const found = readdirSync(dir).find((name) => {
+    const match = /[-_ ](-?\d+) этаж\.svg$/.exec(name)
+    return match?.[1] === floorId
+  })
+
+  if (!found) {
+    throw new Error(`В выгрузке нет файла для этажа ${floorId}: ${dir}`)
+  }
+
+  return found
 }
 
 /**
@@ -274,7 +319,7 @@ function renderDataFile(floors) {
   ].join('\n')
 }
 
-const { src } = parseArgs(process.argv.slice(2))
+const { src, only } = parseArgs(process.argv.slice(2))
 if (!src) {
   console.error(
     'Укажи каталог с исходными SVG: --src="C:/Users/Mike/Downloads/выгрузка карт/выгрузка карт/svg"',
@@ -288,13 +333,22 @@ mkdirSync(OUT_DIR, { recursive: true })
 const floors = {}
 const summary = []
 
-for (const [floorId, sourceFile] of Object.entries(SOURCE_FILES)) {
-  const markup = normalizeLabelRuns(addFontFallback(readFileSync(join(src, sourceFile), 'utf8')))
-  const outputFile = OUTPUT_FILES[floorId]
-  if (!outputFile) {
-    throw new Error(`Не задано имя файла для этажа ${floorId}`)
+for (const [floorId, outputFile] of Object.entries(OUTPUT_FILES)) {
+  const update = !only || only.has(floorId)
+  const outputPath = join(OUT_DIR, outputFile)
+
+  // Этаж вне `--only` собирается из уже готового файла: данные не меняются.
+  const markup = update
+    ? normalizeLabelRuns(
+        addFontFallback(readFileSync(join(src, sourceFileName(src, floorId)), 'utf8')),
+      )
+    : readFileSync(outputPath, 'utf8')
+
+  if (update) {
+    writeFileSync(outputPath, markup)
   }
-  writeFileSync(join(OUT_DIR, outputFile), markup)
+
+  const sourceNote = update ? '' : ' (текущий файл)'
 
   if (STATIC_FLOORS.has(floorId)) {
     continue
@@ -307,7 +361,7 @@ for (const [floorId, sourceFile] of Object.entries(SOURCE_FILES)) {
     const curated = buildCuratedSchemeUnits(markup, { floorId, marks })
     floors[floorId] = curated.units
     reportCurated(floorId, curated)
-    summary.push(`floor ${floorId}: ${curated.units.length} куратор`)
+    summary.push(`floor ${floorId}: ${curated.units.length} куратор${sourceNote}`)
     continue
   }
 
@@ -334,7 +388,9 @@ for (const [floorId, sourceFile] of Object.entries(SOURCE_FILES)) {
     reportCurated(floorId, curated)
   }
 
-  summary.push(`floor ${floorId}: ${result.units.length + (curated?.units.length ?? 0)}`)
+  summary.push(
+    `floor ${floorId}: ${result.units.length + (curated?.units.length ?? 0)}${sourceNote}`,
+  )
 }
 
 // JSON.stringify пишет не тот формат, что требует `lint:all`, — вычитаем prettier'ом.

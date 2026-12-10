@@ -136,7 +136,7 @@ test.describe('Схема ТРЦ', () => {
 
     await expect(async () => {
       await page.getByRole('button', { name: '0', exact: true }).click()
-      await expect(page.locator('[data-unit]')).toHaveCount(34, { timeout: 1_000 })
+      await expect(page.locator('[data-unit]')).toHaveCount(35, { timeout: 1_000 })
     }).toPass({ timeout: 15_000 })
 
     await page.getByRole('button', { name: 'Схема парковки' }).click()
