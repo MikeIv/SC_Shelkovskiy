@@ -13,6 +13,7 @@ import {
   homeEndpoint,
   layoutEndpoint,
   pageEndpoint,
+  sitemapEndpoint,
   tenantEndpoint,
   tenantsEndpoint,
   vacanciesEndpoint,
@@ -128,6 +129,13 @@ const cacheCases = [
     cache: 'api-vacancies',
     ttl: 300,
   },
+  {
+    name: 'карта сайта',
+    endpoint: sitemapEndpoint,
+    route: '/sitemap.xml',
+    cache: 'api-sitemap',
+    ttl: 300,
+  },
 ] as const satisfies readonly CacheCase[]
 
 /** Карточка новости для списков ленты и связанных материалов. */
@@ -202,6 +210,14 @@ const awardsDto = {
 
 const awardsOthersDto = {
   data: [{ slug: 'other', title: 'Другая', date: '2022-01-01', url: '/awards/other' }],
+}
+
+const sitemapDto = {
+  data: [
+    { url: '/news', updated_at: null },
+    { url: '/privacy', updated_at: '2026-10-08T11:09:55+03:00' },
+    { url: '/news/winter', updated_at: '2026-09-30' },
+  ],
 }
 
 const awardDetailDto = {
@@ -311,6 +327,14 @@ describe('контракты ручек: параметры и путь у Larav
     expect(cinemaEndpoint.key(params)).toBe('cinema')
   })
 
+  it('карта сайта: без параметров, путь у Laravel и ключ кэша', () => {
+    const params = sitemapEndpoint.params({ query: {} })
+
+    expect(params).toEqual({})
+    expect(sitemapEndpoint.path(params)).toBe('/sitemap')
+    expect(sitemapEndpoint.key(params)).toBe('sitemap')
+  })
+
   it('награды: без пагинации, slug детальной обязателен', () => {
     const params = awardsEndpoint.params({ query: {} })
 
@@ -356,6 +380,24 @@ describe('контракты ручек: загрузка и форма отве
     expect(data.items.map((item) => item.id)).toEqual(['28309'])
     expect(data.items[0]?.sessions).toEqual(['18:00', '21:15'])
     expect(data.days.map((day) => day.date)).toEqual(['2026-12-03'])
+  })
+
+  it('карта сайта: только маршруты фронтенда, дата правки — в `lastmod`', async () => {
+    const { request, calls } = fakeRequest(() => sitemapDto)
+
+    const data = await sitemapEndpoint.load(request, {})
+
+    expect(calls[0]).toEqual({ path: '/sitemap', query: undefined })
+    expect(data).toEqual([
+      { path: '/news', lastmod: null },
+      { path: '/news/winter', lastmod: '2026-09-30T00:00:00.000Z' },
+    ])
+  })
+
+  it('карта сайта: невалидное тело — 502', async () => {
+    await expect(
+      sitemapEndpoint.load(fakeRequest(() => ({ data: 'oops' })).request, {}),
+    ).rejects.toMatchObject({ statusCode: 502 })
   })
 
   it('лента: детальная догружает связанные записи своего типа', async () => {

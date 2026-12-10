@@ -393,8 +393,13 @@ export default defineNuxtConfig({
        * Маршруты пререндера дополняем детальными страницами ленты до обхода ссылок:
        * в серверном HTML `/news` есть только первая страница вкладки «Новости», поэтому
        * карточки СМИ и старые записи краулер не находит и в статику они не попадают.
+       *
+       * `/sitemap.xml` — свой маршрут Nitro: ссылок на него в разметке нет, а статике
+       * файл нужен (робот берёт адрес из `robots.txt`). Даты страниц снимаются на сборке.
        */
       'prerender:routes': async (routes) => {
+        routes.add('/sitemap.xml')
+
         for (const route of await fetchFeedDetailRoutes()) routes.add(route)
       },
     },

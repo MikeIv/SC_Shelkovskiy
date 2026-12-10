@@ -8,6 +8,7 @@ import type { GalleryAlbumResponseDto, GalleryListResponseDto } from '#shared/ty
 import type { HomeResponseDto } from '#shared/types/dto/home'
 import type { LayoutResponseDto } from '#shared/types/dto/layout'
 import type { PageResponseDto } from '#shared/types/dto/pages'
+import type { SitemapResponseDto } from '#shared/types/dto/sitemap'
 import type { TenantsListResponseDto } from '#shared/types/dto/tenants'
 import type { VacanciesResponseDto } from '#shared/types/dto/vacancies'
 import type { EventDetailItem, EventsListData } from '#shared/types/events'
@@ -15,6 +16,7 @@ import type { GalleryAlbum } from '#shared/types/gallery'
 import type { HomeGalleryAlbum, HomePageData } from '#shared/types/home'
 import type { LayoutData } from '#shared/types/layout'
 import type { PageData } from '#shared/types/page'
+import type { SitemapUrl } from '#shared/types/sitemap'
 import type {
   NewsCardItem,
   NewsDetailData,
@@ -33,6 +35,7 @@ import { mapHome, mapHomeFeed } from '#shared/utils/mappers/home'
 import { mapLayout } from '#shared/utils/mappers/layout'
 import { mapFeedList, mapNewsDetail } from '#shared/utils/mappers/news'
 import { mapPage } from '#shared/utils/mappers/pages'
+import { mapSitemap } from '#shared/utils/mappers/sitemap'
 import { mapTenantDetail, mapTenantsList } from '#shared/utils/mappers/tenants'
 import { mapVacancies } from '#shared/utils/mappers/vacancies'
 import { isTenantCatalog } from '#shared/utils/tenantPath'
@@ -542,6 +545,27 @@ export const vacanciesEndpoint: ApiEndpoint<NoParams, VacancyItem[]> = {
     if (!isListPayload(dto)) throw invalidPayload('Vacancies')
 
     return mapVacancies(dto.data)
+  },
+}
+
+/**
+ * Карта сайта: адреса всех публичных страниц и даты правки контента (`GET /sitemap`).
+ * Транспорт — Nitro-маршрут `/sitemap.xml`: он отдаёт XML по протоколу sitemaps.org,
+ * поэтому `load` возвращает строки карты, а не конверт с XML.
+ */
+export const sitemapEndpoint: ApiEndpoint<NoParams, SitemapUrl[]> = {
+  route: '/sitemap.xml',
+  cache: { name: 'api-sitemap', ttl: 300 },
+  label: 'Sitemap',
+  params: () => ({}),
+  key: () => 'sitemap',
+  path: () => '/sitemap',
+  load: async (request) => {
+    const dto = await request<SitemapResponseDto>('/sitemap')
+
+    if (!isListPayload(dto)) throw invalidPayload('Sitemap')
+
+    return mapSitemap(dto.data)
   },
 }
 
