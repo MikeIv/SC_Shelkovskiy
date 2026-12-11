@@ -12,13 +12,22 @@ import type {
  * Коды совпадают с `amenity_types[].code` из `GET /map`, поэтому при переходе на API
  * меняется только источник точек, а фильтр и разметка остаются как есть.
  */
-export const schemeAmenityTypes: readonly SchemeAmenityType[] = [
+export const schemeMallAmenityTypes: readonly SchemeAmenityType[] = [
   { code: 'toilet', label: 'Туалет', icon: 'local:toilet' },
   { code: 'mother-child', label: 'Комната матери и ребёнка', icon: 'local:mother-child' },
   { code: 'cloakroom', label: 'Гардероб', icon: 'local:cloakroom' },
   { code: 'atm', label: 'Банкоматы', icon: 'local:atm' },
   { code: 'entrance', label: 'Вход и выходы', icon: 'local:entrance' },
   { code: 'parking', label: 'Парковки', icon: 'local:parking' },
+]
+
+/**
+ * Ряд чипов режима «Схема парковки» (макет 3525:46286): из городских удобств на
+ * парковочных планах нарисованы только лифтовые шахты и зарядные места.
+ */
+export const schemeParkingAmenityTypes: readonly SchemeAmenityType[] = [
+  { code: 'elevator', label: 'Лифты', icon: 'local:elevator' },
+  { code: 'charging', label: 'Зарядные станции', icon: 'local:charging' },
 ]
 
 /** Точка до появления id: вид, координаты подложки, уточняющая подпись, компактность. */
@@ -35,13 +44,16 @@ type SchemeAmenitySeed = readonly [
  * поверх нарисованных пиктограмм:
  *
  * - `toilet` — центры плашек «WC» на плане (бейдж с людьми и стрелками вверх/вниз —
- *   это лифт, в данные он не входит);
+ *   это лифт, на планах ТРЦ он в данные не входит);
  * - `mother-child` — центры бейджей «мать и ребёнок»;
  * - `cloakroom` — якорь подписи «ГАРДЕРОБ»;
  * - `entrance` — якоря подписей «ВХОД В ТРЦ»;
  * - `atm` — центры помещений банков; на 0 и 4 этажах банкоматы стоят у зоны
  *   банков рядом со строками легенды, поэтому метки там компактные;
- * - `parking` — подписи «ВЪЕЗД»/«ВЫЕЗД» на парковочных этажах (приблизительно).
+ * - `parking` — подписи «ВЪЕЗД»/«ВЫЕЗД» на парковочных этажах (приблизительно);
+ * - `elevator` — центры бейджей «лифт» (три фигуры со стрелками) на парковочных этажах;
+ * - `charging` — пиктограмма машины с кабелем у подписи «ЗАРЯДНЫЕ СТАНЦИИ»; на -3 и -4
+ *   зарядных мест нет, точка остаётся только на -2.
  *
  * Это демо-данные: после заполнения `floors[].amenities` в админке они уступают место API.
  */
@@ -87,14 +99,24 @@ const amenitySeeds: Record<string, readonly SchemeAmenitySeed[]> = {
   '-2': [
     ['parking', 720, 668, 'Въезд'],
     ['parking', 2226, 1019, 'Выезд'],
+    ['elevator', 625, 900],
+    ['elevator', 1590, 900],
+    ['elevator', 1915, 1150],
+    ['charging', 1290, 1120],
   ],
   '-3': [
     ['parking', 690, 459, 'Въезд на 4 этаж'],
     ['parking', 2226, 1006, 'Выезд'],
+    ['elevator', 615, 900],
+    ['elevator', 1605, 900],
+    ['elevator', 1960, 1155],
   ],
   '-4': [
     ['parking', 1393, 488, 'Въезд'],
     ['parking', 2226, 1011, 'Выезд'],
+    ['elevator', 615, 900],
+    ['elevator', 1605, 900],
+    ['elevator', 1960, 1155],
   ],
 }
 

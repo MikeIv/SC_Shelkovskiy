@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import type { SchemeAmenityCode } from '../../shared/types/scheme'
 import {
   getSchemeAmenityMarkers,
-  schemeAmenityTypes,
+  schemeMallAmenityTypes,
+  schemeParkingAmenityTypes,
   schemeFloorAmenities,
 } from '../../app/data/schemeAmenities'
 import { schemePage } from '../../app/data/schemePage'
@@ -16,12 +17,21 @@ const CODES: SchemeAmenityCode[] = [
   'atm',
   'entrance',
   'parking',
+  'elevator',
+  'charging',
 ]
 
-describe('schemeAmenityTypes', () => {
-  it('повторяет ряд чипов из макета', () => {
-    expect(schemeAmenityTypes.map((type) => type.code)).toEqual(CODES)
-    expect(schemeAmenityTypes.map((type) => type.label)).toEqual([
+describe('ряды чипов по режимам', () => {
+  it('режим ТРЦ повторяет ряд чипов из макета', () => {
+    expect(schemeMallAmenityTypes.map((type) => type.code)).toEqual([
+      'toilet',
+      'mother-child',
+      'cloakroom',
+      'atm',
+      'entrance',
+      'parking',
+    ])
+    expect(schemeMallAmenityTypes.map((type) => type.label)).toEqual([
       'Туалет',
       'Комната матери и ребёнка',
       'Гардероб',
@@ -31,8 +41,21 @@ describe('schemeAmenityTypes', () => {
     ])
   })
 
+  it('режим парковки держит два чипа макета: лифты и зарядные станции', () => {
+    expect(schemeParkingAmenityTypes.map((type) => type.code)).toEqual(['elevator', 'charging'])
+    expect(schemeParkingAmenityTypes.map((type) => type.label)).toEqual([
+      'Лифты',
+      'Зарядные станции',
+    ])
+  })
+
+  it('страница раздаёт ряды по режимам', () => {
+    expect(schemePage.amenityTypes.mall).toEqual(schemeMallAmenityTypes)
+    expect(schemePage.amenityTypes.parking).toEqual(schemeParkingAmenityTypes)
+  })
+
   it('каждому виду задана иконка проекта', () => {
-    for (const type of schemeAmenityTypes) {
+    for (const type of [...schemeMallAmenityTypes, ...schemeParkingAmenityTypes]) {
       expect(type.icon.startsWith('local:')).toBe(true)
     }
   })
@@ -82,6 +105,20 @@ describe('schemeFloorAmenities', () => {
 
     expect(floorsWithToilet).toEqual(['1', '2', '3', '4', '5'])
   })
+
+  it('лифты есть на всех парковочных этажах, зарядка — только на -2', () => {
+    const floors = (code: SchemeAmenityCode) =>
+      Object.entries(schemeFloorAmenities)
+        .filter(([, amenities]) => amenities.some((amenity) => amenity.code === code))
+        .map(([floorId]) => floorId)
+        .sort()
+
+    expect(floors('elevator')).toEqual(['-2', '-3', '-4'])
+    expect(floors('charging')).toEqual(['-2'])
+    expect(
+      schemeFloorAmenities['-2']?.filter((amenity) => amenity.code === 'elevator'),
+    ).toHaveLength(3)
+  })
 })
 
 describe('getSchemeAmenityMarkers', () => {
@@ -89,7 +126,7 @@ describe('getSchemeAmenityMarkers', () => {
 
   it('оставляет маркеры выбранного вида и подписывает их', () => {
     const banksFloor = schemePage.mallFloors.find((item) => item.id === '0')
-    const markers = getSchemeAmenityMarkers(banksFloor, schemeAmenityTypes, 'atm')
+    const markers = getSchemeAmenityMarkers(banksFloor, schemeMallAmenityTypes, 'atm')
 
     expect(markers).toHaveLength(5)
     expect(markers.every((marker) => marker.compact)).toBe(true)
@@ -103,7 +140,7 @@ describe('getSchemeAmenityMarkers', () => {
   })
 
   it('без уточнения точки подписывает маркер названием вида', () => {
-    const markers = getSchemeAmenityMarkers(floor, schemeAmenityTypes, 'toilet')
+    const markers = getSchemeAmenityMarkers(floor, schemeMallAmenityTypes, 'toilet')
 
     expect(markers).toHaveLength(1)
     expect(markers[0]?.label).toBe('Туалет')
@@ -111,13 +148,36 @@ describe('getSchemeAmenityMarkers', () => {
   })
 
   it('на этаже без выбранного вида отдаёт пустой список', () => {
-    expect(getSchemeAmenityMarkers(floor, schemeAmenityTypes, 'cloakroom')).toEqual([])
-    expect(getSchemeAmenityMarkers(undefined, schemeAmenityTypes, 'toilet')).toEqual([])
+    expect(getSchemeAmenityMarkers(floor, schemeMallAmenityTypes, 'cloakroom')).toEqual([])
+    expect(getSchemeAmenityMarkers(undefined, schemeMallAmenityTypes, 'toilet')).toEqual([])
   })
 
   it('неизвестный вид не даёт маркеров', () => {
-    expect(getSchemeAmenityMarkers(floor, schemeAmenityTypes, 'lift' as SchemeAmenityCode)).toEqual(
-      [],
-    )
+    expect(
+      getSchemeAmenityMarkers(floor, schemeMallAmenityTypes, 'lift' as SchemeAmenityCode),
+    ).toEqual([])
+  })
+
+  it('на паркинге рисует лифты и подписывает их названием вида', () => {
+    const parkingFloor = schemePage.parkingFloors.find((item) => item.id === '-2')
+
+    expect(getSchemeAmenityMarkers(parkingFloor, schemeMallAmenityTypes, 'elevator')).toEqual([])
+
+    const markers = getSchemeAmenityMarkers(parkingFloor, schemeParkingAmenityTypes, 'elevator')
+
+    expect(markers).toHaveLength(3)
+    expect(markers.every((marker) => marker.label === 'Лифты')).toBe(true)
+    expect(markers.every((marker) => marker.icon === 'local:elevator')).toBe(true)
+    expect(markers[0]).toMatchObject({ x: 625, y: 900 })
+  })
+
+  it('зарядная точка одна и только на -2', () => {
+    const b2 = schemePage.parkingFloors.find((item) => item.id === '-2')
+    const b3 = schemePage.parkingFloors.find((item) => item.id === '-3')
+
+    expect(getSchemeAmenityMarkers(b2, schemeParkingAmenityTypes, 'charging')).toMatchObject([
+      { x: 1290, y: 1120, label: 'Зарядные станции' },
+    ])
+    expect(getSchemeAmenityMarkers(b3, schemeParkingAmenityTypes, 'charging')).toEqual([])
   })
 })

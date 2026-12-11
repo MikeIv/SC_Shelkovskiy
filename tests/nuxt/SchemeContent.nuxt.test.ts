@@ -175,7 +175,7 @@ describe('SchemeContent', () => {
 
     const chips = wrapper.findAll('[aria-label="Удобства на схеме"] button')
 
-    expect(chips).toHaveLength(schemePage.amenityTypes.length)
+    expect(chips).toHaveLength(schemePage.amenityTypes.mall.length)
     expect(chips[0]?.attributes('aria-pressed')).toBe('true')
     expect(wrapper.findAll('[data-amenity="toilet"]')).toHaveLength(1)
   })
@@ -226,5 +226,53 @@ describe('SchemeContent', () => {
     await nextTick()
 
     expect(wrapper.find('[data-amenity][data-active]').exists()).toBe(false)
+  })
+
+  it('на паркинге даёт свой ряд чипов и точки лифтов', async () => {
+    const wrapper = await mountSuspended(SchemeContent, { props: { content: schemePage } })
+
+    const parkingTab = wrapper
+      .findAll('button')
+      .find((button) => button.text().trim() === 'Схема парковки')
+    await parkingTab?.trigger('click')
+    await nextTick()
+
+    const chips = wrapper.findAll('[aria-label="Удобства на схеме"] button')
+
+    expect(chips.map((chip) => chip.text().trim())).toEqual(['Лифты', 'Зарядные станции'])
+    expect(chips[0]?.attributes('aria-pressed')).toBe('true')
+    // Стартовый этаж паркинга — -4: три шахты, зарядных мест на нём нет.
+    expect(wrapper.findAll('[data-amenity="elevator"]')).toHaveLength(3)
+
+    const chargingChip = chips[1]
+    await chargingChip?.trigger('click')
+    await nextTick()
+
+    expect(wrapper.findAll('[data-amenity="elevator"]')).toHaveLength(0)
+    expect(wrapper.findAll('[data-amenity="charging"]')).toHaveLength(0)
+
+    const minus2 = wrapper.findAll('button').find((button) => button.text().trim() === '-2')
+    await minus2?.trigger('click')
+    await nextTick()
+
+    expect(wrapper.findAll('[data-amenity="charging"]')).toHaveLength(1)
+  })
+
+  it('возврат в режим ТРЦ восстанавливает его ряд чипов', async () => {
+    const wrapper = await mountSuspended(SchemeContent, { props: { content: schemePage } })
+
+    const tab = (label: string) =>
+      wrapper.findAll('button').find((button) => button.text().trim() === label)
+
+    await tab('Схема парковки')?.trigger('click')
+    await nextTick()
+    await tab('Схема ТРЦ')?.trigger('click')
+    await nextTick()
+
+    const chips = wrapper.findAll('[aria-label="Удобства на схеме"] button')
+
+    expect(chips).toHaveLength(schemePage.amenityTypes.mall.length)
+    expect(chips[0]?.text().trim()).toBe('Туалет')
+    expect(wrapper.find('[data-amenity="toilet"]').exists()).toBe(true)
   })
 })

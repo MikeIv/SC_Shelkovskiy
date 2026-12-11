@@ -35,8 +35,16 @@ const query = ref('')
 const activeFloorId = ref(props.content.defaultMallFloorId)
 const selectedUnitId = ref<string | null>(null)
 const appliedTenantQuery = ref<string | null>(null)
+/** Чипы активного режима: набор удобств на паркинге отличается от набора ТРЦ. */
+const amenityTypes = computed(() => props.content.amenityTypes[mode.value])
+
+/** Первый чип режима: на него встаёт фильтр при старте и при переключении режима. */
+function defaultAmenityCode(next: SchemeMode): SchemeAmenityCode {
+  return props.content.amenityTypes[next][0]?.code ?? 'toilet'
+}
+
 /** Выбранный вид удобств: по макету под схемой всегда подсвечен один чип. */
-const amenityCode = ref<SchemeAmenityCode>(props.content.amenityTypes[0]?.code ?? 'toilet')
+const amenityCode = ref<SchemeAmenityCode>(defaultAmenityCode(mode.value))
 const selectedAmenityId = ref<string | null>(null)
 
 const floors = computed(() =>
@@ -58,7 +66,7 @@ const selectedUnitInfo = computed((): SchemeUnitInfo | null => {
 })
 
 const amenityMarkers = computed(() =>
-  getSchemeAmenityMarkers(activeFloor.value, props.content.amenityTypes, amenityCode.value),
+  getSchemeAmenityMarkers(activeFloor.value, amenityTypes.value, amenityCode.value),
 )
 
 const searchOptions = computed((): UiSearchOption[] =>
@@ -280,6 +288,7 @@ watch(mode, (next) => {
       : props.content.defaultParkingFloorId
   selectedUnitId.value = null
   selectedAmenityId.value = null
+  amenityCode.value = defaultAmenityCode(next)
   query.value = ''
   resetZoom(false)
 })
@@ -407,7 +416,7 @@ onBeforeUnmount(() => {
 
       <div :class="$style.amenities" role="group" aria-label="Удобства на схеме">
         <UiTab
-          v-for="type in content.amenityTypes"
+          v-for="type in amenityTypes"
           :key="type.code"
           :selected="amenityCode === type.code"
           :icon="type.icon"

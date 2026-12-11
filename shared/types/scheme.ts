@@ -6,7 +6,7 @@ export type SchemeUnitStatus = 'open' | 'coming-soon'
 
 /** Вид удобства на схеме; код совпадает с `amenity_types[].code` из `GET /map`. */
 export type SchemeAmenityCode =
-  'toilet' | 'mother-child' | 'cloakroom' | 'atm' | 'entrance' | 'parking'
+  'toilet' | 'mother-child' | 'cloakroom' | 'atm' | 'entrance' | 'parking' | 'elevator' | 'charging'
 
 /** Вид удобства: подпись и иконка для чипа-фильтра. */
 export type SchemeAmenityType = {
@@ -84,8 +84,8 @@ export type SchemePageContent = {
   title: string
   searchPlaceholder: string
   modes: Array<{ id: SchemeMode; label: string }>
-  /** Виды удобств для ряда фильтров под схемой. */
-  amenityTypes: SchemeAmenityType[]
+  /** Виды удобств для ряда фильтров под схемой: свои на каждом режиме. */
+  amenityTypes: Record<SchemeMode, SchemeAmenityType[]>
   mallFloors: SchemeFloorPlan[]
   parkingFloors: SchemeFloorPlan[]
   defaultMallFloorId: string
