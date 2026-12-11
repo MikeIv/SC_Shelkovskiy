@@ -360,20 +360,20 @@ onBeforeUnmount(() => {
           <button
             type="button"
             :class="$style.zoomButton"
-            :disabled="!canZoomOut"
-            aria-label="Уменьшить масштаб"
-            @click="zoomOut()"
-          >
-            <UIcon name="local:minus" :class="$style.zoomIcon" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            :class="$style.zoomButton"
             :disabled="!canZoomIn"
             aria-label="Увеличить масштаб"
             @click="zoomIn()"
           >
             <UIcon name="local:plus" :class="$style.zoomIcon" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            :class="$style.zoomButton"
+            :disabled="!canZoomOut"
+            aria-label="Уменьшить масштаб"
+            @click="zoomOut()"
+          >
+            <UIcon name="local:minus" :class="$style.zoomIcon" aria-hidden="true" />
           </button>
         </div>
 
