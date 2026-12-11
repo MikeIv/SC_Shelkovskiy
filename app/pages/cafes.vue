@@ -21,11 +21,12 @@ const {
   floorOptions,
   searchOptions,
   filteredItems,
+  apiCategory,
 } = useCatalogFilters('cafes', {
   categoryPlaceholder: 'Тип кухни',
 })
 
-await useCatalog('cafes')
+await useCatalog('cafes', apiCategory)
 </script>
 
 <template>

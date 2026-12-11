@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createError } from 'h3'
+import { createError, getQuery } from 'h3'
 import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
 import { shopsCatalogItems } from '~/data/shopsCatalogItems'
 import { CatalogProbe } from './support/CatalogProbe'
@@ -64,6 +64,72 @@ describe('useCatalog', () => {
 
     expect(wrapper.attributes('data-breakfast')).toBe('false')
     expect(wrapper.attributes('data-lunch')).toBe('false')
+    expect(wrapper.attributes('data-first')).toBe('Кофе')
+  })
+
+  it('фильтрует категорию в API, а не на клиенте', async () => {
+    const requested: string[] = []
+
+    registerEndpoint('/api/tenants', (event) => {
+      requested.push(String(getQuery(event).category ?? ''))
+
+      return {
+        data: {
+          /**
+           * Основная категория бренда не совпадает с выбранной: в админке у арендатора
+           * есть ещё набор «все категории», и API уже отфильтровал по нему список.
+           */
+          items: [
+            {
+              ...apiShop,
+              id: '3',
+              category: 'Обувь, сумки и аксессуары',
+              categorySlug: 'obuv-sumki-i-aksessuary',
+            },
+          ],
+          filters: {
+            categories: [{ value: 'muzhskaya-odezhda', label: 'Мужская одежда', count: 18 }],
+            floors: [],
+          },
+          total: 1,
+        },
+      }
+    })
+
+    const wrapper = await mountSuspended(CatalogProbe, {
+      props: { catalog: 'shops', category: 'muzhskaya-odezhda' },
+    })
+
+    expect(requested).toContain('muzhskaya-odezhda')
+    expect(wrapper.attributes('data-count')).toBe('1')
+    expect(wrapper.attributes('data-first')).toBe('Из API')
+  })
+
+  it('название категории (кафе без meta.filters) остаётся клиентским фильтром', async () => {
+    const requested: string[] = []
+
+    registerEndpoint('/api/tenants', (event) => {
+      requested.push(String(getQuery(event).category ?? ''))
+
+      return {
+        data: {
+          items: [
+            { ...apiShop, id: '1', title: 'Кофе', category: 'Еда', categorySlug: undefined },
+            { ...apiShop, id: '2', title: 'Бар', category: 'Напитки', categorySlug: undefined },
+          ],
+          filters: { categories: [], floors: [] },
+          total: 2,
+        },
+      }
+    })
+
+    const wrapper = await mountSuspended(CatalogProbe, {
+      props: { catalog: 'cafes', categoryAfterLoad: 'Еда' },
+    })
+
+    /** API не умеет фильтровать по названию: запрос с ним получил бы 400. */
+    expect(requested).not.toContain('Еда')
+    expect(wrapper.attributes('data-count')).toBe('1')
     expect(wrapper.attributes('data-first')).toBe('Кофе')
   })
 

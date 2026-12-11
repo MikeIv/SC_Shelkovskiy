@@ -17,9 +17,10 @@ const {
   floorOptions,
   searchOptions,
   filteredItems,
+  apiCategory,
 } = useCatalogFilters('services')
 
-await useCatalog('services')
+await useCatalog('services', apiCategory)
 </script>
 
 <template>

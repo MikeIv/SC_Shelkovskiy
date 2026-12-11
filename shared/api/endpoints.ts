@@ -399,19 +399,29 @@ async function loadFeedRelated(request: ApiRequest, item: NewsDetailItem): Promi
   }
 }
 
-type CatalogParams = { type: TenantCatalog }
+type CatalogParams = { type: TenantCatalog; category: string | null }
 
 /**
  * Весь раздел каталога одним запросом. Живой `/tenants` не пагинирует: `meta` — только `filters`,
  * `page` и `per_page` возвращают тот же список. Агрегация страниц задвоила бы карточки.
+ *
+ * `category` — slug из `meta.filters.categories`: карточка отдаёт только основную категорию
+ * арендатора, а фильтр в админке — ещё и набор «все категории», поэтому выбор категории
+ * фильтрует API, а не клиент.
  */
 export const tenantsEndpoint: ApiEndpoint<CatalogParams, CatalogListData> = {
   route: '/api/tenants',
   cache: { name: 'api-tenants', ttl: 300 },
   label: 'Tenants',
-  params: ({ query }) => ({ type: readTenantCatalog(query.type) }),
-  key: ({ type }) => `tenants:${type}`,
-  path: ({ type }) => `/tenants?type=${encodeURIComponent(type)}`,
+  params: ({ query }) => ({
+    type: readTenantCatalog(query.type),
+    category: readCatalogCategory(query.category),
+  }),
+  key: ({ type, category }) => `tenants:${type}${category ? `:${category}` : ''}`,
+  path: ({ type, category }) =>
+    `/tenants?type=${encodeURIComponent(type)}${
+      category ? `&category=${encodeURIComponent(category)}` : ''
+    }`,
   load: async (request, params) => {
     const dto = await request<TenantsListResponseDto>(tenantsEndpoint.path(params))
 
@@ -427,6 +437,23 @@ function readTenantCatalog(value: unknown): TenantCatalog {
   }
 
   return value
+}
+
+/**
+ * Slug категории каталога. Пустое значение — весь раздел, мусор отбивается 400:
+ * slug у Laravel — латиница, цифры и дефис.
+ */
+function readCatalogCategory(value: unknown): string | null {
+  if (value === undefined || value === null) return null
+  if (typeof value !== 'string') throw new ApiContractError(400, 'Catalog category is invalid')
+
+  const category = value.trim()
+  if (!category) return null
+  if (category.length > 255 || !/^[a-z0-9-]+$/.test(category)) {
+    throw new ApiContractError(400, 'Catalog category is invalid')
+  }
+
+  return category
 }
 
 function isTenantsListResponseDto(value: unknown): value is TenantsListResponseDto {

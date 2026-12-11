@@ -294,7 +294,20 @@ const server = createServer(async (req, res) => {
 
   if (pathname === '/api/v1/tenants') {
     const type = url.searchParams.get('type')
-    if (type === 'shops') return json(res, 200, fixture('tenants.shops.json'))
+    if (type === 'shops') {
+      const shops = fixture('tenants.shops.json')
+      const category = url.searchParams.get('category')
+
+      /** Как живой API: категория фильтрует выдачу, `meta.filters` считается по всему разделу. */
+      if (category) {
+        return json(res, 200, {
+          ...shops,
+          data: shops.data.filter((item) => item.category?.slug === category),
+        })
+      }
+
+      return json(res, 200, shops)
+    }
     return json(res, 200, { data: [], meta: { filters: { categories: [], floors: [] } } })
   }
 

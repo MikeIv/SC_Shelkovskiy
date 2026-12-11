@@ -281,12 +281,25 @@ describe('контракты ручек: параметры и путь у Larav
     expect(() => eventsEndpoint.params({ query: { per_page: '500' } })).toThrow(ApiContractError)
   })
 
-  it('каталог: тип раздела обязателен', () => {
+  it('каталог: тип раздела обязателен, категория уходит фильтром в API', () => {
     const params = tenantsEndpoint.params({ query: { type: 'shops' } })
 
-    expect(params).toEqual({ type: 'shops' })
+    expect(params).toEqual({ type: 'shops', category: null })
     expect(tenantsEndpoint.path(params)).toBe('/tenants?type=shops')
+    expect(tenantsEndpoint.key(params)).toBe('tenants:shops')
+
+    const filtered = tenantsEndpoint.params({
+      query: { type: 'shops', category: 'muzhskaya-odezhda' },
+    })
+
+    expect(filtered).toEqual({ type: 'shops', category: 'muzhskaya-odezhda' })
+    expect(tenantsEndpoint.path(filtered)).toBe('/tenants?type=shops&category=muzhskaya-odezhda')
+    expect(tenantsEndpoint.key(filtered)).toBe('tenants:shops:muzhskaya-odezhda')
+
     expect(() => tenantsEndpoint.params({ query: { type: 'mall' } })).toThrow(ApiContractError)
+    expect(() => tenantsEndpoint.params({ query: { type: 'shops', category: 'Одежда' } })).toThrow(
+      ApiContractError,
+    )
   })
 
   it('детальная арендатора: пустой slug — 400', () => {
@@ -368,6 +381,14 @@ describe('контракты ручек: загрузка и форма отве
 
     const awards = await awardsEndpoint.load(fakeRequest(() => awardsDto).request, {})
     expect(awards.map((item) => item.id)).toEqual(['cre'])
+  })
+
+  it('каталог: категория уходит параметром в Laravel, а не фильтруется на клиенте', async () => {
+    const { request, calls } = fakeRequest(() => ({ data: [] }))
+
+    await tenantsEndpoint.load(request, { type: 'shops', category: 'muzhskaya-odezhda' })
+
+    expect(calls[0]?.path).toBe('/tenants?type=shops&category=muzhskaya-odezhda')
   })
 
   it('кино: карточки приходят UI-полями вместе с id площадки и днями расписания', async () => {
@@ -487,7 +508,10 @@ describe('контракты ручек: загрузка и форма отве
     ).rejects.toMatchObject({ statusCode: 502 })
 
     await expect(
-      tenantsEndpoint.load(fakeRequest(() => ({ data: 'oops' })).request, { type: 'shops' }),
+      tenantsEndpoint.load(fakeRequest(() => ({ data: 'oops' })).request, {
+        type: 'shops',
+        category: null,
+      }),
     ).rejects.toMatchObject({ statusCode: 502 })
 
     await expect(

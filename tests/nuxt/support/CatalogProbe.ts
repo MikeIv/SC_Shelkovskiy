@@ -1,4 +1,4 @@
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, nextTick } from 'vue'
 import type { TenantCatalog } from '#shared/types/tenantDetail'
 
 /** Пробник `useCatalog`: значения в атрибутах, без разметки страницы. */
@@ -7,17 +7,34 @@ export const CatalogProbe = defineComponent({
     catalog: { type: String, required: true },
     /** Поисковый запрос: проверяет выдачу `filteredItems` до отрисовки. */
     query: { type: String, default: '' },
+    /** Категория до первого запроса: так приходит slug из адреса (`/shops?category=…`). */
+    category: { type: String, default: '' },
+    /** Категория после ответа API: так её выбирают в фильтре уже на данных. */
+    categoryAfterLoad: { type: String, default: '' },
   },
   async setup(props) {
     const catalog = props.catalog as TenantCatalog
     clearNuxtData()
-    const { filteredItems, categoryOptions, showBreakfast, showBusinessLunch, query } =
-      useCatalogFilters(catalog)
+    const {
+      filteredItems,
+      categoryOptions,
+      showBreakfast,
+      showBusinessLunch,
+      query,
+      category,
+      apiCategory,
+    } = useCatalogFilters(catalog)
     const store = useCatalogStore()
 
     query.value = props.query
+    category.value = props.category
 
-    await useCatalog(catalog)
+    await useCatalog(catalog, apiCategory)
+
+    if (props.categoryAfterLoad) {
+      category.value = props.categoryAfterLoad
+      await nextTick()
+    }
 
     return () =>
       h('div', {

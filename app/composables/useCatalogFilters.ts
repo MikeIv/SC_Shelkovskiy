@@ -1,5 +1,6 @@
 import type { UiDropdownOption } from '~/components/ui/Dropdown.vue'
 import type { UiSearchOption } from '~/components/ui/Search.vue'
+import { isDirectApiBase } from '#shared/api/directBase'
 import type { CatalogCardItem, CatalogCardLayout, CatalogFilterChoice } from '#shared/types/catalog'
 import type { TenantCatalog } from '#shared/types/tenantDetail'
 import type { SearchEntry } from '#shared/utils/searchText'
@@ -33,7 +34,7 @@ export interface UseCatalogFiltersOptions {
 
 /**
  * Фильтры раздела. Карточки и счётчики читает из `useCatalogStore` —
- * страница сначала вызывает `useCatalog`.
+ * страница сначала вызывает `useCatalog` с выбранной категорией.
  *
  * Категория берётся ещё и из адреса (`/shops?category=…`): так на каталог ведут
  * плитки категорий на главной и внешние ссылки.
@@ -69,10 +70,37 @@ export function useCatalogFilters(catalog: TenantCatalog, options: UseCatalogFil
     )
   })
 
+  /** Данные раздела уже пришли: до первого ответа `meta.filters.categories` ещё неизвестны. */
+  const hasData = computed(() => store.sections[catalog] != null)
+
+  /**
+   * Категория, которую умеет фильтровать API: значение из `meta.filters.categories`.
+   * Карточка отдаёт только основную категорию бренда, а в админке у него есть ещё набор
+   * «все категории» — такое совпадение знает только API. До первого ответа отдаём значение
+   * из адреса как есть: ссылки сайта ведут слагами. Названия (моки, кафе без `meta.filters`)
+   * остаются клиентским фильтром.
+   */
+  const apiCategory = computed(() => {
+    if (!category.value) return ''
+    if (!hasData.value) return category.value
+
+    const categories = apiFilters.value?.categories ?? []
+
+    return categories.some((choice) => choice.value === category.value) ? category.value : ''
+  })
+
+  /** Категория для клиентской проверки: только значение, которое есть среди вариантов. */
+  const localCategory = computed(() =>
+    !apiCategory.value && categoryOptions.value.some((option) => option.value === category.value)
+      ? category.value
+      : '',
+  )
+
   /**
    * Категория из адреса (`/shops?category=…`) — так ведут плитки главной и внешние ссылки.
-   * Неизвестный slug игнорируем, иначе пользователь получит пустой каталог.
-   * Применяем после гидрации: в пререндеренной статике query-параметров нет.
+   * Применяем её до первого запроса, иначе раздел придёт целиком и перезапросится, а в SSR
+   * сервер и клиент отрендерят разное. Статика — исключение: разметку собрали без query,
+   * поэтому первый кадр гидрации показывает весь раздел, а категория применяется по `mounted`.
    */
   const queryCategory = computed(() => {
     const raw = route.query.category
@@ -82,6 +110,13 @@ export function useCatalogFilters(catalog: TenantCatalog, options: UseCatalogFil
     return ''
   })
 
+  const staticPayload = isDirectApiBase(useRuntimeConfig().public.apiBase)
+  const nuxtApp = useNuxtApp()
+
+  if (!staticPayload || (import.meta.client && !nuxtApp.isHydrating)) {
+    category.value = queryCategory.value || category.value
+  }
+
   function applyCategoryFromQuery(): void {
     const value = queryCategory.value
     if (!value || value === category.value) return
@@ -89,6 +124,18 @@ export function useCatalogFilters(catalog: TenantCatalog, options: UseCatalogFil
 
     category.value = value
   }
+
+  /**
+   * Неизвестный slug (устаревшая внешняя ссылка) сбрасываем после ответа: API отдаёт на него
+   * пустой раздел, а странице нужен весь каталог. В мок-подмене и у кафе варианты — названия,
+   * так что slug из адреса не подходит и там.
+   */
+  watch(categoryOptions, (options) => {
+    if (!category.value || !hasData.value) return
+    if (options.some((option) => option.value === category.value)) return
+
+    category.value = ''
+  })
 
   onMounted(applyCategoryFromQuery)
   watch([queryCategory, categoryOptions], applyCategoryFromQuery)
@@ -136,7 +183,13 @@ export function useCatalogFilters(catalog: TenantCatalog, options: UseCatalogFil
 
   const filteredItems = computed(() => {
     const matched = source.value.filter((item) => {
-      if (!matchesCategory(item, category.value)) return false
+      /**
+       * Список из API уже отфильтрован по категории на сервере: в карточке лежит только
+       * основная категория бренда, и повторная проверка спрятала бы арендаторов, у которых
+       * выбранная категория не основная. Клиентский фильтр — для моков и разделов без
+       * `meta.filters`, где категория приходит названием.
+       */
+      if (localCategory.value && !matchesCategory(item, localCategory.value)) return false
       if (floor.value && item.floor !== floor.value) return false
       if (loyaltyOnly.value && !item.tags?.includes('loyalty')) return false
       if (actionsOnly.value && !item.tags?.includes('action')) return false
@@ -172,14 +225,20 @@ export function useCatalogFilters(catalog: TenantCatalog, options: UseCatalogFil
     showBreakfast,
     showBusinessLunch,
     categoryOptions,
+    apiCategory,
     floorOptions,
     searchOptions,
     filteredItems,
   }
 }
 
+/**
+ * Совпадение категории в клиентском фильтре. Значение варианта — либо slug из `meta.filters`,
+ * либо название из карточки (моки и разделы, где фильтр собирается по арендаторам): у кафе
+ * единственная категория приходит названием, а `slug` у неё свой, не тип кухни.
+ */
 function matchesCategory(item: CatalogCardItem, selected: string): boolean {
   if (!selected) return true
-  if (item.categorySlug) return item.categorySlug === selected
-  return item.category === selected
+
+  return item.categorySlug === selected || item.category === selected
 }

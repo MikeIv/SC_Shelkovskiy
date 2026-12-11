@@ -17,12 +17,23 @@ const FALLBACK_ITEMS = {
 /**
  * Список раздела каталога. Стор резолвится до `await`: после него теряется контекст Pinia.
  * Пустой `NUXT_API_UPSTREAM` (ошибка прокси) оставляет мок этого раздела.
+ *
+ * `category` — slug из `meta.filters.categories`: выбор категории фильтрует API, потому что
+ * карточка отдаёт только основную категорию арендатора, а в админке у бренда есть ещё набор
+ * «все категории». Клиент такое совпадение не восстановит, а счётчики `meta.filters`
+ * считаются по всему разделу — им соответствует именно серверная выдача.
  */
-export async function useCatalog(catalog: TenantCatalog) {
+export async function useCatalog(catalog: TenantCatalog, category?: MaybeRefOrGetter<string>) {
   const store = useCatalogStore()
   const fallbackData = fallbackSection(catalog)
-  const source = `/api/tenants?type=${catalog}`
-  const result = await useApiFetch<ApiEnvelope<CatalogListData>>(`/api/tenants?type=${catalog}`)
+  const source = computed(() => {
+    const selected = category ? String(toValue(category)).trim() : ''
+
+    return selected
+      ? `/api/tenants?type=${catalog}&category=${encodeURIComponent(selected)}`
+      : `/api/tenants?type=${catalog}`
+  })
+  const result = await useApiFetch<ApiEnvelope<CatalogListData>>(source)
 
   const isFallback = computed(() => result.error.value != null || result.data.value == null)
 
@@ -37,8 +48,8 @@ export async function useCatalog(catalog: TenantCatalog) {
       store.apply(catalog, data.value, isFallback.value)
 
       /** Пустой успешный ответ — это данные API; демо считаем только подмену при сбое. */
-      if (isFallback.value) markDemoData(source)
-      else unmarkDemoData(source)
+      if (isFallback.value) markDemoData(source.value)
+      else unmarkDemoData(source.value)
     },
     { immediate: true },
   )
