@@ -485,6 +485,13 @@ onBeforeUnmount(() => {
       background-color: transparent;
       box-shadow: inherit;
 
+      /* Закреплённая шапка остаётся на белой подложке: меню — dropdown под ней,
+         а не часть полосы, поэтому сброс фона оставлял её прозрачной над контентом
+         и чёрные иконки «Схема»/«Поиск» теряли читаемость. */
+      &[data-pinned] {
+        background-color: var(--fs-color-white);
+      }
+
       &[data-variant='white'] {
         color: var(--fs-color-white);
       }
