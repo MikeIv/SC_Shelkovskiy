@@ -48,8 +48,9 @@ type SchemeAmenitySeed = readonly [
  * - `mother-child` — центры бейджей «мать и ребёнок»;
  * - `cloakroom` — якорь подписи «ГАРДЕРОБ»;
  * - `entrance` — якоря подписей «ВХОД В ТРЦ»;
- * - `atm` — центры помещений банков; на 0 и 4 этажах банкоматы стоят у зоны
- *   банков рядом со строками легенды, поэтому метки там компактные;
+ * - `atm` — точки перед подписями банков: легенда зоны банков на 0 и 4 этажах и
+ *   «СБЕР БАНК» в коридоре у БАТИК на 2 этаже; там метки компактные, чтобы не
+ *   закрывать подпись;
  * - `parking` — подписи «ВЪЕЗД»/«ВЫЕЗД» на парковочных этажах (приблизительно);
  * - `elevator` — центры бейджей «лифт» (три фигуры со стрелками) на парковочных этажах;
  * - `charging` — пиктограмма машины с кабелем у подписи «ЗАРЯДНЫЕ СТАНЦИИ»; на -3 и -4
@@ -77,6 +78,9 @@ const amenitySeeds: Record<string, readonly SchemeAmenitySeed[]> = {
   '2': [
     ['toilet', 2214, 1134],
     ['mother-child', 2118, 1134],
+    // Банкомат «СБЕР БАНК» в коридоре у БАТИК: точка стоит перед подписью,
+    // как банкоматы у легенды банков на 0 и 4 этажах, поэтому метка компактная.
+    ['atm', 762, 896, 'Сбербанк', true],
   ],
   '3': [
     ['toilet', 2189, 1132],
@@ -134,6 +138,19 @@ export const schemeFloorAmenities: Record<string, SchemeAmenity[]> = Object.from
     })),
   ]),
 )
+
+/**
+ * Чипы режима, у которых на этаже есть хотя бы одна точка: пустой фильтр не показываем —
+ * на 0 этаже нет туалета, на -4 нет зарядных станций, и клик по такому чипу ничего не даёт.
+ */
+export function getSchemeFloorAmenityTypes(
+  floor: SchemeFloorPlan | undefined,
+  types: readonly SchemeAmenityType[],
+): SchemeAmenityType[] {
+  const present = new Set((floor?.amenities ?? []).map((amenity) => amenity.code))
+
+  return types.filter((type) => present.has(type.code))
+}
 
 /** Маркеры выбранного вида удобства на этаже: подпись вида и иконка из справочника. */
 export function getSchemeAmenityMarkers(

@@ -170,14 +170,82 @@ describe('SchemeContent', () => {
     expect(parkingFloors.find('button[aria-pressed="true"]').text()).toBe('-2')
   })
 
-  it('показывает ряд удобств и маркеры выбранного вида', async () => {
+  it('показывает только чипы удобств, которые есть на этаже', async () => {
     const wrapper = await mountSuspended(SchemeContent, { props: { content: schemePage } })
 
     const chips = wrapper.findAll('[aria-label="Удобства на схеме"] button')
 
-    expect(chips).toHaveLength(schemePage.amenityTypes.mall.length)
-    expect(chips[0]?.attributes('aria-pressed')).toBe('true')
-    expect(wrapper.findAll('[data-amenity="toilet"]')).toHaveLength(1)
+    // На 2 этаже есть только туалет, комната матери и ребёнка и банкомат у БАТИК.
+    expect(chips.map((chip) => chip.text().trim())).toEqual([
+      'Туалет',
+      'Комната матери и ребёнка',
+      'Банкоматы',
+    ])
+  })
+
+  it('по умолчанию не подсвечивает ни один чип и не рисует точки', async () => {
+    const wrapper = await mountSuspended(SchemeContent, { props: { content: schemePage } })
+
+    const chips = wrapper.findAll('[aria-label="Удобства на схеме"] button')
+
+    expect(chips).not.toHaveLength(0)
+    expect(chips.some((chip) => chip.attributes('aria-pressed') === 'true')).toBe(false)
+    expect(wrapper.findAll('[data-amenity]')).toHaveLength(0)
+  })
+
+  it('на этаже без удобств не показывает ряд чипов', async () => {
+    const wrapper = await mountSuspended(SchemeContent, { props: { content: schemePage } })
+
+    const sixthFloorButton = wrapper.findAll('button').find((button) => button.text() === '6')
+    await sixthFloorButton?.trigger('click')
+    await nextTick()
+
+    expect(wrapper.find('[aria-label="Удобства на схеме"]').exists()).toBe(false)
+    expect(wrapper.find('[data-amenity]').exists()).toBe(false)
+  })
+
+  it('на этаже без выбранного вида выключает фильтр', async () => {
+    const wrapper = await mountSuspended(SchemeContent, { props: { content: schemePage } })
+
+    const chips = () => wrapper.findAll('[aria-label="Удобства на схеме"] button')
+    const atmChip = () => chips().find((chip) => chip.text().trim() === 'Банкоматы')
+
+    // На 4 этаже банкоматы есть, на 1 — нет.
+    const fourthFloorButton = wrapper.findAll('button').find((button) => button.text() === '4')
+    await fourthFloorButton?.trigger('click')
+    await nextTick()
+    await atmChip()?.trigger('click')
+    await nextTick()
+
+    expect(wrapper.findAll('[data-amenity="atm"]')).toHaveLength(5)
+
+    const firstFloorButton = wrapper.findAll('button').find((button) => button.text() === '1')
+    await firstFloorButton?.trigger('click')
+    await nextTick()
+
+    expect(chips().map((chip) => chip.text().trim())).toEqual([
+      'Туалет',
+      'Комната матери и ребёнка',
+      'Вход и выходы',
+    ])
+    expect(chips().some((chip) => chip.attributes('aria-pressed') === 'true')).toBe(false)
+    expect(wrapper.findAll('[data-amenity]')).toHaveLength(0)
+  })
+
+  it('на 2 этаже показывает банкомат Сбербанка у БАТИК', async () => {
+    const wrapper = await mountSuspended(SchemeContent, { props: { content: schemePage } })
+
+    const atmChip = wrapper
+      .findAll('[aria-label="Удобства на схеме"] button')
+      .find((chip) => chip.text().trim() === 'Банкоматы')
+    await atmChip?.trigger('click')
+    await nextTick()
+
+    const marker = wrapper.find('[data-amenity="atm"]')
+
+    expect(marker.exists()).toBe(true)
+    expect(marker.attributes('aria-label')).toBe('Сбербанк')
+    expect(wrapper.findAll('[data-amenity="atm"]')).toHaveLength(1)
   })
 
   it('переключает маркеры по чипу удобства', async () => {
@@ -200,6 +268,12 @@ describe('SchemeContent', () => {
   it('подсвечивает выбранную точку и снимает подсветку по клику мимо', async () => {
     const wrapper = await mountSuspended(SchemeContent, { props: { content: schemePage } })
 
+    const toiletChip = wrapper
+      .findAll('[aria-label="Удобства на схеме"] button')
+      .find((chip) => chip.text().trim() === 'Туалет')
+    await toiletChip?.trigger('click')
+    await nextTick()
+
     const toilet = wrapper.find('[data-amenity="toilet"]')
 
     await toilet.trigger('click')
@@ -216,16 +290,23 @@ describe('SchemeContent', () => {
   it('смена чипа удобства снимает подсветку точки', async () => {
     const wrapper = await mountSuspended(SchemeContent, { props: { content: schemePage } })
 
+    const toiletChip = wrapper
+      .findAll('[aria-label="Удобства на схеме"] button')
+      .find((chip) => chip.text().trim() === 'Туалет')
+    await toiletChip?.trigger('click')
+    await nextTick()
+
     await wrapper.find('[data-amenity="toilet"]').trigger('click')
     await nextTick()
 
-    const atmChip = wrapper
+    const motherChildChip = wrapper
       .findAll('[aria-label="Удобства на схеме"] button')
-      .find((chip) => chip.text().trim() === 'Банкоматы')
-    await atmChip?.trigger('click')
+      .find((chip) => chip.text().trim() === 'Комната матери и ребёнка')
+    await motherChildChip?.trigger('click')
     await nextTick()
 
     expect(wrapper.find('[data-amenity][data-active]').exists()).toBe(false)
+    expect(wrapper.findAll('[data-amenity="mother-child"]')).toHaveLength(1)
   })
 
   it('на паркинге даёт свой ряд чипов и точки лифтов', async () => {
@@ -237,28 +318,34 @@ describe('SchemeContent', () => {
     await parkingTab?.trigger('click')
     await nextTick()
 
-    const chips = wrapper.findAll('[aria-label="Удобства на схеме"] button')
+    const chips = () => wrapper.findAll('[aria-label="Удобства на схеме"] button')
 
-    expect(chips.map((chip) => chip.text().trim())).toEqual(['Лифты', 'Зарядные станции'])
-    expect(chips[0]?.attributes('aria-pressed')).toBe('true')
-    // Стартовый этаж паркинга — -4: три шахты, зарядных мест на нём нет.
-    expect(wrapper.findAll('[data-amenity="elevator"]')).toHaveLength(3)
+    // Стартовый этаж паркинга — -4: зарядных мест на нём нет, чип не показываем.
+    expect(chips().map((chip) => chip.text().trim())).toEqual(['Лифты'])
+    expect(chips()[0]?.attributes('aria-pressed')).not.toBe('true')
+    expect(wrapper.findAll('[data-amenity="elevator"]')).toHaveLength(0)
 
-    const chargingChip = chips[1]
-    await chargingChip?.trigger('click')
+    const elevatorChip = chips()[0]
+    await elevatorChip?.trigger('click')
     await nextTick()
 
-    expect(wrapper.findAll('[data-amenity="elevator"]')).toHaveLength(0)
-    expect(wrapper.findAll('[data-amenity="charging"]')).toHaveLength(0)
+    expect(wrapper.findAll('[data-amenity="elevator"]')).toHaveLength(3)
 
     const minus2 = wrapper.findAll('button').find((button) => button.text().trim() === '-2')
     await minus2?.trigger('click')
     await nextTick()
 
+    expect(chips().map((chip) => chip.text().trim())).toEqual(['Лифты', 'Зарядные станции'])
+
+    const chargingChip = chips()[1]
+    await chargingChip?.trigger('click')
+    await nextTick()
+
+    expect(wrapper.findAll('[data-amenity="elevator"]')).toHaveLength(0)
     expect(wrapper.findAll('[data-amenity="charging"]')).toHaveLength(1)
   })
 
-  it('возврат в режим ТРЦ восстанавливает его ряд чипов', async () => {
+  it('возврат в режим ТРЦ сбрасывает фильтр удобств', async () => {
     const wrapper = await mountSuspended(SchemeContent, { props: { content: schemePage } })
 
     const tab = (label: string) =>
@@ -271,8 +358,12 @@ describe('SchemeContent', () => {
 
     const chips = wrapper.findAll('[aria-label="Удобства на схеме"] button')
 
-    expect(chips).toHaveLength(schemePage.amenityTypes.mall.length)
-    expect(chips[0]?.text().trim()).toBe('Туалет')
-    expect(wrapper.find('[data-amenity="toilet"]').exists()).toBe(true)
+    expect(chips.map((chip) => chip.text().trim())).toEqual([
+      'Туалет',
+      'Комната матери и ребёнка',
+      'Банкоматы',
+    ])
+    expect(chips.some((chip) => chip.attributes('aria-pressed') === 'true')).toBe(false)
+    expect(wrapper.find('[data-amenity]').exists()).toBe(false)
   })
 })

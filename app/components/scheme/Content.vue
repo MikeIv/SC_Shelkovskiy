@@ -9,7 +9,7 @@ import type {
   SchemeUnit,
   SchemeUnitInfo,
 } from '#shared/types/scheme'
-import { getSchemeAmenityMarkers } from '~/data/schemeAmenities'
+import { getSchemeAmenityMarkers, getSchemeFloorAmenityTypes } from '~/data/schemeAmenities'
 import { flattenSchemeUnits } from '~/data/schemePage'
 import {
   buildSchemeTenantIndex,
@@ -35,16 +35,14 @@ const query = ref('')
 const activeFloorId = ref(props.content.defaultMallFloorId)
 const selectedUnitId = ref<string | null>(null)
 const appliedTenantQuery = ref<string | null>(null)
-/** Чипы активного режима: набор удобств на паркинге отличается от набора ТРЦ. */
-const amenityTypes = computed(() => props.content.amenityTypes[mode.value])
+/** Набор удобств режима: на паркинге он отличается от набора ТРЦ. */
+const modeAmenityTypes = computed(() => props.content.amenityTypes[mode.value])
 
-/** Первый чип режима: на него встаёт фильтр при старте и при переключении режима. */
-function defaultAmenityCode(next: SchemeMode): SchemeAmenityCode {
-  return props.content.amenityTypes[next][0]?.code ?? 'toilet'
-}
-
-/** Выбранный вид удобств: по макету под схемой всегда подсвечен один чип. */
-const amenityCode = ref<SchemeAmenityCode>(defaultAmenityCode(mode.value))
+/**
+ * Выбранный вид удобств: по умолчанию фильтр выключен — чипы под схемой не активны,
+ * пока пользователь не выбрал вид.
+ */
+const amenityCode = ref<SchemeAmenityCode | null>(null)
 const selectedAmenityId = ref<string | null>(null)
 
 const floors = computed(() =>
@@ -65,9 +63,25 @@ const selectedUnitInfo = computed((): SchemeUnitInfo | null => {
     : null
 })
 
-const amenityMarkers = computed(() =>
-  getSchemeAmenityMarkers(activeFloor.value, amenityTypes.value, amenityCode.value),
+/** Чипы только для того, что нарисовано на этаже: нет гардероба — нет и чипа. */
+const amenityTypes = computed(() =>
+  getSchemeFloorAmenityTypes(activeFloor.value, modeAmenityTypes.value),
 )
+
+/**
+ * Активный вид удобств: чип подсвечивается, только если пользователь его выбрал
+ * и такой вид есть на текущем этаже.
+ */
+const activeAmenityCode = computed(
+  (): SchemeAmenityCode | null =>
+    amenityTypes.value.find((type) => type.code === amenityCode.value)?.code ?? null,
+)
+
+const amenityMarkers = computed(() => {
+  const code = activeAmenityCode.value
+
+  return code ? getSchemeAmenityMarkers(activeFloor.value, amenityTypes.value, code) : []
+})
 
 const searchOptions = computed((): UiSearchOption[] =>
   flattenSchemeUnits(allFloors.value)
@@ -184,7 +198,7 @@ function onAmenitySelect(marker: SchemeAmenityMarker): void {
 }
 
 function onAmenityCodeSelect(code: SchemeAmenityCode): void {
-  if (amenityCode.value === code) {
+  if (activeAmenityCode.value === code) {
     return
   }
 
@@ -288,7 +302,8 @@ watch(mode, (next) => {
       : props.content.defaultParkingFloorId
   selectedUnitId.value = null
   selectedAmenityId.value = null
-  amenityCode.value = defaultAmenityCode(next)
+  // Ряды чипов у режимов разные: фильтр удобств сбрасывается в выключенный.
+  amenityCode.value = null
   query.value = ''
   resetZoom(false)
 })
@@ -414,11 +429,16 @@ onBeforeUnmount(() => {
         @close="closeUnit"
       />
 
-      <div :class="$style.amenities" role="group" aria-label="Удобства на схеме">
+      <div
+        v-if="amenityTypes.length"
+        :class="$style.amenities"
+        role="group"
+        aria-label="Удобства на схеме"
+      >
         <UiTab
           v-for="type in amenityTypes"
           :key="type.code"
-          :selected="amenityCode === type.code"
+          :selected="activeAmenityCode === type.code"
           :icon="type.icon"
           @click="onAmenityCodeSelect(type.code)"
         >

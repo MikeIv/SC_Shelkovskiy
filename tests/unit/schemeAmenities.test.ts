@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { SchemeAmenityCode } from '../../shared/types/scheme'
 import {
   getSchemeAmenityMarkers,
+  getSchemeFloorAmenityTypes,
   schemeMallAmenityTypes,
   schemeParkingAmenityTypes,
   schemeFloorAmenities,
@@ -121,6 +122,34 @@ describe('schemeFloorAmenities', () => {
   })
 })
 
+describe('getSchemeFloorAmenityTypes', () => {
+  it('оставляет чипы только для видов, которые есть на этаже', () => {
+    const secondFloor = schemePage.mallFloors.find((item) => item.id === '2')
+    const types = getSchemeFloorAmenityTypes(secondFloor, schemeMallAmenityTypes)
+
+    expect(types.map((type) => type.code)).toEqual(['toilet', 'mother-child', 'atm'])
+  })
+
+  it('сохраняет порядок ряда режима', () => {
+    const banksFloor = schemePage.mallFloors.find((item) => item.id === '0')
+    const types = getSchemeFloorAmenityTypes(banksFloor, schemeMallAmenityTypes)
+
+    expect(types.map((type) => type.code)).toEqual(['cloakroom', 'atm'])
+    expect(types.map((type) => type.label)).toEqual(['Гардероб', 'Банкоматы'])
+  })
+
+  it('пустой этаж и этаж без точек вида дают пустой ряд', () => {
+    const sixthFloor = schemePage.mallFloors.find((item) => item.id === '6')
+    const b4 = schemePage.parkingFloors.find((item) => item.id === '-4')
+
+    expect(getSchemeFloorAmenityTypes(sixthFloor, schemeMallAmenityTypes)).toEqual([])
+    expect(
+      getSchemeFloorAmenityTypes(b4, schemeParkingAmenityTypes).map((type) => type.code),
+    ).toEqual(['elevator'])
+    expect(getSchemeFloorAmenityTypes(undefined, schemeMallAmenityTypes)).toEqual([])
+  })
+})
+
 describe('getSchemeAmenityMarkers', () => {
   const floor = schemePage.mallFloors.find((item) => item.id === '2')
 
@@ -145,6 +174,14 @@ describe('getSchemeAmenityMarkers', () => {
     expect(markers).toHaveLength(1)
     expect(markers[0]?.label).toBe('Туалет')
     expect(markers[0]).toMatchObject({ x: 2214, y: 1134 })
+  })
+
+  it('на 2 этаже банкомат стоит у БАТИК', () => {
+    const markers = getSchemeAmenityMarkers(floor, schemeMallAmenityTypes, 'atm')
+
+    expect(markers).toMatchObject([
+      { code: 'atm', label: 'Сбербанк', x: 762, y: 896, compact: true },
+    ])
   })
 
   it('на этаже без выбранного вида отдаёт пустой список', () => {
