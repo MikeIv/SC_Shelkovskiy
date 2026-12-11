@@ -221,9 +221,8 @@ const initial = computed(() => props.unit.name.trim().charAt(0).toUpperCase() ||
 
 .more {
   @include fs-text-sm;
-  color: var(--fs-color-gray);
+  color: var(--fs-color-black);
   text-decoration: none;
-  transition: color 0.2s ease;
 
   @include from-tablet {
     display: none;
@@ -231,16 +230,6 @@ const initial = computed(() => props.unit.name.trim().charAt(0).toUpperCase() ||
 
   &:focus-visible {
     @include fs-focus-outline;
-  }
-
-  @media (hover: hover) {
-    &:hover {
-      color: var(--fs-color-black);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
   }
 }
 
