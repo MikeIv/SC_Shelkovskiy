@@ -112,7 +112,7 @@ function onAmenityClick(marker: SchemeAmenityMarker): void {
   width: auto;
   height: calc(100% * var(--scheme-zoom, 1));
   border-radius: rem(32);
-  background-color: var(--fs-color-light);
+  background-color: var(--fs-color-scheme-bg);
   overflow: clip;
 
   @include from-desktop {

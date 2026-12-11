@@ -510,13 +510,12 @@ onBeforeUnmount(() => {
   min-width: 0;
   height: rem(500);
   border-radius: rem(32);
-  background-color: var(--fs-color-white);
+  background-color: var(--fs-color-scheme-bg);
   overflow: clip;
 
   @include from-desktop {
     height: auto;
     border-radius: 0;
-    background-color: transparent;
     overflow: visible;
   }
 }
