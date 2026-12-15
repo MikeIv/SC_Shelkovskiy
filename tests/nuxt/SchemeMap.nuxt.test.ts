@@ -39,6 +39,19 @@ const marker: SchemeAmenityMarker = {
   icon: 'local:toilet',
 }
 
+const plateMarker: SchemeAmenityMarker = {
+  ...marker,
+  id: 'a2-toilet-plate',
+  plate: { size: 10, radius: 1 },
+}
+
+const badgeMarker: SchemeAmenityMarker = {
+  ...marker,
+  id: 'a2-entrance',
+  code: 'entrance',
+  label: 'Вход в ТРЦ',
+}
+
 describe('SchemeMap', () => {
   it('рисует подложку и контуры помещений', async () => {
     const wrapper = await mountSuspended(SchemeMap, { props: { floor } })
@@ -111,5 +124,23 @@ describe('SchemeMap', () => {
     const wrapper = await mountSuspended(SchemeMap, { props: { floor } })
 
     expect(wrapper.find('[data-amenity]').exists()).toBe(false)
+  })
+
+  it('маркер с плашкой красит фон плана и не рисует значок', async () => {
+    const wrapper = await mountSuspended(SchemeMap, {
+      props: { floor, amenities: [plateMarker, badgeMarker] },
+    })
+
+    const plate = wrapper.find('[data-amenity="toilet"]')
+    const badge = wrapper.find('[data-amenity="entrance"]')
+
+    expect(plate.attributes('data-plate')).toBe('true')
+    expect(plate.attributes('style')).toContain('width: 10%')
+    expect(plate.attributes('style')).toContain('height: 20%')
+    expect(plate.attributes('style')).toContain('border-radius: 10%')
+    expect(plate.element.children).toHaveLength(0)
+
+    expect(badge.attributes('data-plate')).toBeUndefined()
+    expect(badge.element.children.length).toBeGreaterThan(0)
   })
 })

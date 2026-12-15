@@ -176,6 +176,18 @@ describe('getSchemeAmenityMarkers', () => {
     expect(markers[0]).toMatchObject({ x: 2214, y: 1134 })
   })
 
+  it('плашку в подложке имеют только туалет и комната матери и ребёнка', () => {
+    const plate = { size: 73.09, radius: 7.42 }
+
+    expect(getSchemeAmenityMarkers(floor, schemeMallAmenityTypes, 'toilet')[0]?.plate).toEqual(
+      plate,
+    )
+    expect(
+      getSchemeAmenityMarkers(floor, schemeMallAmenityTypes, 'mother-child')[0]?.plate,
+    ).toEqual(plate)
+    expect(getSchemeAmenityMarkers(floor, schemeMallAmenityTypes, 'atm')[0]?.plate).toBeUndefined()
+  })
+
   it('на 2 этаже банкомат стоит у БАТИК', () => {
     const markers = getSchemeAmenityMarkers(floor, schemeMallAmenityTypes, 'atm')
 

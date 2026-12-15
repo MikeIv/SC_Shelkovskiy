@@ -28,10 +28,23 @@ export type SchemeAmenity = {
   compact?: boolean
 }
 
+/**
+ * Плашка вида, нарисованная в подложке этажа: метка меняет её фон, как помещение
+ * арендатора, вместо кружка поверх значка. Размеры — в координатах viewBox плана.
+ */
+export type SchemeAmenityPlate = {
+  /** Сторона квадратной плашки. */
+  size: number
+  /** Скругление углов плашки. */
+  radius: number
+}
+
 /** Маркер удобства, готовый к выводу на схеме: точка плюс подпись и иконка вида. */
 export type SchemeAmenityMarker = SchemeAmenity & {
   label: string
   icon: string
+  /** Есть плашка в подложке — метка красит её фон и не рисует значок. */
+  plate?: SchemeAmenityPlate
 }
 
 /** Габарит помещения в координатах этажа (viewBox). */

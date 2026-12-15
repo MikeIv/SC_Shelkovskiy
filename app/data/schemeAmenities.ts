@@ -2,6 +2,7 @@ import type {
   SchemeAmenity,
   SchemeAmenityCode,
   SchemeAmenityMarker,
+  SchemeAmenityPlate,
   SchemeAmenityType,
   SchemeFloorPlan,
 } from '#shared/types/scheme'
@@ -38,6 +39,16 @@ type SchemeAmenitySeed = readonly [
   label?: string,
   compact?: boolean,
 ]
+
+/**
+ * Виды, чьи плашки нарисованы в подложке этажа: метка меняет фон плашки, как помещение
+ * арендатора, а не ставит кружок поверх значка. Размер снят с SVG-планов — все плашки
+ * 73.09×73.09 со скруглением 7.42, координаты точек совпадают с их центрами.
+ */
+const schemeAmenityPlates: Partial<Record<SchemeAmenityCode, SchemeAmenityPlate>> = {
+  toilet: { size: 73.09, radius: 7.42 },
+  'mother-child': { size: 73.09, radius: 7.42 },
+}
 
 /**
  * Координаты сняты с SVG-планов этажей (viewBox 3330×1494.43), поэтому лежат
@@ -164,11 +175,14 @@ export function getSchemeAmenityMarkers(
     return []
   }
 
+  const plate = schemeAmenityPlates[code]
+
   return (floor?.amenities ?? [])
     .filter((amenity) => amenity.code === code)
     .map((amenity) => ({
       ...amenity,
       label: amenity.label ?? type.label,
       icon: type.icon,
+      ...(plate ? { plate } : {}),
     }))
 }

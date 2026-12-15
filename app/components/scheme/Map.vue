@@ -34,10 +34,21 @@ const rootStyle = computed(() => ({
 
 /** Позиция маркера — в процентах от подложки, чтобы масштабироваться вместе с ней. */
 function markerStyle(marker: SchemeAmenityMarker): Record<string, string> {
-  return {
+  const style: Record<string, string> = {
     left: `${(marker.x / props.floor.width) * 100}%`,
     top: `${(marker.y / props.floor.height) * 100}%`,
   }
+  const plate = marker.plate
+
+  if (plate) {
+    // Плашка лежит в координатах viewBox, поэтому её доли плана дают тот же контур
+    // на любом масштабе; скругление — доля стороны, она квадратная.
+    style.width = `${(plate.size / props.floor.width) * 100}%`
+    style.height = `${(plate.size / props.floor.height) * 100}%`
+    style.borderRadius = `${(plate.radius / plate.size) * 100}%`
+  }
+
+  return style
 }
 
 function onUnitClick(unit: SchemeUnit): void {
@@ -92,13 +103,14 @@ function onAmenityClick(marker: SchemeAmenityMarker): void {
       :style="markerStyle(marker)"
       :data-amenity="marker.code"
       :data-compact="marker.compact ? 'true' : undefined"
+      :data-plate="marker.plate ? 'true' : undefined"
       :data-active="selectedAmenityId === marker.id ? 'true' : undefined"
       :aria-pressed="selectedAmenityId === marker.id"
       :aria-label="marker.label"
       :title="marker.label"
       @click="onAmenityClick(marker)"
     >
-      <UIcon :name="marker.icon" :class="$style.markerIcon" aria-hidden="true" />
+      <UIcon v-if="!marker.plate" :name="marker.icon" :class="$style.markerIcon" aria-hidden="true" />
     </button>
   </div>
 </template>
@@ -206,6 +218,46 @@ function onAmenityClick(marker: SchemeAmenityMarker): void {
   @include from-desktop {
     width: rem(24);
     height: rem(24);
+  }
+}
+
+/**
+ * Плашка вида: значок уже нарисован в подложке, поэтому метка меняет только её фон —
+ * тем же приёмом, что подсветка помещения арендатора.
+ */
+.marker[data-plate='true'] {
+  border: 0;
+  background-color: color-mix(in srgb, var(--fs-color-beige) 85%, transparent);
+  box-shadow: none;
+  mix-blend-mode: multiply;
+
+  /* Видимая плашка на мобильной схеме меньше точки нажатия. */
+  &::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: rem(32);
+    height: rem(32);
+    content: '';
+    transform: translate(-50%, -50%);
+  }
+
+  @include from-desktop {
+    &::after {
+      width: rem(44);
+      height: rem(44);
+    }
+  }
+
+  &[data-active='true'] {
+    background-color: var(--fs-color-beige);
+    outline: rem(2) solid var(--fs-color-black);
+  }
+
+  @media (hover: hover) {
+    &:not([data-active='true']):hover {
+      background-color: var(--fs-color-beige);
+    }
   }
 }
 
