@@ -44,7 +44,6 @@ withDefaults(
   justify-content: center;
   min-height: rem(44);
   margin: 0;
-  /* ring через border — box-shadow наезжает на соседние табы */
   padding: var(--fs-space-2) var(--fs-space-3);
   border: rem(2) solid var(--fs-tab-ring);
   border-radius: rem(100);

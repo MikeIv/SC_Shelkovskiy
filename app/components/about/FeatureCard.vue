@@ -49,7 +49,7 @@ const { feature } = defineProps<{
   height: 100%;
   min-height: rem(560);
   padding: var(--fs-space-2);
-  border-radius: rem(24);
+  border-radius: var(--fs-radius-2xl);
   background-color: var(--fs-color-light);
   overflow: clip;
 
@@ -60,7 +60,7 @@ const { feature } = defineProps<{
     height: auto;
     min-height: 0;
     padding: var(--fs-space-3);
-    border-radius: rem(60);
+    border-radius: var(--fs-radius-4xl);
   }
 }
 
@@ -69,7 +69,7 @@ const { feature } = defineProps<{
   flex-shrink: 0;
   width: 100%;
   height: rem(286);
-  border-radius: rem(24);
+  border-radius: var(--fs-radius-2xl);
   overflow: clip;
 
   @include from-desktop {
@@ -78,7 +78,7 @@ const { feature } = defineProps<{
     min-width: 0;
     height: auto;
     aspect-ratio: 382 / 380;
-    border-radius: rem(32);
+    border-radius: var(--fs-radius-3xl);
   }
 }
 

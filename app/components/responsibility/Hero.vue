@@ -75,7 +75,6 @@ const { title, imageSrc, imageSrcMobile, imageAlt, breadcrumbs, loading } = defi
   inset: 0;
   @include fs-media-cover;
 
-  /* Кадр макета отражает фото по горизонтали. */
   transform: scaleX(-1);
 }
 

@@ -200,27 +200,25 @@ const openLabel = computed(() =>
     position: sticky;
     top: var(--fs-space-4);
     flex-basis: rem(768);
-    /* Ширина правой колонки и без текста: картинка стоит там же и того же размера. */
     max-width: min(rem(768), calc(50% - var(--fs-space-3) / 2));
     margin-left: auto;
   }
 }
 
-/* Скругление и обрезку держит сама кнопка: `overflow: clip` у предка срезал бы её focus-обводку. */
 .hit {
   display: block;
   width: 100%;
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: rem(32);
+  border-radius: var(--fs-radius-3xl);
   background: transparent;
   overflow: clip;
   cursor: zoom-in;
   appearance: none;
 
   @include from-desktop {
-    border-radius: rem(60);
+    border-radius: var(--fs-radius-4xl);
   }
 
   &:focus-visible {

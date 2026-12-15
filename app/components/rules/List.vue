@@ -51,7 +51,7 @@ const { items, label = 'Документы с правилами' } = defineProp
   align-items: center;
   min-width: 0;
   padding: var(--fs-space-3);
-  border-radius: rem(32);
+  border-radius: var(--fs-radius-3xl);
   color: var(--fs-color-black);
   text-decoration: none;
   background-color: var(--fs-color-light);

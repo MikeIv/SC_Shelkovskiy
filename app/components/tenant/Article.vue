@@ -181,14 +181,14 @@ const galleryImages = computed(() =>
   align-items: center;
   max-width: 100%;
   padding: var(--fs-space-2) var(--fs-space-3) var(--fs-space-2) var(--fs-space-2);
-  border-radius: rem(24);
+  border-radius: var(--fs-radius-2xl);
   color: inherit;
   text-decoration: none;
   background-color: var(--fs-color-light);
   overflow: clip;
 
   @include from-desktop {
-    border-radius: rem(32);
+    border-radius: var(--fs-radius-3xl);
   }
 
   &:focus-visible {
@@ -203,7 +203,7 @@ const galleryImages = computed(() =>
   justify-content: center;
   width: rem(80);
   height: rem(80);
-  border-radius: rem(16);
+  border-radius: var(--fs-radius-xl);
   background-color: var(--fs-color-white);
   overflow: clip;
 

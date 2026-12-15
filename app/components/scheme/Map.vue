@@ -123,14 +123,14 @@ function onAmenityClick(marker: SchemeAmenityMarker): void {
   flex: 0 0 auto;
   width: auto;
   height: calc(100% * var(--scheme-zoom, 1));
-  border-radius: rem(32);
+  border-radius: var(--fs-radius-3xl);
   background-color: var(--fs-color-scheme-bg);
   overflow: clip;
 
   @include from-desktop {
     width: calc(100% * var(--scheme-zoom, 1));
     height: auto;
-    border-radius: rem(60);
+    border-radius: var(--fs-radius-4xl);
   }
 }
 
@@ -184,7 +184,6 @@ function onAmenityClick(marker: SchemeAmenityMarker): void {
     background-color: var(--fs-color-black);
   }
 
-  /* Плотная колонка точек: обычная метка перекрывает соседние. */
   &[data-compact='true'] {
     width: rem(12);
     height: rem(12);
@@ -221,17 +220,12 @@ function onAmenityClick(marker: SchemeAmenityMarker): void {
   }
 }
 
-/**
- * Плашка вида: значок уже нарисован в подложке, поэтому метка меняет только её фон —
- * тем же приёмом, что подсветка помещения арендатора.
- */
 .marker[data-plate='true'] {
   border: 0;
   background-color: color-mix(in srgb, var(--fs-color-beige) 85%, transparent);
   box-shadow: none;
   mix-blend-mode: multiply;
 
-  /* Видимая плашка на мобильной схеме меньше точки нажатия. */
   &::after {
     position: absolute;
     top: 50%;

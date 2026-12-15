@@ -114,7 +114,6 @@ const unavailable = computed(() => !hasData.value && !loading.value)
 @use 'tools' as *;
 
 .root {
-  /* Гасит горизонтальный скролл `fs-carousel-viewport`. */
   overflow-x: clip;
 }
 

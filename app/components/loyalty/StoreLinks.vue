@@ -72,7 +72,7 @@ withDefaults(
   }
 
   &:focus-visible {
-    border-radius: rem(8);
+    border-radius: var(--fs-radius-md);
     @include fs-focus-outline;
   }
 }

@@ -96,7 +96,7 @@ function scrollToLetter(letter: string): void {
 
   @include from-tablet {
     flex-wrap: wrap;
-    gap: rem(32);
+    gap: var(--fs-space-4);
     overflow-x: visible;
   }
 

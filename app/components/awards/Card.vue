@@ -47,7 +47,7 @@ const { item } = defineProps<{
   flex-direction: column;
   width: 100%;
   padding: var(--fs-space-3);
-  border-radius: rem(24);
+  border-radius: var(--fs-radius-2xl);
   color: inherit;
   text-decoration: none;
   background-color: var(--fs-color-light);
@@ -57,7 +57,7 @@ const { item } = defineProps<{
   @include from-desktop {
     height: rem(260);
     padding: var(--fs-space-4);
-    border-radius: rem(32);
+    border-radius: var(--fs-radius-3xl);
   }
 
   @media (hover: hover) {

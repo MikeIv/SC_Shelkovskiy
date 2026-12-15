@@ -44,7 +44,7 @@ const { title, description, items } = defineProps<{
   align-items: flex-start;
 
   @include from-desktop {
-    gap: rem(40);
+    gap: var(--fs-space-5);
     align-items: center;
   }
 }

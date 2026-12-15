@@ -143,31 +143,26 @@ function vehicleImage(item: PageTariffItem): string {
 .cards {
   display: grid;
   grid-template-columns: 1fr;
-  gap: rem(8);
+  gap: var(--fs-space-1);
   min-width: 0;
 
   @include from-desktop {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: rem(24);
+    gap: var(--fs-space-3);
   }
 }
 
-/**
- * Карточка — контейнер запросов: на широком экране она 768 (как в макете), на узком
- * десктопе уже, а картинка плашки сжимается вместе с ней. Типографику поэтому считаем
- * в `cqw` от ширины карточки, иначе текст остаётся макетного кегля и заезжает на машину.
- */
 .card {
   position: relative;
   width: 100%;
   max-width: rem(768);
   aspect-ratio: 768 / 306;
-  border-radius: rem(24);
+  border-radius: var(--fs-radius-2xl);
   overflow: clip;
   container-type: inline-size;
 
   @include from-desktop {
-    border-radius: rem(32);
+    border-radius: var(--fs-radius-3xl);
   }
 }
 .cover {
@@ -184,12 +179,12 @@ function vehicleImage(item: PageTariffItem): string {
   z-index: z('default');
   width: 100%;
   height: 100%;
-  border-radius: rem(24);
+  border-radius: var(--fs-radius-2xl);
   background-color: var(--fs-color-light);
 
   @include from-desktop {
     width: 75.5%;
-    border-radius: rem(32);
+    border-radius: var(--fs-radius-3xl);
   }
 }
 
@@ -198,10 +193,6 @@ function vehicleImage(item: PageTariffItem): string {
   background-color: transparent;
 }
 
-/**
- * Текст держим на светлой плашке картинки (61 % ширины), не заходя на круг и машину.
- * 52 % карточки — те же 68.9 % панели у варианта без картинки.
- */
 .card[data-media='cms'] .copy {
   @include from-desktop {
     max-width: 52%;
@@ -316,7 +307,7 @@ function vehicleImage(item: PageTariffItem): string {
 .contact {
   margin: 0;
   padding: var(--fs-space-2);
-  border-radius: rem(24);
+  border-radius: var(--fs-radius-2xl);
   overflow-wrap: break-word;
   background-color: var(--fs-color-beige);
   @include fs-text;
@@ -324,7 +315,7 @@ function vehicleImage(item: PageTariffItem): string {
   @include from-desktop {
     padding: var(--fs-space-3);
     @include fs-text-lg;
-    border-radius: rem(32);
+    border-radius: var(--fs-radius-3xl);
   }
 
   p {

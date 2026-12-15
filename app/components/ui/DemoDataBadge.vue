@@ -34,7 +34,7 @@ defineProps<{
 
 .root {
   display: inline-flex;
-  gap: rem(8);
+  gap: var(--fs-space-1);
   align-items: center;
   padding: rem(6) rem(12);
   border-radius: rem(100);

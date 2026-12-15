@@ -42,7 +42,7 @@ const rootBind = computed(() => {
 
 .root {
   display: inline-flex;
-  gap: rem(8);
+  gap: var(--fs-space-1);
   align-items: center;
   @include fs-text-md;
   color: var(--fs-color-black);

@@ -175,12 +175,12 @@ onBeforeUnmount(() => {
 .media {
   position: relative;
   width: 100%;
-  border-radius: rem(32);
+  border-radius: var(--fs-radius-3xl);
   background-color: var(--fs-color-white);
   overflow: clip;
 
   @include from-tablet {
-    border-radius: rem(60);
+    border-radius: var(--fs-radius-4xl);
   }
 }
 
@@ -269,12 +269,12 @@ onBeforeUnmount(() => {
   width: 100%;
   height: auto;
   aspect-ratio: 619 / 306;
-  border-radius: rem(24);
+  border-radius: var(--fs-radius-2xl);
   object-fit: cover;
   object-position: center;
 
   @include from-tablet {
-    border-radius: rem(60);
+    border-radius: var(--fs-radius-4xl);
   }
 }
 </style>

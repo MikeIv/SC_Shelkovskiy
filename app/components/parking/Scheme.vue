@@ -120,14 +120,14 @@ onMounted(centerMapScroll)
   width: 100%;
   min-width: 0;
   height: rem(500);
-  border-radius: rem(32);
+  border-radius: var(--fs-radius-3xl);
   background-color: var(--fs-color-white);
   overflow: clip;
 
   @include from-desktop {
     height: auto;
     aspect-ratio: 1560 / 600;
-    border-radius: rem(60);
+    border-radius: var(--fs-radius-4xl);
   }
 }
 

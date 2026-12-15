@@ -507,7 +507,7 @@ onBeforeUnmount(() => {
 
 .amenities {
   display: flex;
-  gap: rem(8);
+  gap: var(--fs-space-1);
   min-width: 0;
   padding-bottom: rem(2);
   overflow-x: auto;
@@ -519,7 +519,6 @@ onBeforeUnmount(() => {
     display: none;
   }
 
-  /* Автоотступы центрируют ряд, пока чипы влезают, и не срезают край при прокрутке. */
   > * {
     flex-shrink: 0;
 
@@ -538,7 +537,7 @@ onBeforeUnmount(() => {
   width: 100%;
   min-width: 0;
   height: rem(500);
-  border-radius: rem(32);
+  border-radius: var(--fs-radius-3xl);
   background-color: var(--fs-color-scheme-bg);
   overflow: clip;
 
@@ -555,7 +554,6 @@ onBeforeUnmount(() => {
   height: 100%;
   overflow: auto;
   overscroll-behavior: contain;
-  /* Жест двумя пальцами обрабатывает схема, а не браузер: он масштабирует подложку. */
   touch-action: pan-x pan-y;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
@@ -570,7 +568,6 @@ onBeforeUnmount(() => {
     overscroll-behavior: auto;
   }
 
-  /* Масштаб ниже 100%: схема меньше области — держим её по центру, а не в углу. */
   &[data-zoomed-out='true'] {
     display: flex;
     align-items: center;
@@ -644,7 +641,6 @@ onBeforeUnmount(() => {
   }
 }
 
-/* Зеркально блоку этажей: слева по центру схемы, внутри её границ. */
 .zoom {
   position: absolute;
   top: 50%;

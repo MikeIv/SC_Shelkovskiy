@@ -203,7 +203,7 @@ const {
   @include from-desktop {
     height: rem(260);
     padding: var(--fs-space-4);
-    border-radius: rem(32);
+    border-radius: var(--fs-radius-3xl);
   }
 
   &:focus-visible {

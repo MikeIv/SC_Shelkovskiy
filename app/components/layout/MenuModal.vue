@@ -549,7 +549,6 @@ $menu-panel-bottom-gap: rem(24);
   }
 }
 
-// Сосед панели, не потомок: fixed + z-index у клипа изолирует mix-blend-mode.
 .shadow {
   display: none;
 
@@ -566,7 +565,7 @@ $menu-panel-bottom-gap: rem(24);
     );
     z-index: z('dropdown-panel');
     display: block;
-    border-radius: rem(60);
+    border-radius: var(--fs-radius-4xl);
     box-shadow: 0 rem(12) rem(30) rgb(172 172 172 / 35%);
     mix-blend-mode: multiply;
     pointer-events: none;
@@ -661,7 +660,7 @@ $menu-panel-bottom-gap: rem(24);
     max-width: 100%;
     max-height: calc(100vh - #{$menu-panel-top} - #{$menu-panel-bottom-gap});
     padding: rem(80) clamp(#{rem(24)}, 2.5vw, #{rem(48)});
-    border-radius: rem(60);
+    border-radius: var(--fs-radius-4xl);
     box-shadow: 0 rem(12) rem(30) rgb(172 172 172 / 35%);
     overflow: auto;
 
@@ -699,8 +698,8 @@ $menu-panel-bottom-gap: rem(24);
   padding-top: rem(20);
   padding-bottom: var(--fs-space-4);
   background-color: var(--fs-color-light);
-  border-end-start-radius: rem(32);
-  border-end-end-radius: rem(32);
+  border-end-start-radius: var(--fs-radius-3xl);
+  border-end-end-radius: var(--fs-radius-3xl);
   @include from-tablet {
     padding-top: var(--fs-space-4);
   }
@@ -955,7 +954,7 @@ $menu-panel-bottom-gap: rem(24);
   @include fs-h3;
 
   @include from-desktop {
-    padding-block: rem(16) rem(4);
+    padding-block: var(--fs-space-2) rem(4);
   }
 }
 
@@ -963,7 +962,7 @@ $menu-panel-bottom-gap: rem(24);
   @include fs-text-md;
 
   @include from-desktop {
-    padding-block: rem(16) rem(4);
+    padding-block: var(--fs-space-2) rem(4);
     @include fs-h3;
   }
 }
@@ -1034,7 +1033,7 @@ $menu-panel-bottom-gap: rem(24);
 
   @include from-desktop {
     display: inline-flex;
-    padding-block: rem(16) rem(4);
+    padding-block: var(--fs-space-2) rem(4);
   }
 }
 

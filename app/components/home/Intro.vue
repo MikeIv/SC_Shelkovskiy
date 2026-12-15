@@ -506,7 +506,7 @@ onUnmounted(() => {
   &:focus-visible {
     width: auto;
     height: auto;
-    padding: rem(8) rem(12);
+    padding: var(--fs-space-1) rem(12);
     border-radius: var(--fs-radius-sm);
     white-space: nowrap;
     overflow: visible;

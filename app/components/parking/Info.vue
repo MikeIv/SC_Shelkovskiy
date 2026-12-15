@@ -184,7 +184,7 @@ const rulesIsDocument = computed(() => /^https?:\/\//i.test(rulesHref))
   min-width: 0;
 
   @include from-desktop {
-    gap: rem(48);
+    gap: var(--fs-space-6);
     max-width: rem(1335);
     margin-top: rem(116);
   }
@@ -195,7 +195,7 @@ const rulesIsDocument = computed(() => /^https?:\/\//i.test(rulesHref))
   min-width: 0;
 
   @include from-desktop {
-    gap: rem(16);
+    gap: var(--fs-space-2);
     max-width: rem(1021);
   }
 }
@@ -223,7 +223,7 @@ const rulesIsDocument = computed(() => /^https?:\/\//i.test(rulesHref))
 
   @include from-desktop {
     flex-direction: row;
-    gap: rem(48);
+    gap: var(--fs-space-6);
     align-items: flex-start;
   }
 }
@@ -235,7 +235,7 @@ const rulesIsDocument = computed(() => /^https?:\/\//i.test(rulesHref))
   align-self: flex-start;
   padding: var(--fs-space-2);
   border: rem(1) solid var(--fs-color-white);
-  border-radius: rem(24);
+  border-radius: var(--fs-radius-2xl);
   color: var(--fs-color-white);
   text-decoration: none;
   background-color: transparent;
@@ -244,10 +244,10 @@ const rulesIsDocument = computed(() => /^https?:\/\//i.test(rulesHref))
 
   @include from-desktop {
     flex-shrink: 0;
-    gap: rem(16);
+    gap: var(--fs-space-2);
     align-items: center;
-    padding: rem(24);
-    border-radius: rem(32);
+    padding: var(--fs-space-3);
+    border-radius: var(--fs-radius-3xl);
     @include fs-h4;
   }
 
@@ -325,7 +325,7 @@ const rulesIsDocument = computed(() => /^https?:\/\//i.test(rulesHref))
   @include from-desktop {
     display: flex;
     flex-direction: row;
-    gap: rem(24);
+    gap: var(--fs-space-3);
     width: fit-content;
     max-width: none;
   }
@@ -339,16 +339,16 @@ const rulesIsDocument = computed(() => /^https?:\/\//i.test(rulesHref))
   justify-content: center;
   min-width: 0;
   padding: var(--fs-space-3);
-  border-radius: rem(24);
+  border-radius: var(--fs-radius-2xl);
   color: var(--fs-color-black);
   background-color: var(--fs-color-light);
 
   @include from-desktop {
     flex: 0 0 rem(375);
-    gap: rem(24);
+    gap: var(--fs-space-3);
     width: rem(375);
-    padding: rem(24);
-    border-radius: rem(32);
+    padding: var(--fs-space-3);
+    border-radius: var(--fs-radius-3xl);
   }
 }
 

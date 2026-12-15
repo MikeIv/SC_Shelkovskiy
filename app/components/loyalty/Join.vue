@@ -59,7 +59,7 @@ const { title, steps, storeLinks } = defineProps<{
   min-width: 0;
 
   @include from-desktop {
-    gap: rem(40);
+    gap: var(--fs-space-5);
   }
 }
 
@@ -84,7 +84,7 @@ const { title, steps, storeLinks } = defineProps<{
 
   @include from-desktop {
     grid-template-columns: rem(372) minmax(0, 1fr) rem(372);
-    gap: rem(24);
+    gap: var(--fs-space-3);
     align-items: stretch;
   }
 }
@@ -94,7 +94,7 @@ const { title, steps, storeLinks } = defineProps<{
   display: flex;
   flex-direction: column;
   min-height: rem(360);
-  border-radius: rem(32);
+  border-radius: var(--fs-radius-3xl);
   background-color: var(--fs-color-light);
   overflow: clip;
 

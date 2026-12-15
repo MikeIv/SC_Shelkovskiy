@@ -97,10 +97,6 @@ const cardImage = computed(() => mediaSrc(props.item.imageSrc, 960))
   }
 }
 
-/**
- * Без даты (подборки, многодневные) колонка пустая, но место держит: с планшета карточка
- * идёт в строку, и картинка иначе уезжает влево от соседних. На мобильном скрыта.
- */
 .datesEmpty {
   display: none;
 
@@ -143,7 +139,7 @@ const cardImage = computed(() => mediaSrc(props.item.imageSrc, 960))
   flex-shrink: 0;
   width: 100%;
   height: rem(228);
-  border-radius: rem(24);
+  border-radius: var(--fs-radius-2xl);
   overflow: clip;
 
   @include from-tablet {
@@ -157,7 +153,7 @@ const cardImage = computed(() => mediaSrc(props.item.imageSrc, 960))
     flex: 0 0 rem(504);
     width: rem(504);
     height: rem(334);
-    border-radius: rem(32);
+    border-radius: var(--fs-radius-3xl);
   }
 }
 

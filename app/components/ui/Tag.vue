@@ -41,7 +41,7 @@ withDefaults(
   align-items: center;
   justify-content: center;
   min-height: rem(24);
-  padding: rem(4) rem(8);
+  padding: rem(4) var(--fs-space-1);
   border-radius: rem(100);
   @include fs-text-sm;
   color: var(--fs-tag-color);

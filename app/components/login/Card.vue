@@ -46,13 +46,13 @@ withDefaults(
   @include fs-stack(var(--fs-space-4));
   width: min(100%, #{rem(600)});
   padding: var(--fs-space-4);
-  border-radius: rem(32);
+  border-radius: var(--fs-radius-3xl);
   background-color: var(--fs-color-light);
 
   @include from-desktop {
     gap: var(--fs-space-5);
     padding: rem(56);
-    border-radius: rem(60);
+    border-radius: var(--fs-radius-4xl);
   }
 }
 

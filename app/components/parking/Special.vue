@@ -67,7 +67,7 @@ const { blocks } = defineProps<{
 
   @include from-desktop {
     flex-direction: row;
-    gap: rem(24);
+    gap: var(--fs-space-3);
     align-items: stretch;
   }
 }
@@ -79,14 +79,14 @@ const { blocks } = defineProps<{
   gap: var(--fs-space-3);
   min-width: 0;
   padding: var(--fs-space-2);
-  border-radius: rem(24);
+  border-radius: var(--fs-radius-2xl);
   background-color: var(--fs-color-light);
   overflow: clip;
 
   @include from-desktop {
-    gap: rem(40);
-    padding: rem(40);
-    border-radius: rem(32);
+    gap: var(--fs-space-5);
+    padding: var(--fs-space-5);
+    border-radius: var(--fs-radius-3xl);
   }
 }
 
@@ -116,7 +116,7 @@ const { blocks } = defineProps<{
 
   @include from-tablet {
     flex-direction: row;
-    gap: rem(40);
+    gap: var(--fs-space-5);
   }
 
   @include from-desktop {

@@ -75,15 +75,14 @@ const routeHref = computed(() => getYandexRouteHref(props.place))
   height: 100%;
 }
 
-/* Своя ссылка вместо контрола Яндекса: у того текст вёрстан под иконку и без паддингов. */
 .routeLink {
   @include fs-text-sm;
   position: absolute;
   top: rem(12);
   right: rem(12);
   z-index: 1;
-  padding: rem(8) rem(16);
-  border-radius: rem(12);
+  padding: var(--fs-space-1) var(--fs-space-2);
+  border-radius: var(--fs-radius-lg);
   color: var(--fs-color-black);
   text-decoration: none;
   background-color: var(--fs-color-white);

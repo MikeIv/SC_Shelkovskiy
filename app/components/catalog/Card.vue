@@ -209,7 +209,7 @@ async function onMapClick(event: MouseEvent) {
   min-height: rem(366);
   padding: rem(12);
   border: rem(2) solid var(--fs-color-light);
-  border-radius: rem(24);
+  border-radius: var(--fs-radius-2xl);
   background-color: var(--fs-color-white);
   transition: border-color 0.2s ease;
 
@@ -220,7 +220,7 @@ async function onMapClick(event: MouseEvent) {
   @include from-desktop {
     gap: var(--fs-space-2);
     padding: var(--fs-space-2);
-    border-radius: rem(32);
+    border-radius: var(--fs-radius-3xl);
   }
 
   @media (hover: hover) {
@@ -255,7 +255,7 @@ async function onMapClick(event: MouseEvent) {
   justify-content: center;
   width: 100%;
   height: rem(140);
-  border-radius: rem(32);
+  border-radius: var(--fs-radius-3xl);
   background-color: var(--fs-color-white);
   overflow: clip;
 

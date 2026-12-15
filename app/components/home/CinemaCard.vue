@@ -95,8 +95,6 @@ defineProps<{
   @include fs-h4;
   @include fs-line-clamp(2, $reserve-height: false);
   color: var(--fs-color-black);
-  /* Название не должно разрываться так, чтобы во второй строке оставалось одно
-     короткое слово («Часть» / «1»): balance уравнивает длину строк. */
   text-wrap: balance;
 }
 

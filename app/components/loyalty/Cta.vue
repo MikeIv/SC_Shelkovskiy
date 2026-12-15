@@ -70,13 +70,13 @@ const sides = ['left', 'right'] as const
   align-items: center;
   min-height: rem(420);
   padding: var(--fs-space-5) var(--fs-space-3);
-  border-radius: rem(32);
+  border-radius: var(--fs-radius-3xl);
   background-color: var(--fs-color-light);
   overflow: clip;
 
   @include from-desktop {
     min-height: rem(488);
-    padding: rem(80) rem(40) rem(48);
+    padding: rem(80) var(--fs-space-5) var(--fs-space-6);
   }
 }
 

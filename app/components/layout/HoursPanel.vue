@@ -91,7 +91,7 @@ const todayIndex = computed(() => layoutTodayIndex(layout.hours))
   .mall,
   .tenantsSection {
     padding: var(--fs-space-3);
-    border-radius: rem(32);
+    border-radius: var(--fs-radius-3xl);
     background-color: var(--fs-color-white);
 
     @include from-desktop {
@@ -118,10 +118,6 @@ const todayIndex = computed(() => layoutTodayIndex(layout.hours))
     gap: var(--fs-space-4) rem(56);
   }
 
-  /**
-   * Ширина левой колонки по самой длинной подписи («Аптека Доктор Столетов»),
-   * остальное — правой: имя арендатора встаёт в одну строку, как в макете.
-   */
   @include from-mobile {
     .tenants {
       grid-template-columns: minmax(0, max-content) minmax(0, 1fr);

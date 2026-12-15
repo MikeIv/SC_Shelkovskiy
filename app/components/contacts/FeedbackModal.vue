@@ -613,12 +613,12 @@ onBeforeUnmount(() => {
   width: 100%;
   min-width: 0;
   padding: var(--fs-space-4);
-  border-radius: rem(32);
+  border-radius: var(--fs-radius-3xl);
   background-color: var(--fs-color-white);
 
   @include from-desktop {
     padding: rem(56);
-    border-radius: rem(60);
+    border-radius: var(--fs-radius-4xl);
   }
 }
 
@@ -770,7 +770,7 @@ onBeforeUnmount(() => {
   @include fs-text-md;
 
   &:focus-visible {
-    border-radius: rem(4);
+    border-radius: var(--fs-radius-sm);
     @include fs-focus-outline($offset: rem(4));
   }
 }

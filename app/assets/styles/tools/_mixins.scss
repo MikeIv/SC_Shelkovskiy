@@ -2,7 +2,6 @@
 @use 'type' as *;
 @use '../variables/resolutions' as bp;
 
-/** ≥ 576px. База для узкого телефона — стили без миксина. */
 @mixin from-mobile {
   @media (min-width: #{bp.$mobile}) {
     @content;
@@ -52,19 +51,11 @@
   color: $color;
 }
 
-/**
- * Простой многострочный текст из CMS: абзацы админ разделяет `\n`, а не HTML-тегами.
- * `pre-line` сохраняет переносы строк и, как обычный текст, схлопывает пробелы.
- */
 @mixin fs-plain-text {
   white-space: pre-line;
   overflow-wrap: break-word;
 }
 
-/**
- * Перечисление из CMS: точка 8×8 по центру первой строки и текст с отступом 16
- * (кадр `613:27180`). `::marker` не подходит: цвет и размер точки им не задать.
- */
 @mixin fs-bullet-list($gap: rem(12)) {
   @include fs-stack($gap);
   margin: 0;
@@ -73,7 +64,7 @@
 
   > li {
     position: relative;
-    padding-left: rem(16);
+    padding-left: var(--fs-space-2);
 
     &::before {
       position: absolute;
@@ -88,16 +79,6 @@
   }
 }
 
-/**
- * Первый блок-баннер: высота кадра из макета, но не выше видимой области — на окнах
- * ниже кадра секция ужимается под вьюпорт, а не срезает контент под собой. Шапка
- * наложена на баннер, поэтому `min-height`, а не `height`: длинный заголовок растит
- * блок. `vh` — фолбэк браузерам без `svh`.
- *
- * `$mobile` не задан — на узких экранах высоту держит контент (так у героев
- * с декоративной подложкой). `$offset` — что вычесть из вьюпорта: баннер под обычной
- * (не наложенной) шапкой обязан влезть в оставшуюся высоту.
- */
 @mixin fs-banner-height($desktop, $mobile: null, $offset: null) {
   $fallback-viewport: 100vh;
   $viewport: 100svh;
@@ -124,13 +105,13 @@
   column-gap: var(--fs-grid-gutter);
 }
 
-@mixin fs-carousel-viewport {
+@mixin fs-carousel-viewport($snap: x mandatory) {
   align-self: flex-start;
   width: calc(100% + (50vw - 50%));
   min-width: 0;
   margin-right: calc(50% - 50vw);
   overflow-x: auto;
-  scroll-snap-type: x mandatory;
+  scroll-snap-type: $snap;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   padding-inline-end: var(--fs-grid-margin);

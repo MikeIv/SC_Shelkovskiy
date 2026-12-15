@@ -122,14 +122,14 @@ async function play(): Promise<void> {
   z-index: z('default');
   @include fs-stack(var(--fs-space-4));
   padding-top: rem(100);
-  border-radius: rem(32);
+  border-radius: var(--fs-radius-3xl);
   background-color: var(--fs-color-light);
   overflow: clip;
 
   @include from-desktop {
     gap: rem(56);
     padding-top: rem(160);
-    border-radius: rem(60);
+    border-radius: var(--fs-radius-4xl);
   }
 }
 
@@ -202,14 +202,14 @@ async function play(): Promise<void> {
   width: 100%;
   height: rem(400);
   overflow: clip;
-  border-start-start-radius: rem(32);
-  border-start-end-radius: rem(32);
+  border-start-start-radius: var(--fs-radius-3xl);
+  border-start-end-radius: var(--fs-radius-3xl);
 
   @include from-desktop {
     height: auto;
     aspect-ratio: 1920 / 770;
-    border-start-start-radius: rem(60);
-    border-start-end-radius: rem(60);
+    border-start-start-radius: var(--fs-radius-4xl);
+    border-start-end-radius: var(--fs-radius-4xl);
   }
 }
 

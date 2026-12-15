@@ -56,12 +56,12 @@ const { title, steps, rulesLabel, rulesHref, phonesSrc, phonesAlt } = defineProp
 
 .root {
   padding-block: var(--fs-space-5);
-  border-radius: rem(32);
+  border-radius: var(--fs-radius-3xl);
   background-color: var(--fs-color-light);
 
   @include from-desktop {
     padding-block: rem(160);
-    border-radius: rem(60);
+    border-radius: var(--fs-radius-4xl);
   }
 }
 
@@ -74,7 +74,7 @@ const { title, steps, rulesLabel, rulesHref, phonesSrc, phonesAlt } = defineProp
 
   @include from-desktop {
     flex-direction: row;
-    gap: rem(40);
+    gap: var(--fs-space-5);
     align-items: flex-start;
   }
 }
@@ -85,7 +85,7 @@ const { title, steps, rulesLabel, rulesHref, phonesSrc, phonesAlt } = defineProp
 
   @include from-desktop {
     flex: 1 1 rem(720);
-    gap: rem(40);
+    gap: var(--fs-space-5);
   }
 }
 
@@ -102,7 +102,7 @@ const { title, steps, rulesLabel, rulesHref, phonesSrc, phonesAlt } = defineProp
   list-style: none;
 
   @include from-desktop {
-    gap: rem(24);
+    gap: var(--fs-space-3);
   }
 }
 

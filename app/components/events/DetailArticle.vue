@@ -195,7 +195,7 @@ const subscribeContent = useSubscribePopupContent()
   align-items: flex-start;
   width: 100%;
   padding: var(--fs-space-3);
-  border-radius: rem(32);
+  border-radius: var(--fs-radius-3xl);
   background-color: var(--fs-color-light);
   overflow: clip;
 
@@ -331,7 +331,7 @@ const subscribeContent = useSubscribePopupContent()
   order: -1;
   width: 100%;
   min-width: 0;
-  border-radius: rem(32);
+  border-radius: var(--fs-radius-3xl);
   overflow: clip;
 
   @include from-desktop {
@@ -340,7 +340,7 @@ const subscribeContent = useSubscribePopupContent()
     flex-basis: rem(768);
     order: unset;
     max-width: rem(768);
-    border-radius: rem(60);
+    border-radius: var(--fs-radius-4xl);
   }
 }
 

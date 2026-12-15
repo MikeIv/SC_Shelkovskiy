@@ -61,7 +61,7 @@ function toggle(id: string) {
   min-width: 0;
 
   @include from-desktop {
-    gap: rem(40);
+    gap: var(--fs-space-5);
   }
 }
 
@@ -78,7 +78,7 @@ function toggle(id: string) {
   list-style: none;
 
   @include from-desktop {
-    gap: rem(32);
+    gap: var(--fs-space-4);
   }
 }
 
@@ -93,8 +93,8 @@ function toggle(id: string) {
   }
 
   @include from-desktop {
-    gap: rem(16);
-    padding-bottom: rem(32);
+    gap: var(--fs-space-2);
+    padding-bottom: var(--fs-space-4);
 
     &:last-child {
       padding-bottom: 0;

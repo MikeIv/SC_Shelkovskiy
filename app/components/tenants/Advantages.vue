@@ -200,7 +200,7 @@ onMounted(() => {
 
 .accordionTrigger {
   display: flex;
-  gap: rem(8);
+  gap: var(--fs-space-1);
   align-items: flex-start;
   justify-content: space-between;
   width: 100%;
@@ -214,7 +214,7 @@ onMounted(() => {
   appearance: none;
 
   &:focus-visible {
-    border-radius: rem(4);
+    border-radius: var(--fs-radius-sm);
     @include fs-focus-outline($offset: rem(4));
   }
 }
@@ -288,7 +288,7 @@ onMounted(() => {
   }
 
   &:focus-visible {
-    border-radius: rem(4);
+    border-radius: var(--fs-radius-sm);
     @include fs-focus-outline($offset: rem(4));
   }
 
@@ -347,7 +347,7 @@ onMounted(() => {
 
 .point {
   display: flex;
-  gap: rem(8);
+  gap: var(--fs-space-1);
   align-items: baseline;
 }
 

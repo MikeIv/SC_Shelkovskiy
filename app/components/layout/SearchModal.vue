@@ -203,7 +203,7 @@ onBeforeUnmount(() => {
   );
 
   @include from-desktop {
-    gap: rem(48);
+    gap: var(--fs-space-6);
     padding-block: rem(35) var(--fs-space-6);
   }
 }
@@ -215,7 +215,7 @@ onBeforeUnmount(() => {
   min-width: 0;
 
   @include from-desktop {
-    gap: rem(24);
+    gap: var(--fs-space-3);
   }
 }
 
@@ -373,7 +373,7 @@ onBeforeUnmount(() => {
   min-width: 0;
 
   @include from-desktop {
-    gap: rem(32);
+    gap: var(--fs-space-4);
   }
 }
 
@@ -382,7 +382,7 @@ onBeforeUnmount(() => {
   min-width: 0;
 
   @include from-desktop {
-    gap: rem(24);
+    gap: var(--fs-space-3);
   }
 }
 
@@ -402,7 +402,7 @@ onBeforeUnmount(() => {
 .hit {
   display: flex;
   flex-wrap: wrap;
-  gap: rem(8) rem(24);
+  gap: var(--fs-space-1) var(--fs-space-3);
   align-items: baseline;
   min-width: 0;
   color: inherit;

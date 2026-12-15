@@ -44,12 +44,12 @@ defineProps<{
 .mapWrap {
   position: relative;
   height: rem(500);
-  border-radius: rem(32);
+  border-radius: var(--fs-radius-3xl);
   overflow: clip;
 
   @include from-desktop {
     height: rem(600);
-    border-radius: rem(60);
+    border-radius: var(--fs-radius-4xl);
   }
 }
 

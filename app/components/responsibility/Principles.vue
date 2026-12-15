@@ -156,9 +156,8 @@ function tone(index: number): 'light' | 'beige' {
 }
 
 .scroller {
-  @include fs-carousel-viewport;
+  @include fs-carousel-viewport($snap: none);
   overscroll-behavior-x: contain;
-  scroll-snap-type: none;
 
   @include from-tablet {
     align-self: stretch;

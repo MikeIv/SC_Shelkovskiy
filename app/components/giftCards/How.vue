@@ -44,13 +44,13 @@ const { title, watermarkSrc, steps } = defineProps<{
 .root {
   position: relative;
   padding-block: var(--fs-space-5);
-  border-radius: rem(32);
+  border-radius: var(--fs-radius-3xl);
   background-color: var(--fs-color-light);
   overflow: clip;
 
   @include from-desktop {
     padding-block: rem(160);
-    border-radius: rem(60);
+    border-radius: var(--fs-radius-4xl);
   }
 }
 
@@ -85,7 +85,7 @@ const { title, watermarkSrc, steps } = defineProps<{
   );
 
   @include from-desktop {
-    gap: rem(40);
+    gap: var(--fs-space-5);
   }
 }
 
@@ -104,7 +104,7 @@ const { title, watermarkSrc, steps } = defineProps<{
 
   @include from-desktop {
     flex-direction: row;
-    gap: rem(24);
+    gap: var(--fs-space-3);
     align-items: flex-start;
   }
 }
@@ -118,7 +118,7 @@ const { title, watermarkSrc, steps } = defineProps<{
   min-width: 0;
 
   @include from-desktop {
-    gap: rem(24);
+    gap: var(--fs-space-3);
   }
 }
 

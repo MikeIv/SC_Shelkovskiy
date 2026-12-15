@@ -83,12 +83,12 @@ const {
     #ede3d1 100%
   );
   overflow: clip;
-  border-end-start-radius: rem(32);
-  border-end-end-radius: rem(32);
+  border-end-start-radius: var(--fs-radius-3xl);
+  border-end-end-radius: var(--fs-radius-3xl);
 
   @include from-desktop {
-    border-end-start-radius: rem(60);
-    border-end-end-radius: rem(60);
+    border-end-start-radius: var(--fs-radius-4xl);
+    border-end-end-radius: var(--fs-radius-4xl);
   }
 }
 

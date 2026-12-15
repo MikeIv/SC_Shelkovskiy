@@ -48,7 +48,7 @@ const { title, imageSrc, imageAlt, items } = defineProps<{
   min-width: 0;
 
   @include from-desktop {
-    gap: rem(40);
+    gap: var(--fs-space-5);
   }
 }
 
@@ -65,7 +65,7 @@ const { title, imageSrc, imageAlt, items } = defineProps<{
   @include from-desktop {
     display: grid;
     grid-template-columns: minmax(0, 753fr) minmax(0, 768fr);
-    gap: rem(40);
+    gap: var(--fs-space-5);
     align-items: start;
   }
 }
@@ -95,7 +95,7 @@ const { title, imageSrc, imageAlt, items } = defineProps<{
 
   @include from-desktop {
     gap: rem(12);
-    padding-block: rem(32);
+    padding-block: var(--fs-space-4);
   }
 }
 
@@ -113,11 +113,11 @@ const { title, imageSrc, imageAlt, items } = defineProps<{
 
 .media {
   min-width: 0;
-  border-radius: rem(32);
+  border-radius: var(--fs-radius-3xl);
   overflow: hidden;
 
   @include from-desktop {
-    border-radius: rem(60);
+    border-radius: var(--fs-radius-4xl);
   }
 }
 

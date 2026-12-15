@@ -965,7 +965,7 @@ async function onSubmit(): Promise<void> {
   @include fs-stack(var(--fs-space-4));
 
   @include from-desktop {
-    gap: rem(40);
+    gap: var(--fs-space-5);
   }
 }
 
@@ -1000,7 +1000,7 @@ async function onSubmit(): Promise<void> {
   min-width: 0;
 
   @include from-desktop {
-    gap: rem(40);
+    gap: var(--fs-space-5);
     max-width: rem(900);
   }
 }
@@ -1133,7 +1133,7 @@ async function onSubmit(): Promise<void> {
   appearance: none;
 
   &:focus-visible {
-    border-radius: rem(4);
+    border-radius: var(--fs-radius-sm);
     @include fs-focus-outline($offset: rem(4));
   }
 }
@@ -1183,7 +1183,7 @@ async function onSubmit(): Promise<void> {
   @include fs-stack(var(--fs-space-3));
   width: 100%;
   padding: var(--fs-space-2);
-  border-radius: rem(24);
+  border-radius: var(--fs-radius-2xl);
   background-color: var(--fs-color-light);
   overflow: clip;
 
@@ -1192,7 +1192,7 @@ async function onSubmit(): Promise<void> {
     gap: var(--fs-space-4);
     width: rem(504);
     padding: var(--fs-space-4);
-    border-radius: rem(32);
+    border-radius: var(--fs-radius-3xl);
   }
 }
 

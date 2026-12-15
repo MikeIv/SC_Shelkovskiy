@@ -231,15 +231,15 @@ const infoLogoAlt = computed(() => {
   width: fit-content;
   max-width: 100%;
   padding: var(--fs-space-2) var(--fs-space-3) var(--fs-space-2) var(--fs-space-2);
-  border-radius: rem(24);
+  border-radius: var(--fs-radius-2xl);
   background-color: var(--fs-color-light);
 
   &[data-kind='media'] {
-    border-radius: rem(32);
+    border-radius: var(--fs-radius-3xl);
   }
 
   @include from-desktop {
-    border-radius: rem(32);
+    border-radius: var(--fs-radius-3xl);
   }
 }
 
@@ -250,7 +250,7 @@ const infoLogoAlt = computed(() => {
   justify-content: center;
   width: rem(80);
   height: rem(80);
-  border-radius: rem(16);
+  border-radius: var(--fs-radius-xl);
   background-color: var(--fs-color-white);
   overflow: clip;
 
@@ -275,7 +275,7 @@ const infoLogoAlt = computed(() => {
 
 .infoName {
   display: block;
-  padding: rem(8);
+  padding: var(--fs-space-1);
   color: var(--fs-color-black);
   text-align: center;
   overflow-wrap: anywhere;
@@ -359,7 +359,7 @@ const infoLogoAlt = computed(() => {
 
   li {
     position: relative;
-    padding-left: rem(16);
+    padding-left: var(--fs-space-2);
     @include fs-text-lg;
     color: var(--fs-color-black);
 
@@ -383,7 +383,7 @@ const infoLogoAlt = computed(() => {
   position: relative;
   margin: 0;
   padding: var(--fs-space-2);
-  border-radius: rem(24);
+  border-radius: var(--fs-radius-2xl);
   color: var(--fs-color-black);
   background-color: var(--fs-color-light);
   overflow: clip;
@@ -394,7 +394,7 @@ const infoLogoAlt = computed(() => {
     --quote-pattern-size: #{rem(400)};
     --quote-pattern-offset: #{rem(-140)};
     padding: var(--fs-space-4);
-    border-radius: rem(32);
+    border-radius: var(--fs-radius-3xl);
   }
 
   &::before,

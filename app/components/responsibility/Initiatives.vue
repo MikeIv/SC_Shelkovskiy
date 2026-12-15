@@ -208,7 +208,7 @@ function tabId(index: number): string {
 
 .point {
   display: flex;
-  gap: rem(8);
+  gap: var(--fs-space-1);
   align-items: baseline;
 }
 

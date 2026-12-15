@@ -415,7 +415,7 @@ $shop-category-pattern-bottom: $shop-category-right-bottom + ($shop-category-rig
   }
 
   @include from-desktop {
-    gap: rem(40);
+    gap: var(--fs-space-5);
     width: auto;
   }
 }
@@ -428,7 +428,7 @@ $shop-category-pattern-bottom: $shop-category-right-bottom + ($shop-category-rig
   list-style: none;
 
   @include from-desktop {
-    gap: rem(24);
+    gap: var(--fs-space-3);
   }
 }
 

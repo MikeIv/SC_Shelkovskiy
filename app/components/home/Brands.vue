@@ -258,10 +258,10 @@ function logoShape(items: HomeBrandItem[], item: HomeBrandItem, copy: number) {
 .list {
   display: flex;
   flex-shrink: 0;
-  gap: rem(48);
+  gap: var(--fs-space-6);
   align-items: center;
   margin: 0;
-  padding-inline: rem(24);
+  padding-inline: var(--fs-space-3);
   list-style: none;
 
   @include from-desktop {
@@ -276,7 +276,7 @@ function logoShape(items: HomeBrandItem[], item: HomeBrandItem, copy: number) {
 
 .link {
   display: flex;
-  gap: rem(32);
+  gap: var(--fs-space-4);
   align-items: center;
   color: inherit;
   text-decoration: none;

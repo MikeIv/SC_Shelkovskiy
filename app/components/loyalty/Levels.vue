@@ -60,7 +60,7 @@ const { title, items } = defineProps<{
   min-width: 0;
 
   @include from-desktop {
-    gap: rem(40);
+    gap: var(--fs-space-5);
   }
 }
 
@@ -84,7 +84,7 @@ const { title, items } = defineProps<{
 
   @include from-desktop {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: rem(32);
+    gap: var(--fs-space-4);
   }
 }
 
@@ -93,7 +93,7 @@ const { title, items } = defineProps<{
   min-width: 0;
   padding: var(--fs-space-4);
   border: rem(2) solid var(--fs-color-light);
-  border-radius: rem(32);
+  border-radius: var(--fs-radius-3xl);
 }
 
 .head {
@@ -145,7 +145,7 @@ const { title, items } = defineProps<{
 
 .perk {
   display: flex;
-  gap: rem(8);
+  gap: var(--fs-space-1);
   align-items: flex-start;
   @include fs-text;
   overflow-wrap: break-word;

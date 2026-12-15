@@ -218,7 +218,7 @@ $metro-blue: #007ac6;
   gap: rem(12);
   align-items: center;
   height: rem(35);
-  padding: rem(8) rem(16) rem(8) rem(8);
+  padding: var(--fs-space-1) var(--fs-space-2) var(--fs-space-1) var(--fs-space-1);
   border-radius: rem(100);
   background-color: var(--fs-color-light);
 }
@@ -258,7 +258,7 @@ $metro-blue: #007ac6;
     grid-template-areas:
       'phone email'
       'hours social';
-    gap: rem(16) rem(24);
+    gap: var(--fs-space-2) var(--fs-space-3);
   }
 }
 
@@ -289,7 +289,7 @@ $metro-blue: #007ac6;
 .row {
   display: flex;
   flex-wrap: wrap;
-  gap: rem(8);
+  gap: var(--fs-space-1);
   align-items: center;
 }
 
@@ -315,7 +315,7 @@ $metro-blue: #007ac6;
 .hours {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--fs-space-3) rem(48);
+  gap: var(--fs-space-3) var(--fs-space-6);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -331,7 +331,7 @@ $metro-blue: #007ac6;
 .socialList {
   display: flex;
   flex-wrap: wrap;
-  gap: rem(16);
+  gap: var(--fs-space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -390,7 +390,7 @@ $metro-blue: #007ac6;
 
   @include from-desktop {
     flex: 0 0 rem(636);
-    gap: rem(16);
+    gap: var(--fs-space-2);
     max-width: 100%;
   }
 }
@@ -399,13 +399,13 @@ $metro-blue: #007ac6;
   position: relative;
   width: 100%;
   height: rem(360);
-  border-radius: rem(32);
+  border-radius: var(--fs-radius-3xl);
   overflow: clip;
 
   @include from-desktop {
     height: auto;
     aspect-ratio: 636 / 439;
-    border-radius: rem(60);
+    border-radius: var(--fs-radius-4xl);
   }
 }
 
@@ -413,7 +413,7 @@ $metro-blue: #007ac6;
   @include fs-stack();
   align-items: flex-start;
   padding: var(--fs-space-3);
-  border-radius: rem(24);
+  border-radius: var(--fs-radius-2xl);
   background-color: var(--fs-color-light);
 
   @include from-desktop {
@@ -421,8 +421,8 @@ $metro-blue: #007ac6;
     gap: var(--fs-space-3);
     align-items: center;
     justify-content: space-between;
-    padding: rem(24);
-    border-radius: rem(32);
+    padding: var(--fs-space-3);
+    border-radius: var(--fs-radius-3xl);
   }
 }
 

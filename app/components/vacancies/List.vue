@@ -187,7 +187,7 @@ function isOpen(id: string) {
   }
 
   @include from-desktop {
-    padding-block: rem(40);
+    padding-block: var(--fs-space-5);
 
     &:first-child {
       padding-top: 0;
@@ -265,7 +265,7 @@ function isOpen(id: string) {
   @include fs-stack();
   width: 100%;
   padding: var(--fs-space-2);
-  border-radius: rem(24);
+  border-radius: var(--fs-radius-2xl);
   background-color: var(--fs-color-light);
   overflow: clip;
 
@@ -275,7 +275,7 @@ function isOpen(id: string) {
     order: -1;
     width: rem(370);
     padding: var(--fs-space-3);
-    border-radius: rem(32);
+    border-radius: var(--fs-radius-3xl);
   }
 }
 
@@ -329,7 +329,7 @@ function isOpen(id: string) {
 .contactsRow {
   display: flex;
   flex-wrap: wrap;
-  gap: rem(8);
+  gap: var(--fs-space-1);
   align-items: center;
 }
 
@@ -399,7 +399,7 @@ function isOpen(id: string) {
 
 .sectionItem {
   position: relative;
-  padding-left: rem(16);
+  padding-left: var(--fs-space-2);
   @include fs-text-lg;
   overflow-wrap: break-word;
 

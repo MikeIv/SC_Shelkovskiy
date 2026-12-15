@@ -42,7 +42,7 @@ const { title, description, items } = defineProps<{
 
   @include from-desktop {
     flex-direction: row;
-    gap: rem(24);
+    gap: var(--fs-space-3);
     align-items: flex-start;
     justify-content: space-between;
   }
@@ -79,8 +79,8 @@ const { title, description, items } = defineProps<{
 
   @include from-desktop {
     flex: 0 1 rem(560);
-    gap: rem(32);
-    padding-top: rem(8);
+    gap: var(--fs-space-4);
+    padding-top: var(--fs-space-1);
   }
 }
 

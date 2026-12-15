@@ -76,11 +76,11 @@ const imageAlt = computed(() => resolveAlt(title))
   display: block;
   width: 100%;
   aspect-ratio: 636 / 500;
-  border-radius: rem(32);
+  border-radius: var(--fs-radius-3xl);
   object-fit: cover;
 
   @include from-desktop {
-    border-radius: rem(60);
+    border-radius: var(--fs-radius-4xl);
   }
 }
 
@@ -127,7 +127,7 @@ const imageAlt = computed(() => resolveAlt(title))
 
 .card {
   @include fs-stack(0);
-  border-radius: rem(32);
+  border-radius: var(--fs-radius-3xl);
   background-color: var(--fs-color-light);
   overflow: clip;
   @include from-desktop {
@@ -150,7 +150,7 @@ const imageAlt = computed(() => resolveAlt(title))
 
 .card .image {
   aspect-ratio: 343 / 215;
-  border-radius: rem(32);
+  border-radius: var(--fs-radius-3xl);
 
   @include from-desktop {
     aspect-ratio: 755 / 475;
@@ -159,7 +159,7 @@ const imageAlt = computed(() => resolveAlt(title))
 
 .card .content {
   gap: var(--fs-space-2);
-  padding: rem(24) var(--fs-space-2);
+  padding: var(--fs-space-3) var(--fs-space-2);
 
   @include from-desktop {
     gap: var(--fs-space-3);

@@ -268,7 +268,7 @@ onBeforeUnmount(() => {
 
   @include from-desktop {
     gap: var(--fs-space-4);
-    padding: rem(40);
+    padding: var(--fs-space-5);
   }
 
   &[data-variant='overlay'] {

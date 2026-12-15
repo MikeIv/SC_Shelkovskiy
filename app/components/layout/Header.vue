@@ -442,10 +442,10 @@ onBeforeUnmount(() => {
   }
 
   &[data-pinned] {
-    padding-top: rem(24);
-    padding-bottom: rem(24);
-    border-bottom-right-radius: rem(32);
-    border-bottom-left-radius: rem(32);
+    padding-top: var(--fs-space-3);
+    padding-bottom: var(--fs-space-3);
+    border-bottom-right-radius: var(--fs-radius-3xl);
+    border-bottom-left-radius: var(--fs-radius-3xl);
     color: var(--fs-color-black);
     background-color: var(--fs-color-white);
     box-shadow: 0 #{rem(8)} #{rem(40)} rgb(172 172 172 / 25%);
@@ -472,12 +472,12 @@ onBeforeUnmount(() => {
   }
 
   @include from-desktop {
-    padding-top: rem(40);
+    padding-top: var(--fs-space-5);
     border-bottom: 0;
 
     &[data-pinned] {
-      padding-top: rem(24);
-      padding-bottom: rem(24);
+      padding-top: var(--fs-space-3);
+      padding-bottom: var(--fs-space-3);
     }
 
     &[data-menu-open] {
@@ -485,9 +485,6 @@ onBeforeUnmount(() => {
       background-color: transparent;
       box-shadow: inherit;
 
-      /* Закреплённая шапка остаётся на белой подложке: меню — dropdown под ней,
-         а не часть полосы, поэтому сброс фона оставлял её прозрачной над контентом
-         и чёрные иконки «Схема»/«Поиск» теряли читаемость. */
       &[data-pinned] {
         background-color: var(--fs-color-white);
       }

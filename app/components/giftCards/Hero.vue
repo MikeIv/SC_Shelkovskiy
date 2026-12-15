@@ -73,12 +73,12 @@ const {
     #ede3d1 100%
   );
   overflow: clip;
-  border-end-start-radius: rem(32);
-  border-end-end-radius: rem(32);
+  border-end-start-radius: var(--fs-radius-3xl);
+  border-end-end-radius: var(--fs-radius-3xl);
 
   @include from-desktop {
-    border-end-start-radius: rem(60);
-    border-end-end-radius: rem(60);
+    border-end-start-radius: var(--fs-radius-4xl);
+    border-end-end-radius: var(--fs-radius-4xl);
   }
 }
 
@@ -162,11 +162,6 @@ const {
   @include fs-text;
 }
 
-/**
- * Карты — композиция из CMS. На мобильном и планшете кадры макета ставят их
- * над текстом и прижимают к правому краю с выходом за вьюпорт (кадр режет
- * внешнюю карту), на десктопе — в одну строку с текстом и крупнее.
- */
 .media {
   position: relative;
   align-self: flex-end;

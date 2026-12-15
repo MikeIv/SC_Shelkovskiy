@@ -89,12 +89,11 @@ const initial = computed(() => props.unit.name.trim().charAt(0).toUpperCase() ||
   left: 0;
   z-index: z('dropdown');
   display: flex;
-  gap: rem(16);
+  gap: var(--fs-space-2);
   align-items: center;
-  padding: rem(16);
-  /* Справа остаётся место под кнопку закрытия. */
-  padding-right: rem(48);
-  border-radius: rem(32);
+  padding: var(--fs-space-2);
+  padding-right: var(--fs-space-6);
+  border-radius: var(--fs-radius-3xl);
   background-color: var(--fs-color-white);
   box-shadow: 0 rem(-8) rem(80) rgb(172 172 172 / 25%);
 
@@ -103,7 +102,7 @@ const initial = computed(() => props.unit.name.trim().charAt(0).toUpperCase() ||
     right: auto;
     left: rem(24);
     width: rem(475);
-    padding-right: rem(16);
+    padding-right: var(--fs-space-2);
     box-shadow: 0 rem(8) rem(40) rgb(1 1 1 / 8%);
   }
 
@@ -113,7 +112,6 @@ const initial = computed(() => props.unit.name.trim().charAt(0).toUpperCase() ||
     width: rem(508);
   }
 
-  /* Фокус ставится программно: рамку вокруг карточки не рисуем, её показывают ссылки. */
   &:focus-visible {
     outline: none;
   }
@@ -126,7 +124,7 @@ const initial = computed(() => props.unit.name.trim().charAt(0).toUpperCase() ||
   justify-content: center;
   width: rem(56);
   height: rem(56);
-  border-radius: rem(32);
+  border-radius: var(--fs-radius-3xl);
   background-color: var(--fs-color-white);
   overflow: clip;
 
@@ -167,7 +165,7 @@ const initial = computed(() => props.unit.name.trim().charAt(0).toUpperCase() ||
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: rem(8);
+  gap: var(--fs-space-1);
   min-width: 0;
 }
 
@@ -184,7 +182,7 @@ const initial = computed(() => props.unit.name.trim().charAt(0).toUpperCase() ||
   align-self: flex-start;
   height: rem(24);
   margin: 0;
-  padding: 0 rem(8);
+  padding: 0 var(--fs-space-1);
   border-radius: rem(1000);
   @include fs-text-sm;
   color: var(--fs-color-white);

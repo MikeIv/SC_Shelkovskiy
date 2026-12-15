@@ -87,7 +87,7 @@ const sourceLogo = computed(() =>
   flex-shrink: 0;
   width: 100%;
   height: rem(240);
-  border-radius: rem(24);
+  border-radius: var(--fs-radius-2xl);
   overflow: clip;
 }
 
@@ -162,7 +162,7 @@ const sourceLogo = computed(() =>
 @include from-desktop {
   .media {
     height: rem(380);
-    border-radius: rem(32);
+    border-radius: var(--fs-radius-3xl);
   }
 
   .root[data-layout='slider'] .media {
